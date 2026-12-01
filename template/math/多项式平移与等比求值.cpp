@@ -1,7 +1,7 @@
 /*
 先复制「组合数」「多项式基本运算」。系数和 c 已按 998244353 取模，低次在前。
 taylor_shift 求 f(x+c)，chirp_z 求 f(1), f(c), ..., f(c^(m-1))，含 c = 0。
-shift_samples 将 f(0)..f(n-1) 平移到 f(c)..f(c+n-1)，次数 < n。
+shift_samples 将 f(0) ~ f(n-1) 平移到 f(c) ~ f(c+n-1)，次数 < n。
 三者 O((n+m) log(n+m))；n、m <= 2^20。
 */
 

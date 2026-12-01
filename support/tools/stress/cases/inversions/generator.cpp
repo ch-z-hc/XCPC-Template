@@ -6,7 +6,7 @@ typedef long long ll;
 
 using namespace std;
 
-// 1..n 排列，n <= 100；包含有序、逆序、只交换一对和随机排列。
+// 1 ~ n 排列，n <= 100；包含有序、逆序、只交换一对和随机排列。
 int main(int argc, char **argv) {
     uint64_t seed = argc > 1 ? stoull(argv[1]) : 1;
     mt19937_64 rng(seed);

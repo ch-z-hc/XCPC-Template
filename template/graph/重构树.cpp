@@ -1,6 +1,6 @@
 /*
 Kruskal 重构树，递增建树求路径最大边权的最小值，递减建树求路径最小边权的最大值。
-建树 O(m log m + n log n)，查询 O(log n)。原点编号 1..n，新节点从 n + 1 编号。
+建树 O(m log m + n log n)，查询 O(log n)。原点编号 1 ~ n，新节点从 n + 1 编号。
 build() 递增，build(true) 递减。同点查询取 0，不连通时 lca 返回 0、query 返回 false。
 */
 

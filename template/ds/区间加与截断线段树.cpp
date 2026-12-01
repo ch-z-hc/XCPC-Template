@@ -2,7 +2,7 @@
 区间加、取上限 chmin、取下限 chmax，查询区间最小值和最大值。
 modify(l, r, d, lo, hi) 将各项 x 改为 clamp(x + d, lo, hi)，lo <= hi。
 函数单调，截断的结果只需看区间两端的最值。下传时先加偏移，再截到父节点的最值之间。
-建树 O(n)，每次修改、查询 O(log n)。a[1..n]，区间采用 1-based 闭区间。
+建树 O(n)，每次修改、查询 O(log n)。a[1 ~ n]，区间采用 1-based 闭区间。
 各节点累计偏移须放入 ll。x + d 超出 ll 时按截断边界取值。
 空区间查询返回 {LLONG_MAX, LLONG_MIN}。
 */
