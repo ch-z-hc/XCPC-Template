@@ -2,7 +2,8 @@
 默认做区间加、逐项 chmin，查询区间最小值。模板参数改为 false 就是区间加、逐项 chmax、查询最大值。
 modify(l, r, d, v) 先加 d，再对每项取 min(x, v) 或 max(x, v)。
 建树 O(n)，每次修改、查询 O(log n)。a[1..n]，区间为 1-based 闭区间。
-元素、有限边界及其加法中间值须严格位于 LLONG_MIN 与 LLONG_MAX 之间，累计偏移须放入 ll。
+元素、有限边界及每次对元素直接加法的结果须严格位于 LLONG_MIN 与 LLONG_MAX 之间。
+各节点累计偏移须放入 ll。下传时对未截断旧值的加法使用饱和计算。
 空区间查询返回最值运算的单位元。
 */
 
@@ -25,11 +26,17 @@ struct AddMinMaxSeg {
 
     void pull(int p) { t[p].val = best(t[p * 2].val, t[p * 2 + 1].val); }
 
+    ll shift(ll x, ll d) {
+        if (d > 0 && x > LLONG_MAX - d) return LLONG_MAX;
+        if (d < 0 && x < LLONG_MIN - d) return LLONG_MIN;
+        return x + d;
+    }
+
     void apply(int p, ll d, ll v) {
         auto &u = t[p];
-        u.val = best(u.val + d, v);
+        u.val = best(shift(u.val, d), v);
         u.add += d;
-        if (u.bound != id()) u.bound += d;
+        if (u.bound != id()) u.bound = shift(u.bound, d);
         u.bound = best(u.bound, v);
     }
 

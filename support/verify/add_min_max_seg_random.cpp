@@ -13,6 +13,15 @@ void verify() {
     st.modify(1, 2, sign * 9, sign * 100);
     assert(st.query(1, 1) == sign * 22);
     assert(st.query(2, 1) == id);
+    ll near_limit = id - 2 * sign;
+    st.init({0, sign, near_limit});
+    st.modify(1, 2, 0, sign);
+    st.add(1, 2, 10 * sign);
+    assert(st.query(2, 2) == 11 * sign);
+    st.init({0, sign, 2 * sign});
+    st.modify(1, 2, 0, near_limit);
+    st.add(1, 2, 10 * sign);
+    assert(st.query(2, 2) == 12 * sign);
 
     mt19937 rng(320);
     auto pick = [&](int l, int r) {
