@@ -36,6 +36,10 @@ def main():
             continue
         for source in re.findall(r'#include "../../(template/[^"\n]+\.cpp)"', text):
             tests.setdefault(source, []).append(path.name)
+    examples = ROOT / "support/verify/print_usage_check.py"
+    for source in re.findall(r'run_example\("(template/[^"\n]+\.cpp)"',
+                             examples.read_text(encoding="utf-8")):
+        tests.setdefault(source, []).append(examples.name)
     report = {
         "checked_at": datetime.now(timezone(timedelta(hours=8))).isoformat(),
         "scope": "链接与测试入口索引；不代表题目通过或分支覆盖率",
@@ -51,7 +55,7 @@ def main():
             "urls": urls, "note": note, "test_entrypoints": tests[source],
         })
     report["test_sha256"] = {
-        path.name: sha(path.read_bytes()) for path in sorted((ROOT / "support/verify").glob("*.cpp"))
+        path.name: sha(path.read_bytes()) for path in [*sorted(examples.parent.glob("*.cpp")), examples]
     }
     if args.network:
         repo = ROOT / "build/library-checker-problems"

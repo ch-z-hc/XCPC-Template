@@ -229,6 +229,7 @@ CHAPTERS = [
         ("template/others/整体二分与动态区间第几小.cpp", "整体二分求第 k 小"),
         ("template/others/分治三维偏序.cpp", "CDQ 三维偏序"),
         ("template/others/决策单调性.cpp", "决策单调性优化"),
+        ("template/others/回滚莫队.cpp", "回滚莫队"),
         ("template/others/带修改莫队.cpp", "带修改莫队"),
         ("template/others/树上莫队.cpp", "树上莫队"),
         ("template/others/笛卡尔树.cpp", "笛卡尔树"),

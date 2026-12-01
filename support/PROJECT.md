@@ -354,6 +354,7 @@ CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho
 | `template/math/杜教筛.cpp` | `DuJiao::init`、`phi`、`mu`；前缀和返回 `ll`，`n <= 4e9` |
 | `template/math/扩展卢卡斯定理.cpp` | `ExLucas::init`、`choose`，任意正 `int` 模数，预处理规模受质数幂大小限制 |
 | `template/math/行列式与矩阵树定理.cpp` | `det`、`matrix_tree`，质数模数；有向版本为从根向外的树 |
+| `template/others/回滚莫队.cpp` | `MoRollback::solve(n, qs)`；补全按下标加入的 `add`、保存和恢复状态的 `snapshot`、`rollback`，以及记录答案的 `answer` |
 | `template/others/带修改莫队.cpp` | `MoModify::init`、`modify`、`query`、`solve()`；补全 `add`、`del`、`answer`，按值增删 |
 | `template/others/树上莫队.cpp` | `MoTree::init`、`add_edge`、`build`、`query`、`solve()`；补全 `add`、`del`、`answer`，按点增删 |
 | `template/others/决策单调性.cpp` | `dc_dp(prev, cost)` 分治计算一层，`binary_stack_dp(n, cost, base)` 二分栈顺序递推；均取最小值，`cost(l, r)` 为闭区间费用 |
@@ -367,11 +368,11 @@ CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho
 - `template/math/拉格朗日插值.cpp` 要求横坐标在模数意义下互异且模数为质数。
 - `template/graph/树的直径.cpp` 的边权默认为非负数。
 - `template/graph/换根动态规划与距离和.cpp` 是“所有点到所有点距离和”的换根 DP 实例；其他换根转移需按题目修改。
-- 莫队与 DSU on Tree 不使用多回调接口；使用前在结构体中加入题目状态，并补全声明的 `add`、`del`、`answer/query` 函数定义。这些函数没有默认空实现，未补全时不能链接运行。
+- 莫队与 DSU on Tree 使用结构体成员维护题目状态。先按文件尾示例替换成员声明，再按题意修改统计方式。
 - `template/graph/树上启发式合并.cpp` 的 `add` 与 `del` 必须互为逆操作；`query(u)` 记录子树答案，`build(root)` 结束后统计状态恢复为空。
-- 三种莫队每次 `solve` 前须清空题目统计状态；带修改莫队按值增删，普通莫队按下标增删，树上莫队按顶点增删。
+- 莫队每次 `solve` 前须清空题目统计状态；普通莫队和回滚莫队按下标，带修改莫队按值，树上莫队按顶点。回滚莫队求解结束后恢复空状态。
 - `template/others/树哈希.cpp` 是随机化哈希，不能当作严格同构判定。
 - 李超树的整数参数使用有理数精确比较，交叉乘积等全部中间量须放入 `ll`；所有横坐标在 `[0, 40000]` 且 `|k|`、`|b|`、`|y| <= 10^9` 是充分范围。浮点参数仍为浮点比较，不要混用后仍要求精确判等。
 - 李超树按整个密集区间分配约 `4 * (R - L + 1)` 个 `int`，不是动态开点或坐标压缩；坐标范围必须能存下。`query` 是浮点近似值；整数 DP 只用 `add_line`，并在 `query_int(x, ans)` 返回 `true` 后读取 `ll` 答案。
-- 莫队和树上启发式合并在文件尾给出不同值 / 颜色数的成员示例和调用示例；先用示例成员替换声明，再按题意修改状态、增删和答案。样例中的值域必须先离散化；带修改莫队还要包含所有将来修改的值。
+- 回滚莫队的示例求相同值的最大下标差；其余莫队和树上启发式合并的示例统计不同值 / 颜色数。示例中的值域须先离散化；带修改莫队还要包含所有将来修改的值。
 - `CHT` 仅用于斜率不增、查询横坐标不减的最小值问题；不满足单调性时使用李超树等结构。

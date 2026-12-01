@@ -184,6 +184,7 @@
 | `template/others/决策单调性.cpp` | [CF 321E Ciel and Gondolas](https://codeforces.com/problemset/problem/321/E) | 题目对应分治 DP 单层转移，须自行准备代价函数；二分栈另以 `monotone_dp_random.cpp` 对拍验证，要求决策间的严格更优关系为后缀，非整题通过记录。 |
 | `template/others/单调队列多重背包.cpp` | [P1776 宝物筛选](https://www.luogu.com.cn/problem/P1776) | 单调队列多重背包，逐种加入物品。 |
 | `template/others/莫队.cpp` | [P1494 小 Z 的袜子](https://www.luogu.com.cn/problem/P1494) | 应用；补全窗口增删与记录答案函数，维护颜色计数、同色点对数与分数约分，单点区间单独处理。 |
+| `template/others/回滚莫队.cpp` | [P5906 回滚莫队](https://www.luogu.com.cn/problem/P5906) | 文件尾示例维护相同值的最大下标差；由 `print_usage_check.py` 提取并与暴力枚举对拍。 |
 | `template/others/带修改莫队.cpp` | [P1903 带修莫队 / 数颜色](https://www.luogu.com.cn/problem/P1903) | 应用；补全增删与记录答案函数，维护不同值个数，颜色建议离散化。 |
 | `template/others/树上莫队.cpp` | [SPOJ COT2 Count on a tree II](https://www.spoj.com/problems/COT2/)、[洛谷收录题面](https://www.luogu.com.cn/problem/SP10707) | 应用；静态路径颜色数，补全按点增删与记录答案函数。原站返回 403，已核对洛谷题面；不是 P4074 的带修改树上莫队。 |
 | `template/others/单调栈与左右最近更小与更大.cpp` | [P5788 单调栈](https://www.luogu.com.cn/problem/P5788) | 直接；greater 设为 true，取 right，不存在时把 n + 1 转为题目的 0。 |

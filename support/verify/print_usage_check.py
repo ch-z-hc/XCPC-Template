@@ -1,4 +1,4 @@
-"""直接提取四个框架文件尾的成员示例，替换声明后编译并运行，防止示例失效。"""
+"""直接提取框架文件尾的成员示例，替换声明后编译并运行。"""
 from pathlib import Path
 import re
 import resource
@@ -8,9 +8,10 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "build/print-usage"
 
 
-def run_example(path, body):
+def run_example(path, body, pattern=None):
     source = (ROOT / path).read_text(encoding="utf-8")
-    pattern = r"    void add\(int \w+\);\n    void del\(int \w+\);\n    void (?:answer|query)\(int \w+\);"
+    if pattern is None:
+        pattern = r"    void add\(int \w+\);\n    void del\(int \w+\);\n    void (?:answer|query)\(int \w+\);"
     declarations, = re.finditer(pattern, source)
     members, _ = re.findall(r"/\*\n(.*?)\n\*/", source[declarations.end():], re.DOTALL)
     source = source[:declarations.start()] + members + source[declarations.end():]
@@ -53,6 +54,43 @@ def main():
         mo.solve(n, qs); assert(mo.ans == V < int >({2, 3, 1}));
     }
     """)
+    run_example("template/others/回滚莫队.cpp", """
+    mt19937 rng(5906);
+    MoRollback mo;
+    mo.solve(0, {});
+    for (int rep = 0; rep < 2000; ++ rep) {
+        int n = 1 + rng() % 80;
+        int q = rng() % (2 * n + 1);
+        int m = rep % 4 == 0 ? 1 : 1 + rng() % n;
+        mo.a.resize(n + 1);
+        for (int i = 1; i <= n; ++ i) {
+            mo.a[i] = rep % 4 == 1 ? i : 1 + rng() % m;
+        }
+        if (rep % 4 == 1) m = n;
+        mo.first.assign(m + 1, 0); mo.last.assign(m + 1, 0);
+        V < MoRollback::Query > qs;
+        V < int > expected(q);
+        for (int id = 0; id < q; ++ id) {
+            int l = 1 + rng() % n, r = 1 + rng() % n;
+            if (l > r) swap(l, r);
+            if (id == 0) l = 1, r = n;
+            if (id == 1) r = l;
+            qs.push_back({l, r, id});
+            for (int i = l; i <= r; ++ i)
+                for (int j = i + 1; j <= r; ++ j)
+                    if (mo.a[i] == mo.a[j]) expected[id] = max(expected[id], j - i);
+        }
+        shuffle(qs.begin(), qs.end(), rng);
+        for (int repeat = 0; repeat < 2; ++ repeat) {
+            mo.ans.assign(q, -1);
+            mo.solve(n, qs);
+            assert(mo.ans == expected);
+            assert(mo.hist.empty() && mo.best == 0);
+            assert(mo.first == V < int >(m + 1) && mo.last == mo.first);
+        }
+    }
+    """, pattern=r"    void add\(int p\);\n    int snapshot\(\);\n"
+                 r"    void rollback\(int t\);\n    void answer\(int id\);")
     run_example("template/others/带修改莫队.cpp", """
     MoModify mo; mo.init({0, 1, 2, 1, 3, 2});
     mo.query(1, 5); mo.modify(3, 4); mo.query(1, 3);
