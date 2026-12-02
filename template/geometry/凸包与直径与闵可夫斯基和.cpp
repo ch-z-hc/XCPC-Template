@@ -7,12 +7,7 @@ checkConvexHull 要求按边界顺序输入简单多边形，判断逆时针凸�
 MincowskySum 任一输入为空时返回空集。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define db long double
-
-using namespace std;
 
 V < P > convexHull(V < P > ps) {
     sort(ps.begin(), ps.end());

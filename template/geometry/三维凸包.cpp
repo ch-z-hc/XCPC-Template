@@ -6,11 +6,7 @@
 build 默认距离容差为 1e-9，第三个参数启用整数精确判向，第四个参数为随机种子。面顶点是原点集下标。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define pii pair < int, int >
-using namespace std;
 
 #define db long double
 

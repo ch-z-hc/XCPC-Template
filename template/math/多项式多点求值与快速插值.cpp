@@ -4,11 +4,7 @@
 时间 O((n + m) log²(n + m))，乘积树空间 O(n log n + m)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define se second
-using namespace std;
 
 struct Multipoint {
     static const int mod = 998244353;

@@ -4,12 +4,7 @@
 多次查询会保留不同整除块的缓存项。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define se second
-typedef long long ll;
-using namespace std;
 
 struct DuJiao {
     int limit;

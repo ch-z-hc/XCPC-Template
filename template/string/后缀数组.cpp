@@ -3,11 +3,6 @@
 建表 O(n log n)，LCP 查询 O(1)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct SA {
     string s;
     V < int > sa, rk, height, lg;

@@ -1,8 +1,3 @@
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct LCA {
     int n = 0, lg = 1;
     V < V < int > > g, fa;

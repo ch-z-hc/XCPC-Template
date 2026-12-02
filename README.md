@@ -1,6 +1,6 @@
 # XCPC Template
 
-C++17 算法竞赛模板库。
+C++17 算法竞赛模板库。将算法片段粘贴到[比赛主程序](support/tools/contest_main.cpp)的公共定义之后。
 
 [在线阅读与 PDF](https://chzhc.cn/xcpc/)
 

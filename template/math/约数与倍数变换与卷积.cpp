@@ -3,12 +3,6 @@
 1 <= mod <= 2^31，可为合数；卷积两数组等长，只保留下标 <= n 的项。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 void divisor_zeta(V < ll > &a, ll mod, bool inverse = false) {
     ll n = ll(a.size()) - 1;
     for (ll k = 1; k <= n; k ++) {

@@ -1,11 +1,5 @@
 // 下标从 1 开始，add 的位置须在 [1, n] 内。init(n) 重置为全 0。
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct Fenwick {
     int n = 0;
     V < ll > tr;

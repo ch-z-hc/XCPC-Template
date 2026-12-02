@@ -3,11 +3,6 @@
 输入合法日期，年份在 [1, 10^9]；逆变换的日号须在相同范围内。时间 O(1)。
 */
 
-#include <bits/stdc++.h>
-
-typedef long long ll;
-using namespace std;
-
 ll day_number(int y, int m, int d) {
     y -= m <= 2;
     int t = m > 2 ? m - 3 : m + 9;

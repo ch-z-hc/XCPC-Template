@@ -1,3 +1,4 @@
+#include "../../../../verify/contest_preamble.hpp"
 #include "../../../../../template/ds/线段树与树上二分.cpp"
 
 int main() {

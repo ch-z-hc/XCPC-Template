@@ -3,11 +3,6 @@
 idom[root] 为根自身，不可达顶点的 idom 为 0，tree[u] 存支配树上的儿子。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct Dominator {
     int n = 0, tim = 0;
     V < V < int > > g, pre, bucket, tree;

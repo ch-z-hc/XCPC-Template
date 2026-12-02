@@ -3,11 +3,6 @@
 允许重复点和共线点，空集返回圆心在原点、半径为 0 的圆。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 #define db long double
 
 Circle min_circle(V < P > a) {

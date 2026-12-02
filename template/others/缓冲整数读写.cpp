@@ -4,11 +4,6 @@
 FastInput 用于批量输入。
 */
 
-#include <bits/stdc++.h>
-
-typedef long long ll;
-using namespace std;
-
 struct FastInput {
     FILE *file;
     char buf[1 << 16];

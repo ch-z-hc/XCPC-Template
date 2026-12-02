@@ -3,12 +3,6 @@
 建树做 n - 1 次最大流，另需 O(n² + n log n)。两点最小割查询 O(log n)，同点取 0。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct GomoryHu {
     struct Edge {
         int u, v;

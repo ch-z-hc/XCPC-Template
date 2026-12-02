@@ -3,11 +3,7 @@
 整数平方根向下或向上取整；对数要求 a >= 2、n >= 1。除法与异或 O(1)，开根与对数 O(log n)。
 */
 
-#include <bits/stdc++.h>
-
-typedef long long ll;
 typedef unsigned long long ull;
-using namespace std;
 
 ll floor_div(ll a, ll b) {
     ll q = a / b, r = a % b;

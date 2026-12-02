@@ -1,12 +1,7 @@
 // 非负权连通树的最远点与直径，分别为 O(n)。距离须放入 ll，长链注意递归栈。
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define fi first
 #define se second
-typedef long long ll;
-using namespace std;
 
 using Graph = V < V < pair < int, ll > > >;
 

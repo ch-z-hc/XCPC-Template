@@ -3,11 +3,7 @@
 较短串放第二个参数可缩短位集。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 typedef unsigned long long ull;
-using namespace std;
 
 int bitset_lcs(const string &s, const string &t) {
     if (s.empty() || t.empty()) return 0;

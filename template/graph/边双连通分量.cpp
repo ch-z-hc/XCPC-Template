@@ -3,11 +3,7 @@
 分量 id 的点及非桥边存于 bcc[id - 1]，is_bridge[e] 标记原边 e。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define pii pair < int, int >
-using namespace std;
 
 struct EBCC {
     struct Block {

@@ -3,11 +3,7 @@
 返回顶点序列，无解时为空，无边时为 {1}。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define pii pair < int, int >
-using namespace std;
 
 V < int > euler_d(int n, const V < pii > &edges) {
     V < V < int > > g(n + 1);

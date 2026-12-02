@@ -2,12 +2,6 @@
 固定底数与正 int 模数，预处理 [0, n] 的指数。建表时间和空间 O(sqrt(n))，单次求幂 O(1)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct FixedPower {
     int b, mod;
     V < int > small, large;

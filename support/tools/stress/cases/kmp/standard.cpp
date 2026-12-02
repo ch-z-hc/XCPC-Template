@@ -1,3 +1,4 @@
+#include "../../../../verify/contest_preamble.hpp"
 #include "../../../../../template/string/字符串匹配.cpp"
 
 int main() {

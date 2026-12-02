@@ -1,8 +1,3 @@
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 V < int > primes(int n) {
     V < int > prime, lp(1ll + n);
     for (long long i = 2; i <= n; i ++) {

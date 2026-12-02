@@ -5,11 +5,7 @@
 根 0 为空版本，init 清空所有版本。版本差为空时 max_xor 返回 false。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 typedef unsigned long long ull;
-using namespace std;
 
 struct PXorTrie {
     struct Node {

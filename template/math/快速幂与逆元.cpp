@@ -3,12 +3,6 @@
 求逆元须用质数模。连续求逆要求 n < mod，O(n)；批量求逆要求每项模 mod 非零，O(n + log mod)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 ll pow_mod(ll a, unsigned long long b, ll mod) {
     a %= mod;
     if (a < 0) a += mod;

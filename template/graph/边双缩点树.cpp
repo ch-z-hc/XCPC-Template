@@ -3,11 +3,7 @@
 邻接表保留原桥编号和孤立分量，允许重边、自环。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define pii pair < int, int >
-using namespace std;
 
 V < V < pii > > bridge_tree(int cnt, const V < int > &bel,
     const V < pii > &edges) {

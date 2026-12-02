@@ -3,11 +3,6 @@
 枚举匹配边时只取 u < match[u]。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct Blossom {
     int n = 0;
     V < V < char > > g;

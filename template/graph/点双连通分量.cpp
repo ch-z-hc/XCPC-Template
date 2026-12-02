@@ -3,13 +3,9 @@
 bcc[i].v 存顶点，bcc[i].e 存边号，割点可属于多个分量。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define fi first
 #define se second
 #define pii pair < int, int >
-using namespace std;
 
 struct VBCC {
     struct Block {

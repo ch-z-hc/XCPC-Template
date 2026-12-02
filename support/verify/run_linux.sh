@@ -55,6 +55,9 @@ for source in template/*/*.cpp support/tools/contest_main.cpp support/tools/stre
             includes+=(-include template/geometry/多边形.cpp -include template/geometry/凸包与直径与闵可夫斯基和.cpp)
         fi
     fi
+    if [[ "$source" == template/* ]]; then
+        includes=(-include support/verify/contest_preamble.hpp "${includes[@]}")
+    fi
     g++ -std=c++17 -Wall -Wextra -pedantic "${includes[@]}" -fsyntax-only "$source"
 done
 

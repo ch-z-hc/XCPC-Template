@@ -3,12 +3,6 @@
 变换和卷积均为 O(n log n)，n 为补长后的长度。单位根按需缓存，空间 O(最大变换长度)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 const ll NTT_MOD = 998244353;
 const ll NTT_ROOT = 3;
 

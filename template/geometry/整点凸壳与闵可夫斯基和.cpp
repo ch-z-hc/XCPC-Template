@@ -4,14 +4,10 @@ hull 返回逆时针顶点，从字典序最小点起；chain 每个横坐标只
 建壳 O(n log n)。sum 接收 hull 的结果，支持空集、点、线段，时间 O(n+m)。
 */
 
-#include <bits/stdc++.h>
 #include <boost/multiprecision/cpp_int.hpp>
 
-#define V vector
 #define fi first
 #define se second
-typedef long long ll;
-using namespace std;
 
 struct IntHull {
     using P = pair < ll, ll >;

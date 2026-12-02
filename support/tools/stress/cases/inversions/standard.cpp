@@ -1,3 +1,4 @@
+#include "../../../../verify/contest_preamble.hpp"
 #include "../../../../../template/ds/树状数组.cpp"
 
 int main() {

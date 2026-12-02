@@ -7,12 +7,6 @@ modify(l, r, d, v) 先加 d，再对每项取 min(x, v) 或 max(x, v)。
 空区间查询返回最值运算的单位元。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 template < bool is_min = true >
 struct AddMinMaxSeg {
     static ll id() { return is_min ? LLONG_MAX : LLONG_MIN; }

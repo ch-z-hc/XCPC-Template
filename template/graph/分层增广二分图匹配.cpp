@@ -5,11 +5,6 @@ ml、mr 记录两侧搭档，未匹配为 0。cover 用 O(n + m + E) 返回 {左
 其余顶点组成最大独立集。修改图后须重新 solve。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct HK {
     int n, m;
     V < V < int > > g;

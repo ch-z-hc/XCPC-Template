@@ -3,11 +3,6 @@
 空模式匹配 0 ~ |s| 的全部位置。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 V < int > get_pi(const string &t) {
     V < int > pi(t.size());
     for (int i = 1, j = 0; i < int(t.size()); i ++) {

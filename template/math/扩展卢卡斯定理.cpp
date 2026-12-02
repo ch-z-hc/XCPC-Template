@@ -4,12 +4,6 @@
 设不同质因子有 t 个，查询 O(t (log²(n + 2) + log mod))。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct ExLucas {
     struct Factor {
         int p, mod;

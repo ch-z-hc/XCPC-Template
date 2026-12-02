@@ -7,12 +7,6 @@ polar_cmpX 从正 X 轴起逆时针排序。polar_cmp(dir, include) 从 dir 起�
 include 为 false 时同向向量排在最后。零向量始终最先，同向向量不按长度区分。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-
-using namespace std;
-
 #define db long double
 
 const db EPS = 1e-9;

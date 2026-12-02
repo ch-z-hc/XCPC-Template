@@ -4,12 +4,6 @@ O(n³)，要求 w <= LLONG_MAX / (8 * max(1, n))。来源为 bqi343/cp-notebook�
 枚举匹配边时只取 u < match[u]。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct WBlossom {
     struct Edge {
         int u = 0, v = 0;

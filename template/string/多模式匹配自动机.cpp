@@ -4,12 +4,6 @@ S 个节点、p 个模式串，建表 O(26S)，单次文本查询 O(|s| + S + p)
 query 按模式插入编号返回出现次数。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct AC {
     struct Node {
         array < int, 26 > ch{}, go{};

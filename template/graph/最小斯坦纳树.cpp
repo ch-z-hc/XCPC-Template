@@ -3,12 +3,6 @@
 终端去重后 k <= 20，距离和答案须小于 2^62。时间 O(3^k n + 2^k (n + m) log n)，空间 O(2^k n + m)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct Steiner {
     static const ll inf = 1ll << 62;
     int n = 0;

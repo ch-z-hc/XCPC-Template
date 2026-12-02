@@ -20,13 +20,19 @@ def run_example(path, body, pattern=None):
     executable = generated.with_suffix("")
     subprocess.run(["g++", "-std=c++17", "-O2", "-Wall", "-Wextra", "-pedantic",
                     "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
-                    str(generated), "-o", str(executable)], check=True)
+                    "-include", str(ROOT / "support/verify/contest_preamble.hpp"), str(generated), "-o", str(executable)], check=True)
     subprocess.run([str(executable)], check=True)
     print(f"PASS: printed member example, {path}", flush=True)
 
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
+    preamble = (ROOT / "support/verify/contest_preamble.hpp").read_text().splitlines()
+    defaults = {line for line in preamble if line and line != "#pragma once"}
+    starter = (ROOT / "support/tools/contest_main.cpp").read_text().splitlines()
+    assert defaults <= set(starter)
+    for path in (ROOT / "template").glob("*/*.cpp"):
+        assert defaults.isdisjoint(line.strip() for line in path.read_text().splitlines()), path
     for path in (ROOT / "template").glob("*/*.cpp"):
         assert not re.search(r"\b(?:tie|move)\s*\(", path.read_text(encoding="utf-8")), path
     print("PASS: contest snippets contain no tie or move calls", flush=True)

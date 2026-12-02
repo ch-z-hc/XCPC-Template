@@ -1,12 +1,7 @@
 // 求 x² 与 a 模 p 同余的较小非负根，无解返回 -1。p 须为 [2, INT_MAX] 内的质数，期望 O(log p)。
 
-#include <bits/stdc++.h>
-
 #define fi first
 #define se second
-
-typedef long long ll;
-using namespace std;
 
 ll sqrt_mod(ll a, ll p) {
     a %= p;

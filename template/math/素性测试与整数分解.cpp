@@ -4,11 +4,7 @@ Pollard-Rho 找因子期望约 O(sqrt(p)) 次模运算，p 为最小质因子。
 factor 对 n < 2 返回空表，其余按非降序返回质因子，保留重数。直接调用 rho 时须传入合数。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 typedef unsigned long long ull;
-using namespace std;
 
 ull rho_mul(ull a, ull b, ull mod) {
     a %= mod;

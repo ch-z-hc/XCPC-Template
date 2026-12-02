@@ -3,12 +3,6 @@
 模数可取任意正 int，系数可负。时间 O(n² 2^n)，空间 O(n 2^n)，n = 20 时主要数组约占 180 MiB。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 V < int > subset_conv(const V < int > &a, const V < int > &b, int mod) {
     int size = int(a.size()), n = __builtin_ctz(unsigned(size));
     V < int > cnt(size), ans(size), c(size);

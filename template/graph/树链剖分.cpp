@@ -4,11 +4,6 @@
 文件尾的路径点权和示例需先复制「线段树与树上二分」，按 DFS 序建线段树。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct HLD {
     int n = 0, tim = 0;
     V < V < int > > g;

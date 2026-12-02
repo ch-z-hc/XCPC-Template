@@ -3,11 +3,6 @@
 时间 O(n + Σ deg(u) log(deg(u) + 1))。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 static uint64_t hash_mix(uint64_t x) {
     x += 0x9e3779b97f4a7c15ULL;
     x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;

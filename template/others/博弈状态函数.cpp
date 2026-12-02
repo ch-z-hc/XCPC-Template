@@ -3,11 +3,6 @@
 有环则失败；独立子游戏的 SG 异或和非零时先手胜。长链注意递归栈。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 bool grundy(const V < V < int > > &g, V < int > &sg) {
     int n = int(g.size()) - 1;
     V < int > color(n + 1, 0);

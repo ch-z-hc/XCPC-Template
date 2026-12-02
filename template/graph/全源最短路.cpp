@@ -3,12 +3,6 @@
 无边填 inf，0 < inf <= 2^62，有限距离绝对值须小于 inf。有负环时返回 false。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 bool floyd(V < V < ll > > &dis, ll inf = (1ll << 62)) {
     int n = int(dis.size()) - 1;
     for (int k = 1; k <= n; k ++) {

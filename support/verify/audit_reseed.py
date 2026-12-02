@@ -44,7 +44,7 @@ def main():
         binary = out / path.stem
         cmd = ["g++", "-std=c++17", "-O1", "-g", "-Wall", "-Wextra", "-pedantic",
                "-D_GLIBCXX_ASSERTIONS", "-fsanitize=address,undefined", "-fno-sanitize-recover=all",
-               str(copy), "-o", str(binary)]
+               "-iquote", str(path.parent), str(copy), "-o", str(binary)]
         record = {"test": path.name, "sha256": digest(path), "rng_constructors": count,
                   "compile_command": cmd}
         started = time.monotonic()

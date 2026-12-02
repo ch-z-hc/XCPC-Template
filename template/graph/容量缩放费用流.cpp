@@ -4,12 +4,6 @@
 容量在 [0, 2^41) 内，最大流量及 (n - 1) * 最大绝对边费须小于 10^12，累计费用须放入 ll。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct ScalingMCMF {
     struct Edge {
         int u, v;

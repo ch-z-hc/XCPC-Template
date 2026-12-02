@@ -1,10 +1,5 @@
 // O(n) 筛出 1 ~ n 的质数、最小质因子、欧拉函数和莫比乌斯函数。
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct Sieve {
     V < int > prime, lp, phi, mu;
     void build(int n) {

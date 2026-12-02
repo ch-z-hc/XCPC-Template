@@ -3,12 +3,6 @@
 坐标从 0 数，空矩形哈希为 {0, 0}。比较前先看尺寸，相同哈希可能碰撞。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct Hash2D {
     struct Table {
         static const ll bx = 911382323, by = 972663749;

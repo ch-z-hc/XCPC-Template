@@ -3,12 +3,7 @@
 时间 O(n log log n)，空间约 n 位；n 为非负 int。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
 typedef unsigned long long ull;
-using namespace std;
 
 ull binary_gcd(ull a, ull b) {
     if (!a || !b) return a | b;

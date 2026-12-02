@@ -3,12 +3,6 @@
 时间 O(sqrt(n))，返回数组会保存全部区间。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 V < pair < ll, ll > > div_blocks(ll n) {
     V < pair < ll, ll > > ans;
     for (ll l = 1; l <= n;) {

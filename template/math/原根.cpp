@@ -3,11 +3,7 @@
 先分解 p - 1，设其有 t 个不同质因子，枚举至答案 g 的时间为 O(g t log² p)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 typedef unsigned long long ull;
-using namespace std;
 
 V < ull > factor(ull n);
 ull rho_pow(ull a, ull b, ull mod);

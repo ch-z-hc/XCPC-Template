@@ -4,12 +4,6 @@
 费用不能取 LLONG_MIN，势能、路径费用乘流量及累计费用须放入 ll。重复调用沿用当前残量。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct MCMF {
     struct Edge {
         int to, rev;

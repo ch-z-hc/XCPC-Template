@@ -4,11 +4,6 @@
 文件尾第一段替换结构体中的 3 个成员声明，示例统计子树颜色数。颜色先离散到 1 ~ m，按顶点读 ans。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct DSUOnTree {
     int n = 0;
     V < V < int > > g;

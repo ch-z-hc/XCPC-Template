@@ -3,12 +3,6 @@
 调用 visit(l,r)，k 个分子、B 个区块耗时 O(kB)，额外空间 O(1)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 template < class F >
 void quotient_blocks(const V < ll > &nums, ll h, bool up, F visit) {
     for (ll l = 1; l <= h;) {

@@ -1,8 +1,3 @@
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 template < class T > V < T > window_min(const V < T > &a, int k) {
     deque < int > q;
     V < T > ans;

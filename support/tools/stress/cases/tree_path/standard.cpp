@@ -1,3 +1,4 @@
+#include "../../../../verify/contest_preamble.hpp"
 #include "../../../../../template/graph/倍增最近公共祖先.cpp"
 
 int main() {

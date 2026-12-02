@@ -4,11 +4,6 @@ cut[i] 是前 i 个字符的最少回文段数，series 按相邻回文后缀长
 支持在线追加；倍增求半长后缀，n 次追加共 O(n log n) 时间与空间。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct PalPartition {
     PAM pam;
     V < int > half, series, diff, cut;

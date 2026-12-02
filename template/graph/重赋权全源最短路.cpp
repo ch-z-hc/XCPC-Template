@@ -3,12 +3,6 @@
 时间 O(nm + n(n + m) log(n + m))。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct Johnson {
     static const ll inf = 1ll << 62;
     struct Edge {

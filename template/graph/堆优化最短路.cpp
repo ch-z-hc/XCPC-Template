@@ -1,11 +1,5 @@
 // 非负边权单源最短路，O((n + m) log(n + m))。不可达记 inf，有限距离 < inf，松弛和须放入 ll。
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 using Graph = V < V < pair < int, ll > > >;
 
 V < ll > dijkstra(const Graph &g, int s, ll inf = (1ll << 62)) {

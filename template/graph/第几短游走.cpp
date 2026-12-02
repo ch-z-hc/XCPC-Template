@@ -4,12 +4,6 @@ s == t 时含空游走，不足 k 条返回全部。边权及有效长度须小�
 时间 O((n + m) log(n + m + 1) + k log(k + 1))，空间 O(m + n log(n + m + 1) + k)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct KWalk {
     static const ll inf = 1ll << 62;
     struct Edge {

@@ -1,8 +1,3 @@
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct DSU {
     int cnt = 0;
     V < int > fa, siz;

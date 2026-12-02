@@ -4,12 +4,7 @@ merge(u, v, w) 约束 value[v] - value[u] 或 value[u] ^ value[v] 等于 w。
 约束矛盾时 merge 返回 false，两点不连通时 query 返回 false。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
 typedef unsigned long long ull;
-using namespace std;
 
 struct WDSU {
     V < int > fa, siz;

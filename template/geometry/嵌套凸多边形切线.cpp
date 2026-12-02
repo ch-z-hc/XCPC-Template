@@ -7,11 +7,6 @@ q 在 p[i] 指向 left[i] 切点的左侧、指向 right[i] 切点的右侧。�
 j 使用展开下标，取点时才对 n 取模。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct NestedHull {
     V < int > left, right, l, r;
 

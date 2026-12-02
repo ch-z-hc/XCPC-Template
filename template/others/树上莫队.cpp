@@ -4,11 +4,6 @@
 文件尾第一段替换结构体中的 3 个成员声明，示例统计路径颜色数。颜色先离散到 1 ~ m，按查询编号读 ans。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct MoTree {
     struct Query {
         int l, r, extra, id;

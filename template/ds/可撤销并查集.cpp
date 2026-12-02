@@ -3,11 +3,6 @@
 初始化 O(n)，查找和合并 O(log n)，每撤销一次合并 O(1)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct RollbackDSU {
     V < int > fa, siz;
     V < int > stk;

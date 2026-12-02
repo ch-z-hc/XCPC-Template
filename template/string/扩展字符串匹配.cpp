@@ -3,11 +3,6 @@
 非空串的 z[0] 为串长。exkmp(s, t) 以 s 为文本、t 为模式。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 V < int > get_z(const string &s) {
     int n = int(s.size());
     V < int > z(n);

@@ -5,12 +5,7 @@ first_ge、last_ge 找区间首个、末个 >= x 的位置，kth 找前缀和首
 三种搜索无解均返回 -1，kth 还要求 k > 0。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
 typedef unsigned long long ull;
-using namespace std;
 
 struct SegTree {
     int n = 0;

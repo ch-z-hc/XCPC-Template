@@ -6,11 +6,7 @@ sqrt 无根时返回 false，首个非零项取较小的平方根。divmod 去�
 直接调用 ntt 时长度须为 2 的幂且不超过 2^23。单位根按需缓存，空间 O(最大变换长度)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 typedef unsigned long long ull;
-using namespace std;
 
 struct FPS {
     static const int mod = 998244353;

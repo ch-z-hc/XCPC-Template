@@ -4,13 +4,8 @@
 可达状态的最优值不能等于 neg，中间量须放入 ll。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define fi first
 #define se second
-typedef long long ll;
-using namespace std;
 
 void bounded_knapsack(V < ll > &dp, int w, ll v, int cnt, ll neg = -(1ll << 62)) {
     int n = int(dp.size()) - 1;

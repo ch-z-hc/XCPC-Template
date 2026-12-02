@@ -5,12 +5,6 @@
 节点截断只在 max2 < x < max1 时调用 apply_min，只在 min1 < x < min2 时调用 apply_max。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct Beats {
     static const ll INF = 1LL << 60;
     struct Node {

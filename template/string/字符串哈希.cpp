@@ -3,12 +3,6 @@
 建表 O(n)，取哈希 O(1)，查两个后缀的 LCP 为 O(log n)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct Hash {
     static const ll mod1 = 1000000007, mod2 = 1000000009, base = 911382323;
     int n = 0;

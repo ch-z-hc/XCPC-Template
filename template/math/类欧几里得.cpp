@@ -3,11 +3,6 @@
 负数归一化的部分和及答案须放入 ll；每轮取模后的 a*n+b 须放入 unsigned long long。
 */
 
-#include <bits/stdc++.h>
-
-typedef long long ll;
-using namespace std;
-
 ll floor_sum(ll n, ll m, ll a, ll b) {
     ll ans = 0;
     if (!n) return 0;

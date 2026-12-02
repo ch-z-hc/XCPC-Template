@@ -3,12 +3,6 @@
 预处理 O(p)，查询 O(log_p(n + 1))。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct Lucas {
     int p = 2;
     V < ll > fac, ifac;

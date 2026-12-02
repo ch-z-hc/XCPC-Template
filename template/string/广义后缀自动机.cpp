@@ -4,12 +4,6 @@ build 按字典树层序离线扩展；k 个串总长为 n，字母表大小固�
 匹配 O(|s|)，种数 O(状态数)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct GSAM {
     struct Node {
         array < int, 26 > ch{};

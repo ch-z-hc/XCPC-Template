@@ -3,12 +3,7 @@
 不连通时割权为 0，点数不足 2 时返回 {0, {}}。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define fi first
-typedef long long ll;
-using namespace std;
 
 struct MinCut {
     int n;

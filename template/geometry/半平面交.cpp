@@ -4,11 +4,6 @@
 结果顶点按逆时针排列。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 #define db long double
 
 V < P > half_plane(V < Line > lines) {

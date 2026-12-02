@@ -3,12 +3,6 @@
 只求第二类第 n 行可用 NTT，O(n log n)，固定模 998244353，要求 0 <= n < 2^22。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 V < V < ll > > stirling1(int n, ll mod) {
     V < V < ll > > s(n + 1, V < ll >(n + 1));
     s[0][0] = 1 % mod;

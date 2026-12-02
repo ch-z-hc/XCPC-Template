@@ -3,11 +3,6 @@
 第 i 段为 [pos[i], pos[i + 1])，空串返回 {0}。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 V < int > duval(const string &s) {
     int n = int(s.size());
     V < int > pos{0};

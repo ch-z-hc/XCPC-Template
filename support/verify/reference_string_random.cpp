@@ -1,3 +1,4 @@
+#include "contest_preamble.hpp"
 #include "../../template/ds/可持久化二进制字典树.cpp"
 #include "../../template/string/后缀自动机.cpp"
 #include "../../template/string/回文自动机.cpp"

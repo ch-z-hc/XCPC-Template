@@ -1,4 +1,4 @@
-#include <bits/stdc++.h>
+#include "contest_preamble.hpp"
 
 #include "../../template/others/常用定义.cpp"
 #include "../../template/ds/并查集.cpp"

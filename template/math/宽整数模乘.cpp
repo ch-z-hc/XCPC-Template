@@ -3,12 +3,9 @@
 Wide 支持流式十进制读写；用绝对值不超过 2^127-1 的输入可与通常的有符号宽整数交换。
 */
 
-#include <bits/stdc++.h>
 #include <boost/multiprecision/cpp_int.hpp>
 
 typedef unsigned long long ull;
-
-using namespace std;
 
 using Wide = boost::multiprecision::int128_t;
 

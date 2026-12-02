@@ -4,12 +4,7 @@
 精确版支持负系数和任意正 int 模数，要求补长后 n <= 2^21。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
 typedef long double ld;
-using namespace std;
 
 using Complex = complex < ld >;
 

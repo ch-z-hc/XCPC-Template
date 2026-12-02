@@ -5,12 +5,6 @@
 pi 返回素数个数的原值，sum 返回前缀和对 mod 的余数。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct Min25 {
     ll n = 0, mod = 2;
     int lim = 0;

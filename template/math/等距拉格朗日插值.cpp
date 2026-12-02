@@ -3,12 +3,6 @@
 建表 O(n + log mod)，每次求值 O(n)，允许负坐标，空表视为零多项式。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct LagrangeEq {
     Comb comb;
     V < ll > y;

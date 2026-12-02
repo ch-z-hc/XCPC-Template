@@ -1,4 +1,4 @@
-#include <bits/stdc++.h>
+#include "contest_preamble.hpp"
 #include "../../template/math/最短线性递推.cpp"
 #include "../../template/math/拉格朗日插值.cpp"
 #include "../../template/math/矩阵快速幂.cpp"

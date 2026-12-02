@@ -3,11 +3,6 @@
 空集返回空角点，点和线段返回退化矩形。点积、叉积须在 db 的精度范围内。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 #define db long double
 
 struct MinRect {

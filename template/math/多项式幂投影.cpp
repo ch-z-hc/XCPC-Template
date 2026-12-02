@@ -4,11 +4,6 @@
 将二元卷积打包成一元 NTT。1 <= n <= 2^18，时间 O(n log² n)，空间 O(n)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 V < int > power_projection(V < int > a, V < int > b, int n) {
     int d = n - 1, mod = FPS::mod;
     a.resize(n); b.resize(n);

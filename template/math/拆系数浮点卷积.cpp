@@ -4,12 +4,6 @@
 两数组长度均 <= 2^18；需要严格精确时用同章三模 NTT。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 V < int > split_conv(const V < int > &a, const V < int > &b, int mod) {
     if (a.empty() || b.empty()) return {};
     int len = int(a.size() + b.size() - 1), n = 1, base = 1 << 15;

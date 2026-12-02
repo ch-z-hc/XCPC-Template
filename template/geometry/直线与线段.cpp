@@ -6,12 +6,7 @@ onSeg 含端点，onSeg_strict 排除端点。isMiddle(a, m, b) 的点版本只�
 proj、reflect 相对无限直线，nearest 返回点到线段的距离。Line.side 是带符号距离，有向直线左侧为正。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define db long double
-
-using namespace std;
 
 bool checkPll(P p1, P p2, P q1, P q2) {
     return sign((p2 - p1).det(q2 - q1)) == 0;

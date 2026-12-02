@@ -3,11 +3,6 @@
 元素用 32 位无符号整数，加一自然回绕。删除前须保证该值存在，重数和总数须适合 int。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct XorSet {
     struct Node {
         int ch[2]{}, cnt = 0;

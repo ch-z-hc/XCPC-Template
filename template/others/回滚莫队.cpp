@@ -7,11 +7,6 @@ rollback(t) 恢复到快照 t，保留已记录的答案。qs 每项为 {l, r, �
 用文件尾第一段替换 4 个成员声明，示例求区间相同值的最大下标差，值先离散到 1 ~ m。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct MoRollback {
     struct Query {
         int l, r, id;

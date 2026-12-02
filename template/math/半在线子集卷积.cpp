@@ -4,12 +4,6 @@ f[S] = update(S, Σ g[T] f[S 去掉 T])，求和只含 S 的非空子集 T。
 g 的长度为 2^n，系数和回调结果已按正 int 模数取模。时间 O(n² 2^n)，空间 O(n 2^n)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 template < class F >
 V < ll > subset_recurrence(const V < ll > &g, int mod, F update) {
     int m = int(g.size()), n = __builtin_ctz(unsigned(m));

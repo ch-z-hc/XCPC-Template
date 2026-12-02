@@ -4,12 +4,6 @@ Treap 维护可重集，SeqTreap 维护可翻转序列。排名、位置从 1 �
 Treap 的 erase 每次只删一份，rank(x) 等于严格小于 x 的元素个数加 1，pre、suf 查严格前驱和后继。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct Treap {
     struct Node {
         int ls = 0, rs = 0, siz = 0;

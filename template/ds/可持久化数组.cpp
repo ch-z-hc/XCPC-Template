@@ -3,12 +3,6 @@
 建树 O(n)，修改、查询 O(log n)，每次修改新增 O(log n) 个节点。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct PArray {
     struct Node {
         int l = 0, r = 0;

@@ -3,12 +3,6 @@
 坐标差、面积和周长的中间量须放入 ll。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct RectUnion {
     struct Event {
         ll x, y1, y2;

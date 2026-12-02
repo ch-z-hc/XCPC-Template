@@ -4,12 +4,6 @@ Kruskal 重构树，递增建树求路径最大边权的最小值，递减建树
 build() 递增，build(true) 递减。同点查询取 0，不连通时 lca 返回 0、query 返回 false。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct KruskalTree {
     struct Edge {
         int u, v;

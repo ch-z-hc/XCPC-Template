@@ -1,3 +1,4 @@
+#include "contest_preamble.hpp"
 #include "../../template/geometry/点与向量.cpp"
 #include "../../template/geometry/嵌套凸多边形切线.cpp"
 

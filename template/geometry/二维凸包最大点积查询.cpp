@@ -4,12 +4,6 @@
 空集的点积查询返回 false。contains 返回 0、1、2，分别表示外部、边界、内部。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct HullQuery {
     struct P {
         ll x, y;

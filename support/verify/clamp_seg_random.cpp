@@ -1,3 +1,4 @@
+#include "contest_preamble.hpp"
 #include "../../template/ds/区间加与截断线段树.cpp"
 
 void check(ClampSeg &st, const V < ll > &a, int l, int r) {

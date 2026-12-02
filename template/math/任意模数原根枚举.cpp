@@ -4,12 +4,6 @@ all_roots 返回正模数 m 的全部原根（升序），无解返回空，m = 
 试除分解与枚举候选，最坏 O(m log² m log log m)，空间 O(m)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 int min_root(int m, int &phi) {
     phi = 1;
     if (m == 1) return 0;

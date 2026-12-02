@@ -6,11 +6,6 @@ erase 按插入编号删除，重复删除返回 false。空集的点积查询�
 contains 返回 0、1、2，分别表示外部、边界、内部。snapshot 返回当前全部点的静态凸包。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct DynamicHull {
     typedef HullQuery::P P;
     int B;

@@ -8,14 +8,9 @@
 文件尾用区间和的平方作费用，要求原数组非负。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define fi first
 #define se second
 #define pii pair < int, int >
-typedef long long ll;
-using namespace std;
 
 template < class Cost >
 V < ll > dc_dp(const V < ll > &prev, Cost cost, ll inf = (1ll << 62)) {

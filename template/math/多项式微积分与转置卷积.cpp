@@ -5,13 +5,8 @@ sparse_power 求 a^k 的前 n 项，要求 a[0] 非零，耗时 O(|a| + n * 非�
 输入和截断长度 <= 2^21。折叠要求 k > 0。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define pii pair < int, int >
-typedef long long ll;
 typedef unsigned long long ull;
-using namespace std;
 
 V < int > poly_deriv(const V < int > &a) {
     V < int > f;

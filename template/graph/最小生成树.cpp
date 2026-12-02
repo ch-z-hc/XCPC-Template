@@ -1,11 +1,5 @@
 // ok 表示图是否连通，sum、ids 分别为选中边的总权和编号。
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct Edge {
     int u, v, id;
     ll w;

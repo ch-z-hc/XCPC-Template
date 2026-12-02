@@ -3,12 +3,6 @@
 两数组等长，坐标先取模，横坐标在模意义下两两不同；mod 为不超过 2^31 的质数。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 static ll lagrange_pow(ll a, ll b, ll mod) {
     ll res = 1 % mod;
     for (; b; b >>= 1) {

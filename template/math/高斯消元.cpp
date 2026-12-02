@@ -5,12 +5,7 @@ r = min(n, m)，实数 O(nmr)，模数版另加 O(r log p)，异或 O(nm + nr ce
 三种接口均返回 0 无解、1 唯一解、2 多解，有解时输出一组解。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
 typedef long double ld;
-using namespace std;
 
 int gauss(V < V < ld > > a, int m, V < ld > &x, ld eps = 1e-12L) {
     int n = int(a.size()), r = 0;

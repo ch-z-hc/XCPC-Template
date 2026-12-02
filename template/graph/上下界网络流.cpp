@@ -5,12 +5,7 @@ solve() 求可行循环流。指定源汇时，mode 取 0、1、-1 分别求可�
 返回值含可行性和源点净流出量，求解成功后 f[id] 为边流量。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define pii pair < int, int >
-typedef long long ll;
-using namespace std;
 
 struct LRFlow {
     struct Edge {

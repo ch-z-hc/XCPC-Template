@@ -1,10 +1,5 @@
 // 求 a[1 ~ n] 的最长严格递增或非递减子序列，O(n log n)。返回一组原数组下标。
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 template < class T > V < int > lis(const V < T > &a, bool strict = true) {
     V < int > pos, pre(a.size());
     auto cmp = [&](int x, int y) { return a[x] < a[y]; };

@@ -3,11 +3,7 @@
 max_dep >= 0，最坏 O(2^max_dep)。达到深度上限可能超出目标误差，采样及结果须能用 double 表示。
 */
 
-#include <bits/stdc++.h>
-
 typedef long double ld;
-
-using namespace std;
 
 template < class F >
 double simpson(F f, double l, double r, double eps = 1e-8, int max_dep = 20) {

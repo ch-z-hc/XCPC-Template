@@ -3,11 +3,6 @@
 坐标有限、半径非负，重合圆只计一次；极近退化时受浮点精度限制。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 #define db long double
 
 pair < db, db > circle_union(const V < Circle > &cs) {

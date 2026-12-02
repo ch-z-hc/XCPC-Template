@@ -3,11 +3,6 @@
 建表时间和空间 O(n)，每次查询 O(1)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct GcdTable {
     int b;
     V < array < int, 3 > > fac;

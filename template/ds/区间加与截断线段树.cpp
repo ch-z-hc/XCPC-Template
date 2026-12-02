@@ -7,13 +7,8 @@ modify(l, r, d, lo, hi) 将各项 x 改为 clamp(x + d, lo, hi)，lo <= hi。
 空区间查询返回 {LLONG_MAX, LLONG_MIN}。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define fi first
 #define se second
-typedef long long ll;
-using namespace std;
 
 struct ClampSeg {
     struct Node {

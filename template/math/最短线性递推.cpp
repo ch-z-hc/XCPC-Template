@@ -4,12 +4,6 @@ n 项求递推 O(n² + n log mod)，d 阶递推求第 k 项 O(d² log(k + 2))。
 rec[i] 为前第 i + 1 项的系数。k 从 0 数，初值至少给出前 d 项。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 static ll bm_norm(ll x, ll mod) {
     x %= mod;
     return x < 0 ? x + mod : x;

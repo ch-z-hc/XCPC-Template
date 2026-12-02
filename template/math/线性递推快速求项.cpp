@@ -4,11 +4,7 @@
 递推初值和系数等长，阶数 d < 2^22。多项式最大长度为 D 时耗时 O(D log(D + 1) log(k + 2))。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 typedef unsigned long long ull;
-using namespace std;
 
 int bostan_mori(V < int > p, V < int > q, ull k) {
     assert(!q.empty() && q[0]);

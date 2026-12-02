@@ -6,12 +6,7 @@ containConvex 接受顺、逆时针严格凸多边形，末尾不重复首点，
 convexCut 保留凸多边形在有向直线 q1 -> q2 左侧的部分，含边界。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define db long double
-
-using namespace std;
 
 db area(V < P > ps) {
     db ret = 0; if (ps.size() == 0) return 0;

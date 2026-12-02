@@ -3,12 +3,6 @@
 建表 O(n log n)，每次查询 O(1)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 ll st_max(ll x, ll y) { return max(x, y); }
 
 template < class T, auto op >

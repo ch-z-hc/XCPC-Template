@@ -6,11 +6,6 @@ tangent_points 返回切点。对正半径圆，圆内、圆上、圆外分别�
 common_tangents 要求正半径，包含内外公切线，重合圆返回空集。circle_area 返回两圆的相交面积。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 #define db long double
 
 struct Circle {

@@ -3,11 +3,6 @@
 建表 O(列数 + 行数 + 非零元数)，搜索最坏指数时间，递归最深为列数。求解后可继续加行或重算。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct DLX {
     struct Node {
         int l, r, u, d, col, row;

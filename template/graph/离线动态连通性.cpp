@@ -3,11 +3,7 @@
 q 次操作共 O(n + q log q log(n + 1))，时间线上的区间副本使空间达到 O(n + q log q)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define pii pair < int, int >
-using namespace std;
 
 struct DynConn {
     struct Op {

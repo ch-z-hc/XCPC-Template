@@ -4,13 +4,9 @@
 最长公共子串按文本顺序扫描，时间 O(|t|)。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define fi first
 #define se second
 #define pii pair < int, int >
-using namespace std;
 
 struct BiSAM {
     SAM sam;

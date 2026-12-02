@@ -3,12 +3,6 @@
 重建后点权归零，距离和权值和须放入 ll，长链注意递归栈。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct CentroidTree {
     struct Fenwick {
         V < ll > dis, sum;

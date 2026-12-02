@@ -3,12 +3,6 @@
 差值、叉积和 kx + b 须放入 ll；|k|、|b|、|x| 均 <= 10^9 是充分条件。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct CHT {
     struct Line {
         ll k, b;

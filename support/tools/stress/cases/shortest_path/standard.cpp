@@ -1,3 +1,4 @@
+#include "../../../../verify/contest_preamble.hpp"
 #include "../../../../../template/graph/堆优化最短路.cpp"
 
 int main() {

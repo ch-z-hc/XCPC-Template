@@ -3,12 +3,6 @@
 边权差和总权须放入 ll，根无法到达所有点时失败。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct DMST {
     struct Edge {
         int u, v;

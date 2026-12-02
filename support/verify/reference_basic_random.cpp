@@ -1,3 +1,4 @@
+#include "contest_preamble.hpp"
 #include "../../template/others/稀疏表.cpp"
 #include "../../template/math/高精度整数与分数.cpp"
 #include "../../template/math/宽整数模乘.cpp"

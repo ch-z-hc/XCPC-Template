@@ -9,7 +9,7 @@ description: 按 chzhc 的个人码风编写、重写或检查 C++17 算法竞�
 
 ## 本仓库算法片段
 
-`template/` 下的算法片段遵循项目 `AGENTS.md` 的 Calculatelove 参考风格。算法的组织方式可以参考 C.L.，循环可写 `i ++`。片段沿用比赛起手式的 `using namespace std;`、`ll`、`ull`、`V < T >`、`fi`、`se` 和 `pii`，按需声明。
+`template/` 下的算法片段遵循项目 `AGENTS.md` 的 Calculatelove 参考风格。算法的组织方式可以参考 C.L.，循环可写 `i ++`。片段沿用比赛起手式的 `using namespace std;`、`ll`、`ull`、`V < T >`、`fi`、`se` 和 `pii`，算法片段省略标准库总头、`V`、`ll` 和 `using namespace std;`，其他定义按需声明。
 
 ## 基础写法
 
@@ -92,4 +92,4 @@ struct DSU {
 
 ## 交付前检查
 
-对新增或修改的片段执行 `g++ -std=c++17 -Wall -Wextra -pedantic -fsyntax-only`。重要算法用样例、随机测试或对拍验证，接口调整运行相关集成测试。最后检查是否保留用户码风、是否加入无关抽象，以及是否只修改了任务范围内的文件。
+对新增或修改的片段执行 `g++ -std=c++17 -Wall -Wextra -pedantic -include support/verify/contest_preamble.hpp -fsyntax-only`。重要算法用样例、随机测试或对拍验证，接口调整运行相关集成测试。最后检查是否保留用户码风、是否加入无关抽象，以及是否只修改了任务范围内的文件。

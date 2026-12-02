@@ -4,12 +4,6 @@
 时间 O(b log²(b+1))，空间 O(b log(b+1))。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 int fast_factorial(ll n) {
     int mod = FPS::mod;
     if (n >= mod) return 0;

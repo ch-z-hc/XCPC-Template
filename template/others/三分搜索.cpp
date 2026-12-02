@@ -3,11 +3,7 @@
 迭代 times 轮，耗时 O(times) 次函数求值，返回近似位置。
 */
 
-#include <bits/stdc++.h>
-
 typedef long double ld;
-
-using namespace std;
 
 template < class F > ld ternary_min(F f, ld l, ld r, int times = 200) {
     for (int i = 0; i < times; i ++) {

@@ -4,11 +4,6 @@
 结果每项为 {最小周期, l, r}，使用 0-based 半开区间，按三元组排序并去重。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 V < array < int, 3 > > runs(const string &s) {
     int n = int(s.size());
     if (n < 2) return {};

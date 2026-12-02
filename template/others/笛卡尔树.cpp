@@ -1,11 +1,5 @@
 // 由 a[1 ~ n] 建小根笛卡尔树，O(n)。以原数组下标编号，相等时较小下标更靠近根。
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
-using namespace std;
-
 struct Cartesian {
     int root = 0;
     V < int > ls, rs, fa;

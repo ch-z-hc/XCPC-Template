@@ -4,11 +4,6 @@
 匹配计数 O(m log(sigma + 1) + n)，返回值按 insert 给出的终点编号索引。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-using namespace std;
-
 struct SparseAC {
     struct Node {
         map < int, int > ch;

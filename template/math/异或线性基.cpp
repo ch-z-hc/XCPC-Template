@@ -3,11 +3,7 @@
 kth 按不同异或值从小到大编号，k 从 0 数，包含空集的 0。无此项返回 false，成功时写入 ans。
 */
 
-#include <bits/stdc++.h>
-
 typedef unsigned long long ull;
-
-using namespace std;
 
 struct Basis {
     array < ull, 63 > p{};

@@ -4,12 +4,7 @@
 prefix 默认统计横、纵坐标均不大于给定值的点。strict_x、strict_y 分别将对应边界改为严格小于。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 #define fi first
-typedef long long ll;
-using namespace std;
 
 struct Fenwick2D {
     V < ll > xs;

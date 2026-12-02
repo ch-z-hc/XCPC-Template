@@ -5,12 +5,7 @@ dis 不可达时返回 -1。entry、dep 分别为入环点、到环步数。
 cycles 按出边顺序存环，pos 为环内位置，非环点为 -1。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
-typedef long long ll;
 typedef unsigned long long ull;
-using namespace std;
 
 struct FuncGraph {
     int n = 0;

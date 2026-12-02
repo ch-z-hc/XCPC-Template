@@ -4,11 +4,7 @@ eps 为绝对容差，系数量级悬殊时先缩放。换基 O(nm)，最坏指�
 status 为 0、1、2 分别表示无解、有最优解、无界。无界时 x 是一组可行解。
 */
 
-#include <bits/stdc++.h>
-
-#define V vector
 typedef long double ld;
-using namespace std;
 
 struct Simplex {
     struct Result {

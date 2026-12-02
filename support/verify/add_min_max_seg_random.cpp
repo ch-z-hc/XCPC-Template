@@ -1,3 +1,4 @@
+#include "contest_preamble.hpp"
 #include "../../template/ds/单侧最值线段树.cpp"
 
 template < bool is_min >
