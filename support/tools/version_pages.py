@@ -18,7 +18,11 @@ def main():
     manifest = {}
     for name in ("template.pdf", "oeis-2up.pdf"):
         source = site / name
-        digest = hashlib.sha256(source.read_bytes()).hexdigest()
+        checksum = hashlib.sha256()
+        with source.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(256 * 1024), b""):
+                checksum.update(chunk)
+        digest = checksum.hexdigest()
         filename = f"{source.stem}-{digest[:16]}.pdf"
         shutil.copyfile(source, target / filename)
         url = "pdf/" + filename
