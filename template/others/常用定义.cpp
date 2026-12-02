@@ -1,17 +1,13 @@
-// 最值更新和模加减均为 O(1)。模加减的两项都须在 [0, mod) 内，中间结果须放入 T。
+// 传入正模数，两项均在 [0, mod) 内。
 
-template < class T > bool chkmin(T &a, const T &b) { return b < a ? a = b, 1 : 0; }
-template < class T > bool chkmax(T &a, const T &b) { return a < b ? a = b, 1 : 0; }
 template < class T > void add(T &x, T y, T mod) {
-    x += y;
-    if (x >= mod) x -= mod;
+    if (x >= mod - y) x -= mod - y;
+    else x += y;
 }
 template < class T > void sub(T &x, T y, T mod) {
-    x -= y;
-    if (x < 0) x += mod;
+    x = x < y ? mod - (y - x) : x - y;
 }
 
 /*
-int lo = 5, hi = 5; bool lower = chkmin(lo, 3), higher = chkmax(hi, 7);
 int x = 6; add(x, 3, 7); sub(x, 4, 7);
 */

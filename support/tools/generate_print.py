@@ -385,7 +385,7 @@ def load_entries() -> list[Entry]:
                                  title, source))
     paths = [entry.path for entry in entries]
     actual = {path.relative_to(ROOT).as_posix() for path in (ROOT / "template").rglob("*.cpp")}
-    actual.discard("template/others/常用定义.cpp")  # 公共定义与比赛入口重复，不收录。
+    actual.discard("template/others/常用定义.cpp")  # 显式模数的辅助函数仅收录在源码索引中。
     listed = {path for path in paths if path.startswith("template/")}
     if len(paths) != len(set(paths)) or actual != listed:
         raise ValueError(f"目录重复或漏收：{actual ^ listed}")

@@ -56,7 +56,7 @@ for source in template/*/*.cpp support/tools/contest_main.cpp support/tools/stre
         fi
     fi
     if [[ "$source" == template/* ]]; then
-        includes=(-include support/verify/contest_preamble.hpp "${includes[@]}")
+        includes=(-include support/tools/contest_main.cpp "${includes[@]}")
     fi
     g++ -std=c++17 -Wall -Wextra -pedantic "${includes[@]}" -fsyntax-only "$source"
 done

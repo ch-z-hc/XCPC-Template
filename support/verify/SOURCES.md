@@ -179,7 +179,7 @@
 | `template/others/舞蹈链精确覆盖.cpp` | [P4929 Dancing Links](https://www.luogu.com.cn/problem/P4929) | 直接；精确覆盖第一解，输入行的列编号须合法且不重复；不是重复覆盖或带权最小覆盖。 |
 | `template/others/单调凸包与斜率优化.cpp` | [P3195 HNOI2008 玩具装箱](https://www.luogu.com.cn/problem/P3195) | 应用；先展开 DP 转移成直线最小值。要求斜率不增、横坐标不减；截距、交叉乘积等中间量须放入 `ll`，不能只检查 DP 答案，也不能直接用于任意顺序直线。 |
 | `template/others/分治三维偏序.cpp` | [P3810 三维偏序 / 陌上花开](https://www.luogu.com.cn/problem/P3810) | 直接能力；返回每个点被其他点支配的数量，题目最终需要统计数量分布。 |
-| `template/others/常用定义.cpp` | 无独立原题；`chkmin`、`chkmax`、模加减和类型别名 | 辅助定义；烟测中的断言验证边界，不拿 A+B 题冒充验证题。 |
+| `template/others/常用定义.cpp` | 无独立原题；显式模数的加减 | 随机对拍，并验证无符号借位与最大模数。 |
 | `template/others/离散化.cpp` | [P1955 程序自动分析](https://www.luogu.com.cn/problem/P1955) | 应用；离散化编号后配合 DSU，离散化本身不是整题算法。 |
 | `template/others/决策单调性.cpp` | [CF 321E Ciel and Gondolas](https://codeforces.com/problemset/problem/321/E) | 题目对应分治 DP 单层转移，须自行准备代价函数；二分栈另以 `monotone_dp_random.cpp` 对拍验证，要求决策间的严格更优关系为后缀，非整题通过记录。 |
 | `template/others/单调队列多重背包.cpp` | [P1776 宝物筛选](https://www.luogu.com.cn/problem/P1776) | 单调队列多重背包，逐种加入物品。 |

@@ -1,4 +1,6 @@
-#include "contest_preamble.hpp"
+#define main contest_entry_main
+#include "../tools/contest_main.cpp"
+#undef main
 #include "../../template/math/最短线性递推.cpp"
 #include "../../template/math/拉格朗日插值.cpp"
 #include "../../template/math/矩阵快速幂.cpp"

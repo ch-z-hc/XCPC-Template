@@ -1,4 +1,6 @@
-#include "contest_preamble.hpp"
+#define main contest_entry_main
+#include "../tools/contest_main.cpp"
+#undef main
 #include "../../template/math/矩阵快速幂.cpp"
 #include "../../template/math/自适应辛普森积分.cpp"
 #include "../../template/math/组合数.cpp"
@@ -28,6 +30,14 @@ Matrix direct_mul(const Matrix &a, const Matrix &b, ll mod) {
 }
 
 void check_math(mt19937_64 &rng) {
+    unsigned u = 0;
+    sub(u, 1u); assert(u == unsigned(mod - 1));
+    add(u, 1u); assert(u == 0);
+    sub(u, 1u, UINT_MAX); assert(u == UINT_MAX - 1);
+    add(u, UINT_MAX - 1, UINT_MAX); assert(u == UINT_MAX - 2);
+    ll v = LLONG_MAX - 1;
+    add(v, 2LL, LLONG_MAX); assert(v == 1);
+    sub(v, 2LL, LLONG_MAX); assert(v == LLONG_MAX - 1);
     assert(matrix_mul(Matrix(1), {}, 7) == Matrix(1));
     double base = ldexp(1., 53);
     assert(simpson([&](double x) { return x - base; }, base, base + 2) == 2);
