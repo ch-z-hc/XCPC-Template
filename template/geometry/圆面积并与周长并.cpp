@@ -14,8 +14,7 @@ pair < db, db > circle_union(const V < Circle > &cs) {
     const db pi = acosl(-1), tau = 2 * pi;
     int n = cs.size();
     db area = 0, perimeter = 0;
-    if (!n) return {0, 0};
-    P origin = cs[0].o;
+    V < int > root(n, -1);
     for (int i = 0; i < n; i ++) {
         Circle a = cs[i];
         if (a.r == 0) continue;
@@ -57,8 +56,27 @@ pair < db, db > circle_union(const V < Circle > &cs) {
             }
         }
         if (hidden) continue;
+        if (covered.empty()) {
+            area += pi * a.r * a.r;
+            perimeter += tau * a.r;
+            continue;
+        }
+        if (root[i] < 0) {
+            V < int > q{i};
+            root[i] = i;
+            for (int k = 0; k < int(q.size()); k ++) {
+                Circle c = cs[q[k]];
+                for (int j = 0; j < n; j ++) {
+                    if (root[j] >= 0 || cs[j].r == 0) continue;
+                    if (c.o.distTo(cs[j].o) < c.r + cs[j].r) {
+                        root[j] = i;
+                        q.push_back(j);
+                    }
+                }
+            }
+        }
         sort(covered.begin(), covered.end());
-        P o = a.o - origin;
+        P o = a.o - cs[root[i]].o;
         auto add_arc = [&](db l, db r) {
             if (l >= r) return;
             perimeter += a.r * (r - l);

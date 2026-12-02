@@ -27,6 +27,7 @@ i128 floor_ref(i128 a, i128 b) {
 }
 
 void check_floor_sum() {
+    assert(floor_sum(2, LLONG_MAX, -1, 0) == -1);
     for (int t = 0; t < 3000; ++ t) {
         ll n = 1 + rng() % 70, m = 1 + rng() % (LLONG_MAX / (4 * n));
         ll a = ll(rng() % (LLONG_MAX / (4 * n * n))), b = ll(rng() % (LLONG_MAX / (4 * n)));

@@ -30,6 +30,7 @@ struct DMST {
     bool solve(int root, ll &ans) {
         int k = n;
         ans = 0;
+        unsigned long long total = 0;
         V < Edge > g = edges;
         while (1) {
             V < ll > in(k + 1);
@@ -43,7 +44,7 @@ struct DMST {
             in[root] = 0;
             for (int i = 1; i <= k; i ++) {
                 if (i != root && !fa[i]) return false;
-                ans += in[i];
+                total += in[i];
             }
             int cnt = 0;
             for (int i = 1; i <= k; i ++) {
@@ -56,7 +57,9 @@ struct DMST {
                 id[v] = ++ cnt;
                 for (int u = fa[v]; u != v; u = fa[u]) id[u] = cnt;
             }
-            if (!cnt) return true;
+            if (!cnt) {
+                ans = ll(total); return true;
+            }
             for (int i = 1; i <= k; i ++)
                 if (!id[i]) id[i] = ++ cnt;
             for (auto &e : g) {

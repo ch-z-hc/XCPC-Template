@@ -14,7 +14,7 @@ struct Fenwick {
     Fenwick(const V < ll > &a) { init(a); }
 
     void init(int n_) {
-        n = n_; tr.assign(n + 1, 0);
+        n = n_; tr.assign(1ll + n, 0);
     }
 
     void init(const V < ll > &a) {
@@ -23,16 +23,16 @@ struct Fenwick {
             init(b);
             return;
         }
-        init(max(0, int(a.size()) - 1));
-        for (int i = 1; i <= n; i ++) {
+        init(a.empty() ? 0 : int(a.size() - 1));
+        for (ll i = 1; i <= n; i ++) {
             tr[i] += a[i];
-            int p = i + (i & -i);
+            ll p = i + (i & -i);
             if (p <= n) tr[p] += tr[i];
         }
     }
 
     void add(int x, ll v) {
-        for (; x <= n; x += x & -x) tr[x] += v;
+        for (ll i = x; i <= n; i += i & -i) tr[i] += v;
     }
 
     ll query(int x) {

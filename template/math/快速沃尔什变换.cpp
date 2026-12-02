@@ -53,12 +53,12 @@ void ifwt_and(V < ll > &a, ll mod) { transform_and(a, mod, true); }
 
 void fwt_xor(V < ll > &a, ll mod, bool inv = false) {
     fwt_check(a);
-    for (int len = 2; len <= int(a.size()); len <<= 1)
-        for (int l = 0; l < int(a.size()); l += len)
-            for (int i = 0; i < len / 2; i ++) {
-                ll x = a[l + i], y = a[l + i + len / 2];
+    for (int k = 1; k < int(a.size()); k *= 2)
+        for (int l = 0; l < int(a.size()); l += 2 * k)
+            for (int i = 0; i < k; i ++) {
+                ll x = a[l + i], y = a[l + i + k];
                 a[l + i] = (x + y) % mod;
-                a[l + i + len / 2] = (x - y + mod) % mod;
+                a[l + i + k] = (x - y + mod) % mod;
             }
     if (inv) {
         ll inv_n = fwt_pow(a.size(), mod - 2, mod);

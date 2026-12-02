@@ -32,6 +32,7 @@ struct MCMF {
 
     pair < ll, ll > flow(int s, int t) {
         if (s == t) return {0, 0};
+        using State = pair < unsigned long long, int >;
         V < ll > h(n + 1), dis(n + 1);
         V < int > pre(n + 1), pe(n + 1);
         V < char > reach(n + 1);
@@ -44,8 +45,10 @@ struct MCMF {
             int u = q.front(); q.pop();
             vis[u] = 0;
             for (auto &e : g[u]) {
-                if (e.cap && (!reach[e.to] || h[e.to] > h[u] + e.cost)) {
-                    h[e.to] = h[u] + e.cost;
+                ll nd;
+                if (!e.cap || __builtin_add_overflow(h[u], e.cost, &nd)) continue;
+                if (!reach[e.to] || nd < h[e.to]) {
+                    h[e.to] = nd;
                     reach[e.to] = 1;
                     if (!vis[e.to]) {
                         vis[e.to] = 1;
@@ -58,31 +61,29 @@ struct MCMF {
         while (true) {
             fill(reach.begin(), reach.end(), 0);
             fill(pre.begin(), pre.end(), -1);
-            priority_queue < pair < ll, int >, V < pair < ll, int > >,
-                                greater < pair < ll, int > > >
-                pq;
+            priority_queue < State, V < State >, greater < State > > pq;
             dis[s] = 0; reach[s] = 1;
             pq.push({0, s});
 
             while (!pq.empty()) {
                 auto [du, u] = pq.top(); pq.pop();
-                if (du != dis[u]) continue;
+                if (du != 0ull + dis[u] - h[u]) continue;
                 for (int i = 0; i < int(g[u].size()); i ++) {
                     auto &e = g[u][i];
-                    if (!e.cap) continue;
-                    ll nd = du + e.cost + h[u] - h[e.to];
+                    ll nd;
+                    if (!e.cap || __builtin_add_overflow(dis[u], e.cost, &nd)) continue;
                     if (!reach[e.to] || nd < dis[e.to]) {
                         dis[e.to] = nd;
                         reach[e.to] = 1;
                         pre[e.to] = u; pe[e.to] = i;
-                        pq.push({nd, e.to});
+                        pq.push({0ull + nd - h[e.to], e.to});
                     }
                 }
             }
             if (!reach[t]) break;
 
             for (int v = 1; v <= n; v ++)
-                if (reach[v]) h[v] += dis[v];
+                if (reach[v]) h[v] = dis[v];
 
             ll add = LLONG_MAX;
             for (int v = t; v != s; v = pre[v])

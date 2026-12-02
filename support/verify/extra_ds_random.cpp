@@ -74,6 +74,14 @@ void check_affine() {
 
 void check_fenwick2d() {
     Fenwick2D bit;
+    bit.build({{0, 0}});
+    bit.add(0, 0, LLONG_MIN);
+    assert(bit.query(1, 1, 1, 1) == 0);
+    V < pair < ll, ll > > grid;
+    for (int x = 1; x <= 3; ++ x) for (int y = 1; y <= 3; ++ y) grid.emplace_back(x, y);
+    bit.build(grid);
+    bit.add(2, 2, -1); bit.add(3, 2, LLONG_MAX); bit.add(2, 3, 1);
+    assert(bit.prefix(3, 3) == LLONG_MAX);
     const ll coord[] = {LLONG_MIN, LLONG_MIN + 1, -5, -1, 0, 1,
                         5, LLONG_MAX - 1, LLONG_MAX};
     auto get = [&]() { return coord[rnd(0, 8)]; };

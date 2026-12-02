@@ -39,11 +39,13 @@ MinRect min_rectangle(V < P > ps) {
         while (dot((hi + 1) % n) > dot(hi)) hi = (hi + 1) % n;
         while (dot((lo + 1) % n) < dot(lo)) lo = (lo + 1) % n;
         while (det((top + 1) % n) > det(top)) top = (top + 1) % n;
-        db l = dot(lo), r = dot(hi), h = max(0.L, det(top)), d = e.abs2();
-        db area = (r - l) * h / d;
+        db l = dot(lo), r = dot(hi), h = max(0.L, det(top)), len = e.abs();
+        l /= len; r /= len; h /= len;
+        db area = (r - l) * h;
         if (area < ans.area) {
-            P a = ps[i] + e * (l / d), b = ps[i] + e * (r / d);
-            P v = e.rot90() * (h / d);
+            P u = e / len;
+            P a = ps[i] + u * l, b = ps[i] + u * r;
+            P v = u.rot90() * h;
             ans = {area, {a, b, b + v, a + v}};
         }
     }

@@ -28,6 +28,9 @@ Matrix direct_mul(const Matrix &a, const Matrix &b, ll mod) {
 }
 
 void check_math(mt19937_64 &rng) {
+    assert(matrix_mul(Matrix(1), {}, 7) == Matrix(1));
+    double base = ldexp(1., 53);
+    assert(simpson([&](double x) { return x - base; }, base, base + 2) == 2);
     const ll mods[] = {2, 17, 998244353, 2147483648LL};
     const int ps[] = {2, 3, 5, 7, 17, 101, 997};
     Comb comb; Lucas lucas; Sieve sieve;

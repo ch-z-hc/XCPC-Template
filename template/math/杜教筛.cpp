@@ -1,6 +1,7 @@
 /*
 求 1 ~ n 的欧拉函数和、莫比乌斯函数和，0 <= n <= 4×10^9，结果用 ll，多次查询共用缓存。
-1 <= limit < INT_MAX。对最大查询 N 取 limit 约 N^(2/3)，耗时 O(N^(2/3))，空间 O(limit + N / limit)。
+1 <= limit < INT_MAX。单次查询 N 取 limit 约 N^(2/3)，耗时 O(N^(2/3))，空间 O(limit + N / limit)。
+多次查询会保留不同整除块的缓存项。
 */
 
 #include <bits/stdc++.h>

@@ -36,6 +36,9 @@ void check(V < P > h) {
 }
 
 int main() {
+    db large_side = sqrtl(numeric_limits < db >::max()) / 8;
+    auto square = min_rectangle({{0, 0}, {large_side, 0}, {large_side, large_side}, {0, large_side}});
+    assert(square.corners.size() == 4 && fabsl(square.area / (large_side * large_side) - 1) < EPS);
     check({}); check({{2, 3}}); check({{-2, 1}, {3, 6}});
     check({{0, 0}, {3, 0}, {3, 2}, {0, 2}});
     for (unsigned seed : {101126u, 2654401215u}) {

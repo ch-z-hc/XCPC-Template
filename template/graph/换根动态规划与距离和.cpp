@@ -11,13 +11,14 @@ using Graph = V < V < pair < int, ll > > >;
 V < ll > reroot(const Graph &g) {
     int n = int(g.size()) - 1;
     if (n <= 0) return {};
-    V < ll > siz(n + 1, 1), sum(n + 1), ans(n + 1);
+    V < ll > siz(n + 1, 1), ans(n + 1);
+    unsigned long long total = 0;
     auto dfs1 = [&](auto &&self, int u, int fa) -> void {
         for (auto [v, w] : g[u])
             if (v != fa) {
                 self(self, v, u);
                 siz[u] += siz[v];
-                sum[u] += sum[v] + siz[v] * w;
+                total += 1ull * siz[v] * w;
             }
     };
     auto dfs2 = [&](auto &&self, int u, int fa) -> void {
@@ -28,7 +29,7 @@ V < ll > reroot(const Graph &g) {
             }
     };
     dfs1(dfs1, 1, 0);
-    ans[1] = sum[1];
+    ans[1] = ll(total);
     dfs2(dfs2, 1, 0);
     return ans;
 }

@@ -1,6 +1,7 @@
 /*
 十进制整数和空白分隔的单词，支持 GCC 宽整数；数值须适合目标类型，无符号类型只读非负数。
 读完返回 false。每字符均摊 O(1)；输出在 flush 或析构时写回，同一文件勿混用其他缓冲读写。
+FastInput 用于批量输入。
 */
 
 #include <bits/stdc++.h>
@@ -58,7 +59,7 @@ struct FastOutput {
     ~FastOutput() { flush(); }
 
     void flush() {
-        fwrite(buf, 1, pos, file);
+        fwrite(buf, 1, pos, file); fflush(file);
         pos = 0;
     }
     void put(char c) {
@@ -67,6 +68,7 @@ struct FastOutput {
     }
     void write(const string &s) { for (char c : s) put(c); }
     void write(const char *s) { while (*s) put(*s ++); }
+    void write(char *s) { write((const char *)s); }
     template < class T > void write(T x) {
         if (x < 0) put('-');
         char s[sizeof(T) * 3 + 1];

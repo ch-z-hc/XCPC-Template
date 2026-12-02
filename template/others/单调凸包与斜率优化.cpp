@@ -12,7 +12,7 @@ using namespace std;
 struct CHT {
     struct Line {
         ll k, b;
-        ll eval(ll x) { return k * x + b; }
+        ll eval(ll x) { return ll(1ull * k * x + b); }
     };
     V < Line > q;
     int head = 0;

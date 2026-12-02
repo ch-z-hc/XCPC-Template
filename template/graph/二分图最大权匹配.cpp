@@ -56,7 +56,8 @@ struct KM {
                         if (dis[j] < delta) delta = dis[j], to = j;
                     }
                 if (delta == inf) return {false, 0};
-                for (int j = 0; j <= m; j ++) {
+                lx[p[0]] += delta;
+                for (int j = 1; j <= m; j ++) {
                     if (vis[j])
                         lx[p[j]] += delta, ly[j] -= delta;
                     else if (dis[j] != inf)
@@ -69,14 +70,14 @@ struct KM {
                 v = pre[v];
             } while (v);
         }
-        ll ans = 0;
+        unsigned long long ans = 0;
         for (int v = 1; v <= m; v ++)
             if (p[v]) {
                 ml[p[v]] = v;
                 mr[v] = p[v];
                 ans += w[p[v]][v];
             }
-        return {true, ans};
+        return {true, ll(ans)};
     }
 };
 

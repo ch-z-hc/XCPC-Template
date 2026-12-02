@@ -103,7 +103,7 @@ int main() {
     __uint128_t hi = numeric_limits < __uint128_t >::max();
     {
         FastOutput out(tmp); out.write(lo); out.put(' '); out.write(hi);
-        out.write(" abc "); out.write(LLONG_MIN); out.put(' '); out.write(string(135000, 'q'));
+        char token[] = " abc "; out.write(token); out.write(LLONG_MIN); out.put(' '); out.write(string(135000, 'q'));
     }
     rewind(tmp);
     FastInput in(tmp); __int128_t v; __uint128_t u; string word; ll l;

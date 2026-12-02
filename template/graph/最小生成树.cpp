@@ -30,15 +30,17 @@ MST kruskal(int n, V < Edge > edges) {
     };
 
     MST ans;
+    unsigned long long total = 0;
     for (const Edge &e : edges) {
         int a = find(find, e.u), b = find(find, e.v);
         if (a == b) continue;
         if (siz[a] < siz[b]) swap(a, b);
         fa[b] = a; siz[a] += siz[b];
-        ans.sum += e.w;
+        total += e.w;
         ans.ids.push_back(e.id);
         if (int(ans.ids.size()) == n - 1) break;
     }
+    ans.sum = ll(total);
     ans.ok = n <= 1 || int(ans.ids.size()) == n - 1;
     return ans;
 }

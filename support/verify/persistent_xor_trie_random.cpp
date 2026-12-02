@@ -39,6 +39,11 @@ int main() {
         assert(! trie.max_xor(one, one, 0, ans));
     }
     PXorTrie trie;
+    int one = trie.insert(0, 5), many = one;
+    for (int i = 0; i < 63; ++ i) many = trie.merge(many, many);
+    unsigned long long diff;
+    assert(trie.tr[many].cnt == (1ull << 63));
+    assert(trie.max_xor(one, many, 6, diff) && diff == 3);
     V < int > root(1);
     V < unsigned long long > a(100);
     for (int i = 1; i < int(a.size()); ++ i) {

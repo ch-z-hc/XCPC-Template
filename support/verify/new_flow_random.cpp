@@ -137,7 +137,13 @@ void test_km(mt19937 &rng) {
             }
         }
     }
-    KM km(1, 1);
+    KM km(10, 10);
+    for (int i = 1; i <= 5; ++ i) {
+        km.add_edge(2 * i - 1, i, 2000000000000000000LL);
+        km.add_edge(2 * i, i + 5, -2000000000000000000LL);
+    }
+    assert(km.solve() == make_pair(true, 0LL));
+    km.init(1, 1);
     const ll large = LLONG_MAX / 16;
     km.add_edge(1, 1, -large);
     assert(km.solve() == make_pair(true, -large));

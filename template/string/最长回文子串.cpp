@@ -20,7 +20,7 @@ struct Manacher {
             V < int > radius(n);
             for (int i = 0, l = 0, r = -1; i < n; i ++) {
                 int &k = radius[i];
-                k = i > r ? 1 - gap : min(radius[l + r - i + gap], r - i + 1);
+                k = i > r ? 1 - gap : min(radius[l + (r - i) + gap], r - i + 1);
                 while (i - k - gap >= 0 && i + k < n &&
                        s[i - k - gap] == s[i + k])
                     k ++;
@@ -36,14 +36,14 @@ struct Manacher {
     bool query(int l, int r) {
         if (l > r) return true;
         int len = r - l + 1;
-        if (len & 1) return odd[(l + r) / 2] >= len / 2 + 1;
-        return even[(l + r + 1) / 2] >= len / 2;
+        if (len & 1) return odd[l + len / 2] >= len / 2 + 1;
+        return even[l + len / 2] >= len / 2;
     }
 
     pii longest() {
         pii ans{0, 0};
         for (int i = 0; i < int(s.size()); i ++) {
-            int len1 = 2 * odd[i] - 1;
+            int len1 = odd[i] + (odd[i] - 1);
             if (len1 > ans.se) ans = {i - odd[i] + 1, len1};
             int len2 = 2 * even[i];
             if (len2 > ans.se) ans = {i - even[i], len2};

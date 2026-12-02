@@ -58,6 +58,9 @@ void check_dmst() {
     assert(! g.solve(1, value));
     g.add_edge(1, 2, LLONG_MAX);
     assert(g.solve(1, value) && value == LLONG_MAX);
+    g.init(4);
+    g.add_edge(1, 2, LLONG_MAX); g.add_edge(1, 3, 1); g.add_edge(1, 4, -1);
+    assert(g.solve(1, value) && value == LLONG_MAX);
     g.init(3);
     g.add_edge(1, 2, 10); g.add_edge(1, 3, 12);
     g.add_edge(2, 3, -5); g.add_edge(3, 2, -4);

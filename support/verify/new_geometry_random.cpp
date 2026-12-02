@@ -37,6 +37,9 @@ void test_circles(mt19937 &rng) {
     assert(common_tangents({{0, 0}, 2}, {{1, 0}, 1}).size() == 1);
     assert(common_tangents({{0, 0}, 3}, {{1, 0}, 1}).empty());
     assert(common_tangents(a, a).empty());
+    assert(common_tangents({{0, 0}, 1e9L + .25L}, {{2e9L, 0}, 1e9L + .25L}).size() == 2);
+    auto touch = isCC({{0, 0}, 1e12L}, {{1, 0}, 1e12L - 1});
+    assert(touch.size() == 1 && touch[0] == P(1e12L, 0));
     assert(near(circle_area(a, a), pi));
     assert(near(circle_area(a, {{3, 0}, 1}), 0));
     assert(near(circle_area(a, {{2, 0}, 1}), 0));
@@ -189,6 +192,8 @@ void check_half(const V < Half > &h) {
 
 void test_half(mt19937 &rng) {
     check_half({});
+    P a{0, 0}, b{1e10L, 0}, c{0, 1};
+    assert(near(polygon_area(half_plane({Line(a, b), Line(b, c), Line(c, a)})), 5e9L));
     check_half({{1, 0, 3}, {1, 0, 3}, {2, 0, 6}, {1, 0, 5}});
     check_half({{1, 0, 3}, {-1, 0, -1}});
     check_half({{1, 0, 0}, {-1, 0, -1}});

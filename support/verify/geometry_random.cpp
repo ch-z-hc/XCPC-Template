@@ -46,6 +46,9 @@ void check_order(const std::vector<P> &points, Less less) {
 }
 
 int main() {
+    P a{0, 0}, b{1, 0}, c{1e21L, 0}, d{1e21L, 1};
+    assert(!checkPll(a, b, c, d) && isLL(a, b, c, d) == c);
+    assert(onSeg_strict(a, {1e-5L, 0}, {5e-6L, 0}));
     check_same_points(brute_hull({{-2, -1}, {-2, -1}}), {{-2, -1}});
     {
         assert(area({}) == 0);

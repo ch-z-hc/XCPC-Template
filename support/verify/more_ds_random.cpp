@@ -73,7 +73,8 @@ void check_version(PArray &tr, int root, const V < ll > &a) {
 }
 
 void test_persistent(mt19937 &rng) {
-    PArray tr;
+    PArray tr; tr.init({});
+    assert(tr.root == 0 && tr.n == 0);
     for (int test = 0; test < 2000; ++ test) {
         int n = int(rng() % 30) + 1;
         V < ll > a(n + 1);

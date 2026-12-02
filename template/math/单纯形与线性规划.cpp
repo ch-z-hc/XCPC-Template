@@ -52,7 +52,7 @@ struct Simplex {
                     }
                     ld x = a[i][n + 1] / a[i][s];
                     ld y = a[r][n + 1] / a[r][s];
-                    if (x < y - eps || (abs(x - y) <= eps && bas[i] < bas[r]))
+                    if (x < y || (x == y && bas[i] < bas[r]))
                         r = i;
                 }
             if (r == -1) return false;

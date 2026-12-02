@@ -10,6 +10,8 @@
 #include "../../template/string/最长回文子串.cpp"
 
 int main() {
+    auto chain = kruskal(4, {{1, 2, 1, LLONG_MIN}, {2, 3, 2, -1}, {3, 4, 3, LLONG_MAX}});
+    assert(chain.ok && chain.sum == -2);
     std::mt19937 rng(114514);
     {
         const int n = 50;
@@ -67,6 +69,11 @@ int main() {
     }
     {
         SegTree st;
+        ll k = 1ll << 62;
+        st.init({0, -k, -k}); st.modify(1, 2, k);
+        assert(st.query(1, 2) == 0 && st.query(2, 2) == 0);
+        st.init({0, LLONG_MIN, 0}); st.modify(1, 1, LLONG_MAX); st.modify(1, 1, 1);
+        assert(st.query(1, 1) == 0);
         for (int test = 0; test < 200; ++test) {
             int n = int(rng() % 41);
             std::vector<long long> values(n + 1);

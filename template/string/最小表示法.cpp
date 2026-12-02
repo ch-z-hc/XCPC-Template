@@ -5,13 +5,13 @@
 using namespace std;
 
 int min_rotation(const string &s) {
-    int n = int(s.size()), i = 0, j = 1, k = 0;
+    size_t n = s.size(), i = 0, j = 1, k = 0;
     while (i < n && j < n && k < n) {
         unsigned char a = s[(i + k) % n], b = s[(j + k) % n];
         if (a == b) {
             k ++;
         } else {
-            int &loser = a > b ? i : j;
+            size_t &loser = a > b ? i : j;
             loser += k + 1;
             if (i == j) j ++;
             k = 0;

@@ -14,15 +14,16 @@ using namespace std;
 V < P > half_plane(V < Line > lines) {
     sort(lines.begin(), lines.end(),
          [](const Line &a, const Line &b) { return a.ang < b.ang; });
+    const db angle_eps = 8 * numeric_limits < db >::epsilon();
     V < Line > a;
     for (auto line : lines) {
-        if (!a.empty() && abs(a.back().v.det(line.v)) <= EPS &&
+        if (!a.empty() && abs(a.back().v.det(line.v)) <= angle_eps &&
             a.back().v.dot(line.v) > 0) {
             if (a.back().side(line.p) > 0) a.back() = line;
         } else
             a.push_back(line);
     }
-    if (a.size() >= 2 && abs(a.front().v.det(a.back().v)) <= EPS &&
+    if (a.size() >= 2 && abs(a.front().v.det(a.back().v)) <= angle_eps &&
         a.front().v.dot(a.back().v) > 0) {
         if (a.front().side(a.back().p) > 0) a.front() = a.back();
         a.pop_back();
@@ -37,7 +38,7 @@ V < P > half_plane(V < Line > lines) {
             q.pop_back();
         while (q.size() >= 2 && line.side(intersect(q[0], q[1])) < -EPS)
             q.pop_front();
-        if (!q.empty() && abs(q.back().v.det(line.v)) <= EPS) return {};
+        if (!q.empty() && abs(q.back().v.det(line.v)) <= angle_eps) return {};
         q.push_back(line);
     }
     while (q.size() >= 3 && q[0].side(intersect(q[q.size() - 2], q.back())) < -EPS)
@@ -48,7 +49,7 @@ V < P > half_plane(V < Line > lines) {
     if (q.size() < 3) return ans;
     for (int i = 0; i < int(q.size()); i ++) {
         Line u = q[i], v = q[(i + 1) % q.size()];
-        if (u.v.det(v.v) <= EPS) return {};
+        if (u.v.det(v.v) <= angle_eps) return {};
         ans.push_back(intersect(u, v));
     }
     db area = 0;

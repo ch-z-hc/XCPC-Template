@@ -8,6 +8,9 @@
 #include "../../template/math/原根.cpp"
 
 int main() {
+    assert(rho_pow(7, 0, 1) == 0);
+    CHT extreme; extreme.add(1ll << 62, -1);
+    assert(extreme.query(2) == LLONG_MAX);
     mt19937_64 rng(20261010);
     for (int test = 0; test < 3000; ++ test) {
         int n = int(rng() % 50);

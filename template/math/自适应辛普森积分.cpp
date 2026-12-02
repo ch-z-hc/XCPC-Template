@@ -13,6 +13,7 @@ template < class F >
 double simpson(F f, double l, double r, double eps = 1e-8, int max_dep = 20) {
     auto simpson = [&](double a, double b) {
         double mid = (ld(a) + b) / 2;
+        if (mid == a || mid == b) return (ld(b) - a) * (ld(f(a)) + f(b)) / 2;
         return (ld(b) - a) * (f(a) + 4.L * f(mid) + f(b)) / 6;
     };
     auto solve = [&](auto &&self, double a, double b, ld s, ld err, int dep) -> ld {

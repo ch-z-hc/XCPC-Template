@@ -49,8 +49,8 @@ V < P > isCC(Circle a, Circle b) {
         return {};
     }
     if (d > a.r + b.r + EPS || d < abs(a.r - b.r) - EPS) return {};
-    db x = (a.r * a.r - b.r * b.r + d * d) / (2 * d);
-    db h = sqrtl(max(0.L, a.r * a.r - x * x));
+    db x = (d + (a.r - b.r) / d * (a.r + b.r)) / 2;
+    db h = sqrtl(max(0.L, (a.r - x) * (a.r + x)));
     P p = a.o + v * (x / d), w = v.rot90() * (h / d);
     if (h <= EPS) return {p};
     return {p - w, p + w};
@@ -74,9 +74,9 @@ V < Line > common_tangents(Circle a, Circle b) {
     if (d <= EPS) return ans;
     v = v / d;
     for (int s : {-1, 1}) {
-        db c = (a.r - s * b.r) / d;
-        if (abs(c) > 1 + EPS) continue;
-        c = clamp(c, -1.L, 1.L);
+        db delta = a.r - s * b.r;
+        if (abs(delta) > d + EPS) continue;
+        db c = clamp(delta / d, -1.L, 1.L);
         db h = sqrtl(max(0.L, 1 - c * c));
         for (int side : {-1, 1}) {
             P normal = v * c + v.rot90() * (side * h);

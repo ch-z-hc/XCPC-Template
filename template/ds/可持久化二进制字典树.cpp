@@ -1,7 +1,7 @@
 /*
 查询两个版本的多重集之差中与 x 的最大异或值。左版本必须是右版本的子集（含重数）。
 插入和查询 O(64)，每次插入新建 65 个节点。merge 求多重集之和并保留两个版本，
-时间和新建节点数与两棵树的重合节点数成正比。
+时间和新建节点数与两棵树的重合节点数成正比。每个版本的总重数须能用 ull 表示。
 根 0 为空版本，init 清空所有版本。版本差为空时 max_xor 返回 false。
 */
 
@@ -14,7 +14,7 @@ using namespace std;
 struct PXorTrie {
     struct Node {
         array < int, 2 > ch{};
-        int cnt = 0;
+        ull cnt = 0;
     };
     V < Node > tr;
 

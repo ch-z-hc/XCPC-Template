@@ -245,6 +245,9 @@ void check_closest_case(ClosestPair &cp, const V < P > &points) {
 
 void check_closest_pair() {
     ClosestPair cp;
+    db far = numeric_limits < db >::max() / 4;
+    auto [u, v] = cp.build({{0, 0}, {far, 0}});
+    assert(u >= 0 && v >= 0 && u != v && isinf(cp.d2));
     check_closest_case(cp, {});
     check_closest_case(cp, {{0, 0}});
     check_closest_case(cp, {{0, 0}, {0, 0}, {1, 1}});

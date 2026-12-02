@@ -45,19 +45,19 @@ struct Fenwick2D {
     ll prefix(ll x, ll y, bool strict_x = false, bool strict_y = false) {
         auto it = strict_x ? lower_bound(xs.begin(), xs.end(), x)
                            : upper_bound(xs.begin(), xs.end(), x);
-        ll ans = 0;
+        unsigned long long ans = 0;
         for (int i = int(it - xs.begin()); i; i -= i & -i) {
             auto jt = strict_y ? lower_bound(ys[i].begin(), ys[i].end(), y)
                                : upper_bound(ys[i].begin(), ys[i].end(), y);
             for (int j = int(jt - ys[i].begin()); j; j -= j & -j) ans += tr[i][j];
         }
-        return ans;
+        return ll(ans);
     }
 
     ll query(ll x1, ll y1, ll x2, ll y2) {
         if (x1 > x2 || y1 > y2) return 0;
-        return prefix(x2, y2) - prefix(x1, y2, true) - prefix(x2, y1, false, true) +
-               prefix(x1, y1, true, true);
+        return (prefix(x2, y2) - prefix(x1, y2, true)) -
+               (prefix(x2, y1, false, true) - prefix(x1, y1, true, true));
     }
 };
 

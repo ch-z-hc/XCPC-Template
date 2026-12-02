@@ -6,14 +6,15 @@
 using namespace std;
 
 template < class T > V < int > discretize(const V < T > &a, V < T > &key) {
-    key = a;
-    sort(key.begin(), key.end());
-    key.erase(unique(key.begin(), key.end()), key.end());
+    V < T > values = a;
+    sort(values.begin(), values.end());
+    values.erase(unique(values.begin(), values.end()), values.end());
 
     V < int > id;
     id.reserve(a.size());
     for (const T &x : a)
-        id.push_back(int(lower_bound(key.begin(), key.end(), x) - key.begin()) + 1);
+        id.push_back(int(lower_bound(values.begin(), values.end(), x) - values.begin()) + 1);
+    key.swap(values);
     return id;
 }
 

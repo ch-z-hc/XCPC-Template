@@ -1,5 +1,6 @@
 /*
-求最小费用最大流，可有负环（含与源汇不连通的负环）和自环。最大容量 U 时 O(m² log U log m)。
+求最小费用最大流，可有负环（含与源汇不连通的负环）和自环。
+实现固定扫描 41 位，最坏 O(41 (m + 1)(m + n) log(m + n))。
 容量在 [0, 2^41) 内，最大流量及 (n - 1) * 最大绝对边费须小于 10^12，累计费用须放入 ll。
 */
 
@@ -144,10 +145,10 @@ struct ScalingMCMF {
             if ((e[special].raw >> bit) & 1) add_one(special);
         }
 
-        ll ans = 0;
-        for (int id : ids) ans += (e[id].raw - e[id].cap) * e[id].cost;
+        unsigned long long ans = 0;
+        for (int id : ids) ans += 1ull * (e[id].raw - e[id].cap) * e[id].cost;
 
-        return {e[special ^ 1].cap, ans};
+        return {e[special ^ 1].cap, ll(ans)};
     }
 };
 

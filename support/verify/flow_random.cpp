@@ -78,6 +78,9 @@ int main() {
         scaling.init(2); scaling.add_edge(1, 2, 3, -2);
         assert(scaling.flow(1, 2) == make_pair(3LL, -6LL));
     }
+    MCMF extreme(2);
+    extreme.add_edge(1, 2, 1, -1); extreme.add_edge(1, 2, 1, LLONG_MAX);
+    assert(extreme.flow(1, 2) == make_pair(2LL, LLONG_MAX - 1));
     ScalingMCMF scaling(4);
     scaling.add_edge(1, 4, 2, 5);
     scaling.add_edge(2, 2, 3, -7);

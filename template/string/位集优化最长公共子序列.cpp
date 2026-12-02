@@ -10,7 +10,8 @@ typedef unsigned long long ull;
 using namespace std;
 
 int bitset_lcs(const string &s, const string &t) {
-    int n = int(t.size()), m = (n + 63) / 64;
+    if (s.empty() || t.empty()) return 0;
+    int n = int(t.size()), m = n / 64 + (n % 64 != 0);
     V < V < ull > > mask(256, V < ull >(m));
     for (int i = 0; i < n; i ++)
         mask[(unsigned char)t[i]][i >> 6] |= 1ULL << (i & 63);

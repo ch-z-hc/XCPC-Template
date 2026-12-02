@@ -60,6 +60,13 @@ void check_trail(const V < int > &path, const V < pair < int, int > > &edges, bo
 }
 
 int main() {
+    const ll unit = 500000000000000000LL;
+    Graph path(5);
+    V < ll > w{0, -6 * unit, 9 * unit, unit};
+    for (int i = 1; i <= 3; ++ i) {
+        path[i].emplace_back(i + 1, w[i]); path[i + 1].emplace_back(i, w[i]);
+    }
+    assert(reroot(path) == (V < ll >{0, unit, 13 * unit, 13 * unit, 15 * unit}));
     mt19937 rng(114514);
     for (int test = 0; test < 300; ++ test) {
         int n = int(rng() % 7) + 1, m = rng() % 12;

@@ -103,6 +103,8 @@ optional < ld > vertices(V < V < ld > > A, V < ld > b, const V < ld > &c) {
 
 void check_simplex() {
     Simplex lp;
+    auto tight = lp.solve({{2000000}, {2000001}}, {2000001, 2000002}, {2000000});
+    assert(tight.status == 1 && fabsl(2000001 * tight.x[0] - 2000002) < 1e-11L);
     assert(lp.solve({}, {}, {1}).status == 2);
     assert(lp.solve({}, {}, {-1}).value == 0);
     assert(lp.solve({}, {}, {}).status == 1);

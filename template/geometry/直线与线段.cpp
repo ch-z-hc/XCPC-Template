@@ -14,13 +14,13 @@ proj、reflect 相对无限直线，nearest 返回点到线段的距离。Line.s
 using namespace std;
 
 bool checkPll(P p1, P p2, P q1, P q2) {
-    db a1 = cross(q1, q2, p1), a2 = - cross(q1, q2, p2);
-    return sign(a1 + a2) == 0;
+    return sign((p2 - p1).det(q2 - q1)) == 0;
 }
 
 P isLL(P p1, P p2, P q1, P q2) {
-    db a1 = cross(q1, q2, p1), a2 = - cross(q1, q2, p2);
-    return (p1 * a2 + p2 * a1) / (a1 + a2);
+    P u = p2 - p1, v = q2 - q1;
+    db a = (q1 - p1).det(v), b = (q1 - p2).det(v), d = u.det(v);
+    return abs(a) <= abs(b) ? p1 + u * (a / d) : p2 + u * (b / d);
 }
 
 bool intersect(db l1, db r1, db l2, db r2) {
@@ -63,9 +63,7 @@ bool onSeg(P p1, P p2, P q) {
 }
 
 bool onSeg_strict(P p1, P p2, P q) {
-    return crossop(p1, p2, q) == 0 &&
-           sign((q - p1).dot(p1 - p2)) *
-           sign((q - p2).dot(p1 - p2)) < 0;
+    return onSeg(p1, p2, q) && !(q == p1) && !(q == p2);
 }
 
 P proj(P p1, P p2, P q) {

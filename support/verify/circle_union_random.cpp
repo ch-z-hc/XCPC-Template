@@ -79,6 +79,10 @@ void check(V < Circle > cs, db a, db p) {
 
 int main() {
     check({}, 0, 0);
+    db far = ldexp(1.L, 60);
+    check({{{0, 0}, 1}, {{far, 0}, 1}}, 2 * pi, 4 * pi);
+    check({{{0, 0}, 1}, {{far, far}, 1}, {{0, 1}, 1}, {{far + 1, far}, 1}},
+          8 * pi / 3 + sqrtl(3), 16 * pi / 3);
     check({{{1, 2}, 0}}, 0, 0);
     check({{{1, 2}, 2}}, 4 * pi, 4 * pi);
     check({{{0, 0}, 1}, {{0, 0}, 1}}, pi, 2 * pi);

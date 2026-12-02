@@ -1,6 +1,7 @@
 /*
 先复制「点与向量」。平面最近点对 O(n log n)，坐标有限，允许重复点。
-build 返回原数组下标，d2 为距离平方。少于两点时返回 {-1, -1}。
+build 返回原数组下标，d2 为距离平方。最近距离的平方须能由 db 表示。
+平方上溢时 d2 为正无穷，下标为任意一对。少于两点时返回 {-1, -1}。
 */
 
 #include <bits/stdc++.h>
@@ -22,7 +23,7 @@ struct ClosestPair {
 
     void update(Node u, Node v) {
         db d = (u.p - v.p).abs2();
-        if (d < d2) d2 = d, ids = {u.id, v.id};
+        if (d < d2 || ids.first < 0) d2 = d, ids = {u.id, v.id};
     }
     void dfs(int l, int r) {
         if (r - l <= 3) {

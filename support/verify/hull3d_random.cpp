@@ -89,6 +89,9 @@ void close(db a, db b) {
 
 int main() {
     Hull3D hull;
+    const db big = 1e15L;
+    hull.build({{0, 0, 0}, {big, big - 1, 0}, {big + 1, big, 0}, {0, 0, 1}}, 0, true);
+    assert(hull.volume() == 1.L / 6 && hull.normal({0, 1, 2}).z == 1);
     hull.build({{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}});
     assert(hull.dim == 3 && hull.faces.size() == 4);
     close(hull.area(), (3 + sqrtl(3)) / 2); close(hull.volume(), 1.L / 6);

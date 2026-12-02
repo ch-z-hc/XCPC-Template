@@ -1,6 +1,6 @@
 /*
 求 i 从 0 到 n - 1 的 floor((a*i + b) / m) 之和，O(log m)。n >= 0，m > 0，a、b 可负。
-a*n+b、负数归一化的部分和及答案均须放入 ll。
+负数归一化的部分和及答案须放入 ll；每轮取模后的 a*n+b 须放入 unsigned long long。
 */
 
 #include <bits/stdc++.h>
@@ -32,8 +32,8 @@ ll floor_sum(ll n, ll m, ll a, ll b) {
         ans += n * (b / m);
         a %= m;
         b %= m;
-        ll y = a * n + b;
-        if (y < m) break;
+        unsigned long long y = 1ull * a * n + b;
+        if (y < (unsigned long long)m) break;
         n = y / m;
         b = y % m;
         swap(a, m);

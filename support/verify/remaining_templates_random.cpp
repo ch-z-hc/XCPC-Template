@@ -255,5 +255,8 @@ int main() {
     }
     V < ll > values{1, 2};
     assert(discretize(V < ll > {}, values).empty() && values.empty());
+    values = {30, 10, 30};
+    assert(discretize(values, values) == (V < int >{2, 1, 2}));
+    assert(values == (V < ll >{10, 30}));
     return 0;
 }

@@ -9,6 +9,7 @@ first_ge、last_ge 找区间首个、末个 >= x 的位置，kth 找前缀和首
 
 #define V vector
 typedef long long ll;
+typedef unsigned long long ull;
 using namespace std;
 
 struct SegTree {
@@ -20,10 +21,12 @@ struct SegTree {
         mx[p] = max(mx[p * 2], mx[p * 2 + 1]);
     }
 
-    void apply(int p, int l, int r, ll v) {
-        sum[p] += v * (r - l + 1);
-        mx[p] += v;
-        lazy[p] += v;
+    ll signed_val(ull x) { return x <= LLONG_MAX ? ll(x) : -1 - ll(~x); }
+
+    void apply(int p, int l, int r, ull v) {
+        sum[p] = signed_val(sum[p] + v * (r - l + 1));
+        mx[p] = signed_val(mx[p] + v);
+        lazy[p] = signed_val(lazy[p] + v);
     }
 
     void push(int p, int l, int r) {

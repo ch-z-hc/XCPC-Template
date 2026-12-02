@@ -46,7 +46,13 @@ struct Hull3D {
     db eps = 1e-9;
     bool integer = 0, fallback = 0;
 
-    P3 normal(Face f) const { return (p[f.b] - p[f.a]).det(p[f.c] - p[f.a]); }
+    P3 normal(Face f) const {
+        if (integer) {
+            auto w = normal_int(f.a, f.b, f.c);
+            return {(db)w[0], (db)w[1], (db)w[2]};
+        }
+        return (p[f.b] - p[f.a]).det(p[f.c] - p[f.a]);
+    }
 
     array < Int, 3 > normal_int(int a, int b, int c) const {
         array < long long, 3 > u, v;
@@ -300,6 +306,15 @@ struct Hull3D {
         return ans;
     }
     db volume() const {
+        if (integer && !faces.empty()) {
+            Int sum = 0;
+            auto origin = ip[faces[0].a];
+            for (Face f : faces) {
+                auto w = normal_int(f.a, f.b, f.c);
+                for (int k = 0; k < 3; k ++) sum += w[k] * (ip[f.a][k] - origin[k]);
+            }
+            return fabsl((db)sum) / 6;
+        }
         db ans = 0;
         for (Face f : faces) ans += normal(f).dot(p[f.a] - inside) / 6;
         return fabsl(ans);

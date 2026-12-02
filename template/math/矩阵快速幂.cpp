@@ -12,6 +12,7 @@ using namespace std;
 using Matrix = V < V < ll > >;
 
 Matrix matrix_mul(const Matrix &a, const Matrix &b, ll mod) {
+    if (b.empty()) return Matrix(a.size());
     int n = int(a.size()), m = int(b.size()), p = int(b[0].size());
     Matrix c(n, V < ll >(p, 0));
     for (int i = 0; i < n; i ++)

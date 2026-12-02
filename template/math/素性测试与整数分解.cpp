@@ -21,7 +21,7 @@ ull rho_mul(ull a, ull b, ull mod) {
 }
 
 ull rho_pow(ull a, ull b, ull mod) {
-    ull ans = 1;
+    ull ans = 1 % mod;
     for (; b; b >>= 1, a = rho_mul(a, a, mod))
         if (b & 1) ans = rho_mul(ans, a, mod);
     return ans;

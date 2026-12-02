@@ -31,7 +31,7 @@ struct PArray {
     }
 
     void init(const V < ll > &a) {
-        n = int(a.size()) - 1;
+        n = max(0, int(a.size()) - 1);
         t.assign(1, Node());
         root = n ? build(1, n, a) : 0;
     }

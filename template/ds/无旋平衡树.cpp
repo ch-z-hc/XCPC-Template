@@ -150,7 +150,7 @@ struct SeqTreap {
     int size() { return tr[root].siz; }
     void pull(int u) {
         tr[u].siz = tr[tr[u].ls].siz + tr[tr[u].rs].siz + 1;
-        tr[u].sum = tr[tr[u].ls].sum + tr[tr[u].rs].sum + tr[u].val;
+        tr[u].sum = tr[tr[u].ls].sum + tr[u].val + tr[tr[u].rs].sum;
     }
     void apply(int u) {
         if (!u) return;

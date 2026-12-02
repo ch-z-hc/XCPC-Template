@@ -54,6 +54,9 @@ void test_treap() {
 
 void test_seq() {
     SeqTreap t;
+    t.rng.seed(1);
+    t.insert(1, LLONG_MAX); t.insert(2, -LLONG_MAX); t.insert(3, 1);
+    assert(t.query(1, 3) == 1);
     for (int z = 0; z < 60; ++ z) {
         t.init();
         V < ll > a;
