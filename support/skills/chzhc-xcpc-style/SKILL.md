@@ -9,7 +9,7 @@ description: 按 chzhc 的个人码风编写、重写或检查 C++17 算法竞�
 
 ## 本仓库算法片段
 
-`template/` 下的算法片段遵循项目 `AGENTS.md` 的 Calculatelove 参考风格。算法的组织方式可以参考 C.L.，循环可写 `i ++`。片段沿用比赛起手式的 `using namespace std;`、`ll`、`ull`、`V < T >`、`fi`、`se` 和 `pii`，算法片段省略标准库总头、`V`、`ll` 和 `using namespace std;`，其他定义按需声明。
+`template/` 下的算法片段遵循项目 `AGENTS.md` 的 Calculatelove 参考风格。算法的组织方式可以参考 C.L.，循环可写 `i ++`。片段沿用比赛起手式的 `using namespace std;`、`ll`、`ull`、`V < T >`、`fi`、`se` 和 `pii`，算法片段省略标准库总头、`V`、`fi`、`se`、`pii`、`ll` 和 `using namespace std;`，其他定义按需声明。
 
 ## 基础写法
 

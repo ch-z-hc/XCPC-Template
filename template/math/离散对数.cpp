@@ -4,8 +4,6 @@
 bsgs 要求底数与模数互质，exbsgs 允许不互质。
 */
 
-#define se second
-
 ll bsgs_inv(ll a, ll mod) {
     auto dfs = [&](auto &&self, ll a_, ll b, ll &x, ll &y) -> void {
         if (!b) {

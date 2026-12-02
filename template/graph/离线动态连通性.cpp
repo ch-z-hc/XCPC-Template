@@ -3,8 +3,6 @@
 q 次操作共 O(n + q log q log(n + 1))，时间线上的区间副本使空间达到 O(n + q log q)。
 */
 
-#define pii pair < int, int >
-
 struct DynConn {
     struct Op {
         int type, u, v;

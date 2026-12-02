@@ -4,10 +4,6 @@
 最长公共子串按文本顺序扫描，时间 O(|t|)。
 */
 
-#define fi first
-#define se second
-#define pii pair < int, int >
-
 struct BiSAM {
     SAM sam;
     string s;

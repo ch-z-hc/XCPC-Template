@@ -1,8 +1,5 @@
 // 回文半径及区间回文判断，0-based。预处理 O(n)，区间查询 O(1)，遍历找最长回文 O(n)。
 
-#define se second
-#define pii pair < int, int >
-
 struct Manacher {
     string s;
     V < int > odd, even;

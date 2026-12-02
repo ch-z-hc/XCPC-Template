@@ -101,7 +101,9 @@ def main():
         assert f'<span class="t-{role}">{text}</span>' in palette_sample, (role, text)
     macro_sample = code_html('#define V vector\nV<int> a;\n', "sample.cpp")
     assert macro_sample.count('<span class="t-number">V</span>') == 2
-    assert '<span class="t-number">V</span>' in code_html("V<int> a;", "template/sample.cpp")
+    snippet = code_html("V<pii> a; int d = a[0].fi - a[0].se;", "template/sample.cpp")
+    for name in ("V", "pii", "fi", "se"):
+        assert f'<span class="t-number">{name}</span>' in snippet
     css = (site / "assets/book.css").read_text()
     assert "background: #282c34" in css
     for role, color in COLORS.items():

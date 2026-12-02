@@ -4,9 +4,6 @@
 nearest 可按编号排除一个点，有解时写入 {距离平方, 点编号}，无候选点返回 false。
 */
 
-#define fi first
-#define se second
-
 struct KDTree {
     struct Node {
         ll x = 0, y = 0, lx = 0, ly = 0, rx = 0, ry = 0;

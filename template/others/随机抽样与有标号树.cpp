@@ -3,8 +3,6 @@
 tree 用均匀 Prüfer 序列生成 1-based 有标号树，n >= 1，时间 O(n log n)。mix 是带掩码的异或移位。
 */
 
-#define se second
-#define pii pair < int, int >
 typedef unsigned long long ull;
 
 struct Sampler {

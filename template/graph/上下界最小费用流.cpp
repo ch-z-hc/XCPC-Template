@@ -5,9 +5,6 @@
 solve 成功后，f[id] 是该边的流量。
 */
 
-#define fi first
-#define pii pair < int, int >
-
 struct LRCostFlow {
     struct Edge {
         int u, v;

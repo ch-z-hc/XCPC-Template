@@ -4,8 +4,6 @@
 时间 O((n + m) log²(n + m))，乘积树空间 O(n log n + m)。
 */
 
-#define se second
-
 struct Multipoint {
     static const int mod = 998244353;
     int n = 0;

@@ -3,8 +3,6 @@
 返回顶点序列，无解时为空，无边时为 {1}。
 */
 
-#define pii pair < int, int >
-
 V < int > euler_u(int n, const V < pii > &edges) {
     V < V < pii > > g(n + 1);
     V < int > cur(n + 1);

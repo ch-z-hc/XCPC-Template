@@ -6,8 +6,6 @@
 build 默认距离容差为 1e-9，第三个参数启用整数精确判向，第四个参数为随机种子。面顶点是原点集下标。
 */
 
-#define pii pair < int, int >
-
 #define db long double
 
 struct P3 {

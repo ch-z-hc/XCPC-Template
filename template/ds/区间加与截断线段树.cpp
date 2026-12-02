@@ -7,9 +7,6 @@ modify(l, r, d, lo, hi) 将各项 x 改为 clamp(x + d, lo, hi)，lo <= hi。
 空区间查询返回 {LLONG_MAX, LLONG_MIN}。
 */
 
-#define fi first
-#define se second
-
 struct ClampSeg {
     struct Node {
         ll mn = 0, mx = 0, add = 0;

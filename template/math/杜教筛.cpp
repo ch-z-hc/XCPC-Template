@@ -4,8 +4,6 @@
 多次查询会保留不同整除块的缓存项。
 */
 
-#define se second
-
 struct DuJiao {
     int limit;
     V < ll > sp, sm;

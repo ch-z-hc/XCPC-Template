@@ -4,8 +4,6 @@ build 返回原数组下标，d2 为距离平方。最近距离的平方须能�
 平方上溢时 d2 为正无穷，下标为任意一对。少于两点时返回 {-1, -1}。
 */
 
-#define pii pair < int, int >
-
 #define db long double
 
 struct ClosestPair {

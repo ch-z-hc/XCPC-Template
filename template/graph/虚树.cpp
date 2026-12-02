@@ -5,8 +5,6 @@
 nodes 存本次点集，t[u] 的每项为 {儿子, 原树距离}。
 */
 
-#define pii pair < int, int >
-
 struct VTree {
     int n = 0, lg = 1, tim = 0;
     V < V < int > > g, fa;

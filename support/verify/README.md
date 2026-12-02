@@ -1,6 +1,6 @@
 # 模板验证
 
-独立编译 `template/` 中的片段时使用 `-include support/verify/contest_preamble.hpp` 预置比赛起手式的四行。运行 `bash support/verify/run_linux.sh` 会自动补齐起手式和各算法依赖。
+独立编译 `template/` 中的片段时使用 `-include support/verify/contest_preamble.hpp` 预置比赛起手式的公共定义。运行 `bash support/verify/run_linux.sh` 会自动补齐起手式和各算法依赖。
 
 2026-10-13 最新调整：比赛模板和入口全部取消宽整数；精确整数真值只保留在验证程序内，不印入册。快速幂与逆元要求 `mod <= INT_MAX`，杜教筛要求 `n <= 4e9`；李超树、斜率优化、类欧几里得和费用流的全部中间量须放入 `ll`。CRT 与 Pollard–Rho 使用倍增模乘保留大模数范围，后者每次模乘增加 `O(log n)` 代价。最新记录见 [打印前审查](AUDIT_PRINT_USABILITY_20261013.md) 第七节；下文保留历次验证快照。
 

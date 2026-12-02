@@ -3,8 +3,6 @@
 分量 id 的点及非桥边存于 bcc[id - 1]，is_bridge[e] 标记原边 e。
 */
 
-#define pii pair < int, int >
-
 struct EBCC {
     struct Block {
         V < int > v, e;

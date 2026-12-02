@@ -4,10 +4,6 @@
 split 从原树取走指定区间并返回新根，merge(a, b) 将 b 并入 a 后把 b 置零。
 */
 
-#define fi first
-#define se second
-#define pii pair < int, int >
-
 struct MergeSegTree {
     struct Node {
         int ls = 0, rs = 0;

@@ -3,9 +3,6 @@
 现有 m 段，一次修改涉及 k 段，修改 O((k + 1) log m)，查询 O(log m)。
 */
 
-#define fi first
-#define se second
-
 struct IntervalSet {
     set < pair < ll, ll > > s;
 

@@ -43,7 +43,7 @@ def name_styles(source, path):
         byte += len(char.encode())
     offsets[byte] = len(source)
     tree = Parser(Language(tree_sitter_cpp.language())).parse(source.encode())
-    macros = {"V"} if path.startswith("template/") else set()
+    macros = {"V", "fi", "se", "pii"} if path.startswith("template/") else set()
     stack, styles = [tree.root_node], {}
     while stack:
         node = stack.pop()

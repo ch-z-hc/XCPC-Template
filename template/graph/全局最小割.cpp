@@ -3,8 +3,6 @@
 不连通时割权为 0，点数不足 2 时返回 {0, {}}。
 */
 
-#define fi first
-
 struct MinCut {
     int n;
     V < V < ll > > g;

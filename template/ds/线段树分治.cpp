@@ -5,8 +5,6 @@
 换题时直接改全局变量和 dfs。
 */
 
-#define pii pair < int, int >
-
 int q;
 V < V < int > > tr;
 RollbackDSU dsu;
