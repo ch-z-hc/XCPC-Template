@@ -11,26 +11,22 @@ using namespace std;
 
 V < int > euler_u(int n, const V < pii > &edges) {
     V < V < pii > > g(n + 1);
-    V < int > deg(n + 1), cur(n + 1);
+    V < int > cur(n + 1);
     for (int i = 0; i < int(edges.size()); i ++) {
         auto [u, v] = edges[i];
         g[u].push_back({v, i});
         g[v].push_back({u, i});
-        ++ deg[u];
-        ++ deg[v];
     }
-    int s = 1, cnt = 0;
-    for (int u = 1; u <= n; u ++)
-        if (deg[u] & 1) {
-            ++ cnt;
+    int s = 0, odd = 0;
+    for (int u = 1; u <= n; u ++) {
+        if (!s && !g[u].empty()) s = u;
+        if (g[u].size() & 1) {
+            ++ odd;
             s = u;
         }
-    if (cnt != 0 && cnt != 2) return {};
-    if (edges.empty()) return {1};
-    if (cnt == 0) {
-        while (s <= n && g[s].empty()) ++ s;
-        if (s > n) return {};
     }
+    if (odd > 2) return {};
+    if (!s) return {1};
     V < char > vis(edges.size());
     V < int > ans;
     auto dfs = [&](auto &&self, int u) -> void {

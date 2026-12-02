@@ -15,9 +15,11 @@ using namespace std;
 
 struct LiChao {
     struct Line {
-        ld k = 0, b = 0;
-        int id = 0;
         ll a = 0, c = 0, d = 0;
+        ld k = 0, b = 0;
+
+        Line(ll a, ll c, ll d) : a(a), c(c), d(d) {}
+        Line(ld k = 0, ld b = 0) : k(k), b(b) {}
 
         ld eval(int x) { return d ? ld(a * x + c) / d : k * x + b; }
     };
@@ -45,46 +47,30 @@ struct LiChao {
         line.assign(1, Line{});
     }
 
-    int add_line(ll k, ll b) {
-        int id = new_line(k, b);
-        line[id].a = k; line[id].c = b;
-        line[id].d = 1;
-        if (L <= R) insert(1, L, R, id);
+    int add(int l, int r, Line s) {
+        int id = int(line.size());
+        line.push_back(s);
+        l = max(l, L); r = min(r, R);
+        if (l <= r) modify(1, L, R, l, r, id);
         return id;
     }
+
+    int add_line(ll k, ll b) { return add(L, R, {k, b, 1}); }
 
     int add_seg(int x0, ll y0, int x1, ll y1) {
-        if (x0 > x1) {
-            swap(x0, x1); swap(y0, y1);
-        }
-        ld k = x0 == x1 ? 0 : (ld(y1) - ld(y0)) / (ld(x1) - ld(x0));
-        ld b = x0 == x1 ? max(y0, y1) : y0 - k * x0;
-        int id = new_line(k, b);
-        auto &s = line[id];
-        s.d = x0 == x1 ? 1 : 1ll * x1 - x0;
-        s.a = x0 == x1 ? 0 : y1 - y0;
-        s.c = x0 == x1 ? max(y0, y1) : y0 * s.d - s.a * x0;
-        int ql = max(L, x0), qr = min(R, x1);
-        if (ql <= qr) modify(1, L, R, ql, qr, id);
-        return id;
+        if (x0 > x1) return add_seg(x1, y1, x0, y0);
+        if (x0 == x1) return add(x0, x1, {0, max(y0, y1), 1});
+        ll a = y1 - y0, d = 1ll * x1 - x0;
+        return add(x0, x1, {a, y0 * d - a * x0, d});
     }
 
-    int add_line_real(ld k, ld b) {
-        int id = new_line(k, b);
-        if (L <= R) insert(1, L, R, id);
-        return id;
-    }
+    int add_line_real(ld k, ld b) { return add(L, R, {k, b}); }
 
     int add_seg_real(int x0, ld y0, int x1, ld y1) {
-        if (x0 > x1) {
-            swap(x0, x1); swap(y0, y1);
-        }
-        ld k = x0 == x1 ? 0 : (y1 - y0) / (ld(x1) - ld(x0));
-        ld b = x0 == x1 ? max(y0, y1) : y0 - k * x0;
-        int id = new_line(k, b);
-        int ql = max(L, x0), qr = min(R, x1);
-        if (ql <= qr) modify(1, L, R, ql, qr, id);
-        return id;
+        if (x0 > x1) return add_seg_real(x1, y1, x0, y0);
+        if (x0 == x1) return add(x0, x1, {0, max(y0, y1)});
+        ld k = (y1 - y0) / (ld(x1) - x0);
+        return add(x0, x1, {k, y0 - k * x0});
     }
 
     int query_id(int x) {
@@ -116,19 +102,13 @@ struct LiChao {
         return true;
     }
 
-    int new_line(ld k, ld b) {
-        int id = int(line.size());
-        line.push_back({k, b, id});
-        return id;
-    }
-
     bool better(int u, int v, int x) {
         if (u == 0) return false;
         if (v == 0) return true;
         if (line[u].d && line[v].d) {
             auto &a = line[u], &b = line[v];
             ll left = (a.a * x + a.c) * b.d;
-        ll right = (b.a * x + b.c) * a.d;
+            ll right = (b.a * x + b.c) * a.d;
             return left != right ? left > right : u < v;
         }
         ld a = line[u].eval(x); ld b = line[v].eval(x);

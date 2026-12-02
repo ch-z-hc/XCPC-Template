@@ -11,28 +11,21 @@ using namespace std;
 
 V < int > euler_d(int n, const V < pii > &edges) {
     V < V < int > > g(n + 1);
-    V < int > in(n + 1), out(n + 1), cur(n + 1);
-    for (int i = 0; i < int(edges.size()); i ++) {
-        auto [u, v] = edges[i];
+    V < int > deg(n + 1), cur(n + 1);
+    for (auto [u, v] : edges) {
         g[u].push_back(v);
-        ++ out[u];
-        ++ in[v];
+        ++ deg[u]; -- deg[v];
     }
-    int s = 1, cnt1 = 0, cnt2 = 0;
+    int s = 0, starts = 0;
     for (int u = 1; u <= n; u ++) {
-        if (out[u] - in[u] == 1) {
+        if (!s && !g[u].empty()) s = u;
+        if (abs(deg[u]) > 1) return {};
+        if (deg[u] == 1) {
+            if (++ starts > 1) return {};
             s = u;
-            cnt1 ++;
-        } else if (in[u] - out[u] == 1)
-            ++ cnt2;
-        else if (in[u] != out[u])
-            return {};
+        }
     }
-    if (!((cnt1 == 1 && cnt2 == 1) || (cnt1 == 0 && cnt2 == 0))) return {};
-    if (cnt1 == 0) {
-        while (s <= n && g[s].empty()) ++ s;
-        if (s > n) return edges.empty() ? V < int >{1} : V < int >{};
-    }
+    if (!s) return {1};
     V < int > ans;
     auto dfs = [&](auto &&self, int u) -> void {
         while (cur[u] < int(g[u].size())) self(self, g[u][cur[u] ++]);

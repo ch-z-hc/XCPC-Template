@@ -6,22 +6,17 @@
 using namespace std;
 
 template < class T > V < int > lis(const V < T > &a, bool strict = true) {
-    V < T > tail;
-    V < int > pos, pre(a.size(), 0);
+    V < int > pos, pre(a.size());
+    auto cmp = [&](int x, int y) { return a[x] < a[y]; };
     for (int i = 1; i < int(a.size()); i ++) {
-        int k = int((strict ? lower_bound(tail.begin(), tail.end(), a[i])
-                            : upper_bound(tail.begin(), tail.end(), a[i])) -
-                    tail.begin());
-        if (k) pre[i] = pos[k - 1];
-        if (k == int(tail.size()))
-            tail.push_back(a[i]), pos.push_back(i);
-        else
-            tail[k] = a[i], pos[k] = i;
+        auto it = strict ? lower_bound(pos.begin(), pos.end(), i, cmp)
+                         : upper_bound(pos.begin(), pos.end(), i, cmp);
+        if (it != pos.begin()) pre[i] = it[-1];
+        if (it == pos.end()) pos.push_back(i);
+        else *it = i;
     }
-    V < int > ans;
-    for (int i = pos.empty() ? 0 : pos.back(); i; i = pre[i]) ans.push_back(i);
-    reverse(ans.begin(), ans.end());
-    return ans;
+    for (int k = int(pos.size()) - 1; k > 0; k --) pos[k - 1] = pre[pos[k]];
+    return pos;
 }
 
 // auto ids = lis(a); auto nondecreasing = lis(a, false);
