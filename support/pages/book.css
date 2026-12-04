@@ -22,7 +22,7 @@
   --code-text: {{code-text}};
   --ui-font: var(--font-ui, sans-serif);
   --text-font: var(--ui-font);
-  --top: 64px;
+  --top: 56px;
   --sidebar: 312px;
 }
 * { box-sizing: border-box; }
@@ -38,14 +38,10 @@ button, a, input, summary, pre { -webkit-tap-highlight-color: transparent; }
 .skip-link { position: fixed; top: -80px; left: 16px; padding: 10px 16px; z-index: 50; background: white; }
 .skip-link:focus { top: 8px; }
 .topbar { height: var(--top); position: fixed; inset: 0 0 auto; z-index: 30; background: white; border-bottom: 1px solid var(--line); box-shadow: 0 2px 12px #2121210a; }
-.topbar-inner { height: 100%; max-width: 1280px; margin: auto; padding: 0 24px; display: flex; align-items: center; gap: 20px; }
-.brand { font-size: 17px; font-weight: 600; white-space: nowrap; }
-.view-tabs { display: flex; gap: 4px; margin-left: auto; }
+.view-tabs { display: flex; gap: 4px; margin-left: 0; }
 .view-tabs a { padding: 11px 16px; color: var(--muted); border-radius: 4px; font-size: 13px; }
 .view-tabs a[aria-current] { color: var(--accent); background: #1867c012; }
 .view-tabs a:hover { background: #00000006; }
-.repo-link { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); padding: 10px 0; }
-.repo-link > svg { width: 17px; height: 17px; fill: currentColor; }
 .menu-button { display: none; }
 .sidebar { position: fixed; top: var(--top); bottom: 0; left: max(0px, calc((100vw - 1280px)/2)); width: var(--sidebar); padding: 36px 24px 40px; background: white; border-right: 1px solid var(--line); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .toc-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 24px; }
@@ -101,15 +97,14 @@ code { font: 400 14px/1.8 "Maple Mono Web", ui-monospace, monospace; font-varian
 pre::selection, code::selection, code span::selection { background: #67769660; }
 @media (max-width: 1100px) and (min-width: 801px) {
   main { padding: 32px 24px; }
-  .topbar-inner { gap: 16px; }
 }
 @media (max-width: 800px) {
   :root { --top: 112px; }
-  .topbar-inner { display: grid; grid-template-columns: minmax(0,1fr) auto; grid-template-rows: 56px 56px; gap: 0 14px; padding: 0 16px; }
-  .brand { grid-column: 1 / -1; grid-row: 1; justify-self: start; font-size: 15px; }
-  .repo-link { grid-column: 2; grid-row: 1; justify-self: end; }
-  .repo-link span { display: none; }
-  .view-tabs { grid-column: 2; grid-row: 2; margin-left: auto; gap: 4px; }
+  .topbar .project-bar-inner { display: grid; grid-template-columns: auto 1fr auto; grid-template-rows: 56px 56px; row-gap: 0; }
+  .project-home { grid-column: 1; grid-row: 1; }
+  .project-picker { grid-column: 2; grid-row: 1; }
+  .project-github { grid-column: 3; grid-row: 1; }
+  .view-tabs { grid-column: 2 / -1; grid-row: 2; margin-left: auto; gap: 4px; }
   .view-tabs a { padding: 10px 14px; font-size: 13px; }
   .menu-button { grid-column: 1; grid-row: 2; display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 8px; border: 0; border-radius: 4px; background: #1867c012; color: var(--accent); }
   .menu-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }

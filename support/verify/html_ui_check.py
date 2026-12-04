@@ -190,7 +190,7 @@ def main():
         page.wait_for_url("**/pdf.html#oeis", wait_until="domcontentloaded", timeout=60000)
         expect(page.locator("iframe")).to_have_attribute("src", re.compile(r"pdf/oeis-2up-[0-9a-f]{16}\.pdf#navpanes=0"))
         expect(page.locator(".file")).to_have_text("oeis-2up.pdf")
-        page.locator('nav a[href="./"]').click()
+        page.locator('.view-tabs a[href="./"]').click()
         expect(page.locator(".entry:not([hidden])")).to_have_count(1)
         context.close()
         for width in (320, 390, 768):
