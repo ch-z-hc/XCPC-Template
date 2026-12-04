@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XCPC Template</title>
+<title>./template.pdf</title>
 <link rel="icon" href="/assets/logo.svg">
 <link rel="stylesheet" href="/guestbook/fonts.css">
 <meta name="color-scheme" content="light">
@@ -56,6 +56,7 @@
     tabs.forEach(t => t === tab ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current"));
     file.href = tab.getAttribute("href");
     file.textContent = tab.dataset.filename;
+    document.title = "./" + tab.dataset.filename;
     viewer.title = tab.textContent;
     const source = tab.getAttribute("href") + "#navpanes=0";
     if (viewer.getAttribute("src") !== source) viewer.src = source;

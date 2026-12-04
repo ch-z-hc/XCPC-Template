@@ -73,7 +73,7 @@
     current.entry.hidden = false;
     current.link.setAttribute("aria-current", "page");
     current.link.closest("details").open = true;
-    document.title = `${current.entry.dataset.title} · XCPC Template`;
+    document.title = byId.has(id) ? `./${current.entry.dataset.number}` : "./xcpc";
     status.textContent = "";
     setMenu(false, false);
     window.scrollTo(0, 0);
