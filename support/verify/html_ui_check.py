@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import re
 import subprocess
@@ -38,6 +39,23 @@ def check_toc_titles(page, expected):
         assert row["lines"] == 1 and row["ellipsis"] and row["tooltip"] == row["title"], row
     kd_tree = next(row for row in measured if row["title"] == "KD-tree：二维最近邻")
     assert not kd_tree["clipped"], kd_tree
+
+
+def check_pdf_download(page, filename, *, touch=False):
+    link = page.get_by_role("link", name="下载 PDF")
+    expect(link).to_be_in_viewport()
+    with page.expect_download() as saved:
+        if touch:
+            link.tap()
+        else:
+            link.click()
+    download = saved.value
+    assert download.suggested_filename == filename
+    with download.path().open("rb") as stream:
+        assert stream.read(5) == b"%PDF-"
+        stream.seek(0)
+        digest = hashlib.sha256(stream.read()).hexdigest()
+    assert download.url.endswith(f"/pdf/{Path(filename).stem}-{digest[:16]}.pdf")
 
 
 def main():
@@ -189,7 +207,7 @@ def main():
         page.goto(args.url + "#oeis")
         page.wait_for_url("**/pdf.html#oeis", wait_until="domcontentloaded", timeout=60000)
         expect(page.locator("iframe")).to_have_attribute("src", re.compile(r"pdf/oeis-2up-[0-9a-f]{16}\.pdf#navpanes=0"))
-        expect(page.locator(".file")).to_have_text("oeis-2up.pdf")
+        check_pdf_download(page, "oeis-2up.pdf")
         page.locator('.view-tabs a[href="./"]').click()
         expect(page.locator(".entry:not([hidden])")).to_have_count(1)
         context.close()
@@ -234,6 +252,10 @@ def main():
             tab.locator("#search").fill("")
             tab.keyboard.press("Escape")
             expect(tab.locator(".menu-button")).to_have_attribute("aria-expanded", "false")
+            tab.get_by_role("link", name="PDF", exact=True).tap()
+            check_pdf_download(tab, "template.pdf", touch=True)
+            tab.get_by_role("link", name="OEIS", exact=True).tap()
+            check_pdf_download(tab, "oeis-2up.pdf", touch=True)
             mobile.close()
             print(f"PASS: {width}px mobile", flush=True)
         no_js = browser.new_context(java_script_enabled=False, viewport={"width": 1280, "height": 900})
