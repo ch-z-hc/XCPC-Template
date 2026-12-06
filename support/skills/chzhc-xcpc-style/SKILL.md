@@ -15,7 +15,7 @@ description: 按 chzhc 的个人码风编写、重写或检查 C++17 算法竞�
 
 - 使用 C++17、`#include <bits/stdc++.h>` 和 `using namespace std;`。
 - 使用 `#define V vector`、`typedef long long ll;`，需要浮点时使用 `typedef long double ld;`。
-- 比赛起手式可保留 `fi`、`se`、`pii`、`chkmin`、`chkmax`；独立算法片段只带实际需要的定义。默认不添加 `debug` 宏。
+- 比赛起手式可保留 `fi`、`se`、`pii`；需要 `chkmin` 或 `chkmax` 的片段在开头自行定义。默认不添加 `debug` 宏。
 - `pii` 固定表示 `pair < int, int >`；其他组合显式写类型，不在不同文件里悄悄改变同一个宏的含义。
 - 不换成全套 `std::` 前缀或 `i64`，不使用 `#define int long long`。
 - 不使用 `tie` 元组比较和 `move`；用普通条件、`swap` 或原位构造。保留 lambda。

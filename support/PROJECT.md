@@ -96,6 +96,12 @@ python support/verify/print_book_check.py
 
 输出为 `output/pdf/template.pdf`，默认生成成功后同步更新根目录的 `template.pdf`；旁边的 `.layout.json` 用于检查逐行完整性，不需要打印。更新源码后重新生成即可，不手工维护第二份代码。通过 `--output` 导出其他文件时不覆盖根目录的正式打印版。
 
+比赛主程序省略 `chkmin` 和 `chkmax`，需要的片段在开头自行定义。
+
+类型别名保留 `typedef unsigned long long ull;`。`typedef` 遵循 C++ 类型和作用域规则，`#define` 在预处理阶段替换同名记号，直到 `#undef` 或文件结尾。例如 `typedef int* Ptr; Ptr a, b;` 中两个变量都是指针，改用 `#define Ptr int*` 后，第二个变量是 `int`。
+
+在 VS Code 的集成终端选择 Bash，进入题目目录。首次按册中设置 `CXXFLAGS`，再执行 `make a && ./a < input.txt`。已经编译且只换输入时，执行 `./a < input2.txt` 即可。调试断点时用 F5。
+
 册首收录 `support/tools/linux_commands.txt` 中的 Linux 竞赛常用命令，包括编译、调试、输入输出重定向、栈大小、测时、限时运行和答案比较。
 
 字体分别为：正文中文宋体、正文西文 Latin Modern Roman、数学 Latin Modern Math、标题苹方、代码与中文注释 Maple Mono NF CN。先按 [字体准备说明](fonts/README.md) 放置字体文件；缺少字体时停止生成，不使用替代字体。使用到的字体嵌入 PDF；源码注释中的公式仍为代码原文。新增模板时也需更新生成脚本的 `CHAPTERS`，漏收文件会直接报错。
@@ -127,7 +133,7 @@ python support/tools/prepare_oeis.py
 
 ## 对拍工具
 
-网页和打印册收录 `support/tools/stress/pai.sh` 与随机生成器 `gen.cpp`。在题目目录编译生成器 `gen`、正解 `sol` 和暴力 `bf` 后，从网页复制对应的一行到 Windows PowerShell 或 Linux Bash 中运行。Windows 行通过 Git Bash 执行同一份对拍脚本。
+网页和打印册收录 `support/tools/stress/pai.sh` 与随机生成器 `gen.cpp`。在题目目录编译生成器 `gen`、正解 `sol` 和暴力 `bf` 后，从网页复制对应终端的整段代码。Bash 读到末尾的 `)` 开始执行，也可保存后用 `bash pai.sh` 运行。Windows PowerShell 通过 Git Bash 执行同一份脚本。
 
 每轮先显示从 1 开始的组号，再运行 `./gen >in` 生成输入，用 `diff -Z ans out` 按行比较，忽略行尾空白。遇到差异或程序异常退出时停止，当前输入保存在 `in`。编译和反例复现见[对拍说明](tools/stress/README.md)。
 

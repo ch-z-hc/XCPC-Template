@@ -1,6 +1,7 @@
 /*
 生成排列时用 iota(a.begin(), a.end(), 1) 填值，
 再用 shuffle(a.begin(), a.end(), rng) 打乱。
+string s(n, 'x'); 构造由 n 个字符 x 组成的字符串。
 生成树时，对每个 i = 2 ~ n 连边 (i, rnd(1, i - 1))。
 */
 
@@ -18,6 +19,6 @@ int main() {
     int n = rnd(1, 10);
     cout << n << '\n';
     for (int i = 1; i <= n; i ++) {
-        cout << rnd(1, 100) << (i == n ? '\n' : ' ');
+        cout << rnd(1, 100) << " \n"[i == n];
     }
 }

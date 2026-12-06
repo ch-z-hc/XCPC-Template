@@ -27,7 +27,7 @@ def check_contest():
     with tempfile.TemporaryDirectory(prefix="contest-stress-") as directory:
         work = Path(directory)
         command = (base / "pai.sh").read_text(encoding="utf-8")
-        assert len(command.splitlines()) == 1
+        subprocess.run(["bash", "-n"], input=command, text=True, check=True)
 
         def program(name):
             return work / (name + suffix)

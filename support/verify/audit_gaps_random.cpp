@@ -107,10 +107,6 @@ void check_math(mt19937_64 &rng) {
         ll x = rng() % mod, y = rng() % mod, z = x;
         add(z, y, mod); assert(z == (x + y) % mod);
         sub(z, y, mod); assert(z == x);
-        z = x; bool changed = chkmin(z, y);
-        assert(z == min(x, y) && changed == (y < x));
-        z = x; changed = chkmax(z, y);
-        assert(z == max(x, y) && changed == (y > x));
     }
     cout << "audit math: 1000 rounds, independent matrix / Pascal / trial division / division blocks\n";
 }

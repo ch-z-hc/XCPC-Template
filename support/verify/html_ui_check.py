@@ -93,7 +93,7 @@ def main():
         assert page.evaluate('document.fonts.check(\'14px "Maple Mono Web"\')')
         code = page.locator('.entry:not([hidden]) code')
         assert code.evaluate("el => [el, ...el.querySelectorAll('span')].every(node => getComputedStyle(node).fontStyle === 'normal')")
-        for name in ("chkmin", "chkmax", "solve", "main"):
+        for name in ("add", "sub", "solve", "main"):
             token = code.locator(".t-bold").filter(has_text=re.compile(f"^{name}$")).first
             expect(token).to_have_css("font-weight", "700")
         expect(code).to_have_css("font-weight", "400")
@@ -186,13 +186,13 @@ def main():
         button = page.locator('.entry:not([hidden]) .copy-button')
         expect(button).to_be_enabled()
         button.click()
-        expect(button).to_have_text("已复制")
+        expect(page.locator("#copy-status")).to_have_text("已复制：树状数组")
         source = next(item.source for item in expected if item.path == "template/ds/树状数组.cpp")
         assert page.evaluate("navigator.clipboard.readText()") == source
         expect(button).to_be_enabled(timeout=4000)
         page.evaluate("() => { document.execCommand = () => false; }")
         button.click()
-        expect(button).to_have_text("请手动复制")
+        expect(page.locator("#copy-status")).to_have_text("自动复制失败，代码已选中，请手动复制。")
         # Selection 的展示文本会省略末尾换行；Range 应覆盖全部源码节点。
         assert page.evaluate("getSelection().getRangeAt(0).toString()") == source
         print("PASS: desktop code, clipboard, search and history", flush=True)

@@ -209,7 +209,6 @@ int main() {
     assert(abs(ternary_min([](ld x) { return (x - 3) * (x - 3); }, -10, 10) - 3) < 1e-6L);
     assert(abs(ternary_max([](ld x) { return -(x + 2) * (x + 2); }, -10, 10) + 2) < 1e-6L);
     int x = 8; add(x, 5, 11); assert(x == 2); sub(x, 5, 11); assert(x == 8);
-    assert(chkmin(x, 3) && x == 3); assert(chkmax(x, 7) && x == 7);
     map < string, uint64_t > shape_hash;
     map < uint64_t, string > hash_shape;
     for (int test = 0; test < 2000; ++ test) {

@@ -11,8 +11,6 @@ const int mod = 1000000007;
 
 using namespace std;
 
-template < class T > bool chkmin(T &a, const T &b) { return b < a ? a = b, 1 : 0; }
-template < class T > bool chkmax(T &a, const T &b) { return a < b ? a = b, 1 : 0; }
 template < class T > void add(T &x, T y) { if (x >= mod - y) x -= mod - y; else x += y; }
 template < class T > void sub(T &x, T y) { x = x < y ? mod - (y - x) : x - y; }
 

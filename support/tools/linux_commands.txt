@@ -1,26 +1,31 @@
-# a 为 C++17 优化版，a_dbg 启用容器检查、ASan 和 UBSan。
-# > 会覆盖输出文件。ulimit -s 以 KiB 为单位，256 MiB 不能超过系统栈硬限制。
-# time 输出秒数与峰值内存（KiB）。timeout 在 2 秒后请求终止，再过 1 秒强制结束。
-# diff -wB 忽略空白字符和空行，一致时没有输出。
+# 在题目目录打开 Bash。GNU make 自带从 a.cpp 编译 a 的规则，无需写 Makefile。
+# 保存源码后执行下一行。首次或源码更新时编译，只换输入时直接运行已有的 a。
+# 单文件题可用此规则。改了编译参数或本地头文件时，用 make -B 强制重编。
+export CXX=g++ CXXFLAGS='-std=c++17 -O2 -Wall -Wextra -Werror=shadow=local'
+make a && ./a < input.txt
 
-g++ -std=c++17 -O2 -Wall -Wextra a.cpp -o a
-./a
-
-./a < input.txt
+# 只换数据也可以直接运行。> 会覆盖输出文件。
+./a < input2.txt
 ./a < input.txt > output.txt
 
-g++ -std=c++17 -Wall -Wextra -fsyntax-only a.cpp
+# 上面检查局部变量和形参之间的遮蔽。也要检查遮蔽全局变量或成员时，用 -Werror=shadow。
+# 同一作用域重复声明局部变量本来就会报错；先后结束的两个循环可以各用 i。
+g++ -std=c++17 -Wall -Wextra -Werror=shadow -fsyntax-only a.cpp
 
-g++ -std=c++17 -O0 -g -Wall -Wextra a.cpp -o a_dbg \
+# 需要断点时再用 VS Code 的 F5。以下命令构建带容器检查、ASan 和 UBSan 的调试版。
+# Bash 在行尾的反斜杠后续行，反斜杠必须紧挨换行。
+g++ -std=c++17 -O0 -g -Wall -Wextra -Werror=shadow a.cpp -o a_dbg \
     -D_GLIBCXX_DEBUG -fsanitize=address,undefined \
     -fno-omit-frame-pointer -fno-sanitize-recover=all
 ./a_dbg < input.txt
 
+# 栈大小以 KiB 为单位，256 MiB 不能超过系统栈硬限制。
 ulimit -s 262144
 ulimit -s
 
+# time 输出秒数与峰值内存（KiB）。timeout 在 2 秒后请求终止，再过 1 秒强制结束。
 /usr/bin/time -f '%e s, %M KiB' ./a < input.txt > output.txt
-
 timeout -k 1s 2s ./a < input.txt > output.txt
 
+# diff -wB 忽略空白字符和空行，一致时没有输出。
 diff -wB output.txt answer.txt

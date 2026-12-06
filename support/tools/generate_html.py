@@ -104,7 +104,7 @@ def code_html(source, path):
 def entry_cards(entry):
     if entry.path == "support/tools/stress/pai.sh":
         command = entry.source.rstrip("\n").replace("'", "''")
-        windows = rf"""& "$env:ProgramFiles\Git\bin\bash.exe" -c '{command}'""" + "\n"
+        windows = rf"""& "$env:ProgramFiles\Git\bin\bash.exe" -c ('{command}' -replace '\r', '')""" + "\n"
         return [("Windows · PowerShell", windows, "pai.ps1"),
                 ("Linux · Bash", entry.source, entry.path)]
     return [(Path(entry.path).name, entry.source, entry.path)]
