@@ -55,8 +55,8 @@ struct Basis {
 };
 
 /*
-Basis base; bool independent = base.insert(5); base.insert(3);
+Basis base; base.clear();
+bool independent = base.insert(5); base.insert(3);
 bool has = base.contains(6); ull largest = base.max_xor(0);
 ull x; if (base.kth(1, x)) cout << x;
-base.clear();
 */

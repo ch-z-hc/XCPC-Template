@@ -117,6 +117,7 @@ void check_strings() {
     sam.build("abcdef"); assert(sam.query() == 0);
     sam.build(""); assert(sam.query() == 0);
     Trie trie; trie.insert(""); trie.insert("a"); trie.insert("a");
+    assert(trie.find("") == 1 && trie.find("a") > 1 && trie.find("b") == 0);
     assert(trie.prefix("") == 3 && trie.count("a") == 2 && trie.count("b") == 0);
     trie.clear(); assert(trie.prefix("") == 0);
 }

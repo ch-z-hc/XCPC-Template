@@ -1,7 +1,7 @@
 /*
 小写字母多模式匹配，模式非空，先插入再建表，追加模式后须重建。
 S 个节点、p 个模式串，建表 O(26S)，单次文本查询 O(|s| + S + p)。
-query 按模式插入编号返回出现次数。
+根为 1，空儿子为 0。失配可退回根继续扫描。query 按从 0 开始的模式编号返回次数。
 */
 
 struct AC {
@@ -16,12 +16,12 @@ struct AC {
     AC() { clear(); }
 
     void clear() {
-        tr.assign(1, Node{});
+        tr.assign(2, Node{});
         pos.clear(); ord.clear();
     }
 
     int insert(const string &s) {
-        int u = 0;
+        int u = 1;
         for (char c : s) {
             int x = c - 'a';
             if (!tr[u].ch[x]) {
@@ -36,12 +36,12 @@ struct AC {
     }
 
     void build() {
-        ord = {0};
+        ord = {1};
         for (int i = 0; i < int(ord.size()); i ++) {
             int u = ord[i];
             for (int c = 0; c < 26; c ++) {
                 int v = tr[u].ch[c];
-                int fallback = u ? tr[tr[u].fail].go[c] : 0;
+                int fallback = u == 1 ? 1 : tr[tr[u].fail].go[c];
                 tr[u].go[c] = v ? v : fallback;
                 if (v) {
                     tr[v].fail = fallback;
@@ -53,7 +53,7 @@ struct AC {
 
     V < ll > query(const string &s) {
         V < ll > cnt(tr.size()), ans(pos.size());
-        int u = 0;
+        int u = 1;
         for (char c : s) {
             u = tr[u].go[c - 'a'];
             cnt[u] ++;
@@ -68,7 +68,7 @@ struct AC {
 };
 
 /*
-AC ac; int id = ac.insert("aba"); ac.build();
+AC ac; ac.clear();
+int id = ac.insert("aba"); ac.build();
 auto cnt = ac.query("ababa");
-ac.clear();
 */

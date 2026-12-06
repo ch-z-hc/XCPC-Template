@@ -137,12 +137,13 @@ struct LiChao {
 };
 
 /*
-LiChao tr(1, 10); tr.init(10); tr.init(1, 10);
+LiChao tr(1, 10); tr.clear();
 int first = tr.add_line(3, -2);
 ll exact; if (tr.query_int(2, exact)) cout << exact;
 tr.add_seg(1, 2, 5, 9);
 tr.add_line_real(0.5L, 1.2L); tr.add_seg_real(2, 1.5L, 6, 3.5L);
 int id = tr.query_id(2);
 ld y = tr.query(2);
-tr.clear();
+LiChao other; other.init(10); other.add_line(2, 1);
+other.init(-5, 5); other.add_line(1, 0);
 */

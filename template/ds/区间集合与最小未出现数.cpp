@@ -47,7 +47,7 @@ struct IntervalSet {
 };
 
 /*
-IntervalSet seg; seg.insert(1, 4); seg.erase(2, 3);
+IntervalSet seg; seg.clear();
+seg.insert(1, 4); seg.erase(2, 3);
 bool covered = seg.contains(1); ll x = seg.mex(1);
-seg.clear();
 */

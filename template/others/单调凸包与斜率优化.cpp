@@ -39,6 +39,7 @@ struct CHT {
 };
 
 /*
-CHT hull; hull.add(3, 1); hull.add(1, 2);
-ll val = hull.query(4); hull.clear();
+CHT hull; hull.clear();
+hull.add(3, 1); hull.add(1, 2);
+ll val = hull.query(4);
 */

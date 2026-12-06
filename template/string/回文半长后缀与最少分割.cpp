@@ -1,5 +1,5 @@
 /*
-先复制「回文自动机」。half[u] 是长度至多为节点 u 一半的最长回文后缀，空后缀为 0。
+先复制「回文自动机」。half[u] 是长度至多为节点 u 一半的最长回文后缀，空后缀为节点 1。
 cut[i] 是前 i 个字符的最少回文段数，series 按相邻回文后缀长度差分组。
 支持在线追加；倍增求半长后缀，n 次追加共 O(n log n) 时间与空间。
 */
@@ -14,9 +14,9 @@ struct PalPartition {
     PalPartition() { init(); }
     void init() {
         pam.init();
-        half.assign(2, 0);
-        series.assign(2, 0); diff.assign(2, 0);
-        best.assign(2, 0); up.assign(2, {0});
+        half.assign(3, 0);
+        series.assign(3, 0); diff.assign(3, 0);
+        best.assign(3, 0); up.assign(3, {0});
         cut = {0};
     }
 
@@ -42,7 +42,7 @@ struct PalPartition {
         }
         int i = int(cut.size());
         cut.push_back(i);
-        for (int p = u; p >= 2; p = series[p]) {
+        for (int p = u; p >= 3; p = series[p]) {
             int v = tr[p].fail;
             best[p] = cut[i - tr[series[p]].len - diff[p]];
             if (diff[p] == diff[v]) best[p] = min(best[p], best[v]);
@@ -58,7 +58,8 @@ struct PalPartition {
 };
 
 /*
-PalPartition p; p.build("abacd"); int u = p.insert('c');
+PalPartition p; p.init();
+p.insert('a');
+p.build("abacd"); int u = p.insert('c');
 int pieces = p.cut.back(), half = p.half[u];
-p.init();
 */

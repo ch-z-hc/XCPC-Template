@@ -226,13 +226,14 @@ struct SeqTreap {
 };
 
 /*
-Treap t; t.insert(3); t.insert(5); bool erased = t.erase(3);
+Treap t; t.init();
+t.insert(3); t.insert(5); bool erased = t.erase(3);
 int n = t.size(), r = t.rank(5);
 ll x; if (t.kth(1, x)) cout << x;
 if (t.pre(6, x)) cout << x;
 if (t.suf(4, x)) cout << x;
-t.init();
-SeqTreap s; s.insert(1, 2); s.insert(s.size() + 1, 5);
+SeqTreap s; s.init();
+s.insert(1, 2); s.insert(s.size() + 1, 5);
 s.reverse(1, 2); ll sum = s.query(1, 2), val = s.at(1);
-s.erase(1); s.init();
+s.erase(1);
 */

@@ -41,8 +41,8 @@ struct LeftistHeap {
 };
 
 /*
-LeftistHeap heap; int a = heap.push(7), b = heap.push(3);
+LeftistHeap heap; heap.init();
+int a = heap.push(7), b = heap.push(3);
 a = heap.merge(a, b); ll x = heap.top(a);
 a = heap.pop(a);
-heap.init();
 */

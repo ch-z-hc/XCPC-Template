@@ -41,5 +41,5 @@ struct Fenwick {
 /*
 Fenwick bit; bit.init({0, 2, 5}); bit.add(1, 3);
 ll pre = bit.query(1), sum = bit.query(1, 2);
-bit.init(2);
+Fenwick empty; empty.init(2); ll zero = empty.query(2);
 */

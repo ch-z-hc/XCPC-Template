@@ -141,13 +141,13 @@ int main() {
         auto cnt = sam.count();
         assert(cnt == sam.count());
         for (auto [t, num] : counts) {
-            int u = 0;
+            int u = 1;
             for (char ch : t) u = sam.tr[u].ch[ch - 'a'];
             assert(cnt[u] == num);
             if (num > 1) best = max(best, num * ll(t.size()));
         }
         assert(sam.query() == best);
-        sam.build(""); assert(sam.tr.size() == 1);
+        sam.build(""); assert(sam.tr.size() == 2);
         AC ac;
         Trie trie;
         V < string > patterns;

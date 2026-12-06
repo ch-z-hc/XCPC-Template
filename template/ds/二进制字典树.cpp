@@ -1,5 +1,6 @@
 /*
 维护可重复的 64 位无符号整数，查询与 x 的最大异或值。每次操作 O(64)，删除不回收节点。
+根为 1，空儿子为 0。普通小写字母 Trie 见字符串章「字典树」。
 erase 每次只删一份，空集查询 max_xor 返回 false。
 */
 
@@ -13,10 +14,10 @@ struct XorTrie {
     V < Node > tr;
 
     XorTrie() { init(); }
-    void init() { tr.assign(1, {}); }
+    void init() { tr.assign(2, {}); }
 
     void insert(ull x) {
-        int u = 0;
+        int u = 1;
         tr[u].cnt ++;
         for (int i = 63; i >= 0; i --) {
             int b = int(x >> i & 1);
@@ -30,8 +31,9 @@ struct XorTrie {
     }
 
     bool erase(ull x) {
-        int u = 0;
+        int u = 1;
         array < int, 65 > path{};
+        path[0] = u;
         if (!tr[u].cnt) return 0;
         for (int i = 63; i >= 0; i --) {
             u = tr[u].ch[int(x >> i & 1)];
@@ -43,8 +45,8 @@ struct XorTrie {
     }
 
     bool max_xor(ull x, ull &ans) {
-        if (!tr[0].cnt) return false;
-        int u = 0;
+        if (!tr[1].cnt) return false;
+        int u = 1;
         ans = 0;
         for (int i = 63; i >= 0; i --) {
             int b = int(x >> i & 1), v = tr[u].ch[b ^ 1];
@@ -58,8 +60,8 @@ struct XorTrie {
 };
 
 /*
-XorTrie trie; trie.insert(5); ull ans;
+XorTrie trie; trie.init();
+trie.insert(5); ull ans;
 if (trie.max_xor(2, ans)) cout << ans;
 bool erased = trie.erase(5);
-trie.init();
 */

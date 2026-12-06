@@ -1,6 +1,6 @@
 /*
 小写字母回文自动机，支持末尾追加、回文串去重和出现次数统计。建树、统计 O(n)，查询种数 O(1)。
-节点 0、1 是虚根。
+空转移为 0。节点 1、2 是长度为 0、-1 的虚根，实际回文从节点 3 开始。
 insert 返回加入字符后最长回文后缀的节点，count 按节点返回出现次数。
 */
 
@@ -13,17 +13,17 @@ struct PAM {
 
     V < Node > tr;
     string s;
-    int last = 0;
+    int last = 1;
 
     PAM() { init(); }
     PAM(const string &s) { build(s); }
 
     void init() {
-        tr.assign(2, {});
-        tr[0].fail = 1;
-        tr[1].len = -1;
+        tr.assign(3, {});
+        tr[1].fail = tr[2].fail = 2;
+        tr[2].len = -1;
         s = "#";
-        last = 0;
+        last = 1;
     }
 
     int find(int u) {
@@ -39,7 +39,7 @@ struct PAM {
             int v = int(tr.size());
             tr.push_back({});
             tr[v].len = tr[u].len + 2;
-            tr[v].fail = tr[find(tr[u].fail)].ch[x];
+            tr[v].fail = tr[v].len == 1 ? 1 : tr[find(tr[u].fail)].ch[x];
             tr[u].ch[x] = v;
         }
         last = tr[u].ch[x];
@@ -52,19 +52,20 @@ struct PAM {
         for (char c : str) insert(c);
     }
 
-    int distinct() { return int(tr.size()) - 2; }
+    int distinct() { return int(tr.size()) - 3; }
 
     V < ll > count() {
         V < ll > ans(tr.size());
-        for (int i = 2; i < int(tr.size()); i ++) ans[i] = tr[i].cnt;
-        for (int i = int(tr.size()) - 1; i >= 2; i --) ans[tr[i].fail] += ans[i];
-        ans[0] = ans[1] = 0;
+        for (int i = 3; i < int(tr.size()); i ++) ans[i] = tr[i].cnt;
+        for (int i = int(tr.size()) - 1; i >= 3; i --) ans[tr[i].fail] += ans[i];
+        ans[1] = ans[2] = 0;
         return ans;
     }
 };
 
 /*
-PAM pam; pam.build("ab"); int u = pam.insert('a');
+PAM pam; pam.init();
+int u = pam.insert('a');
+pam.build("aba");
 auto cnt = pam.count(); int kinds = pam.distinct();
-pam.init();
 */

@@ -213,9 +213,9 @@ CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho
 | `template/graph/函数图分解与跳跃.cpp` | `FuncGraph::build`、`jump`、`dis`；每点恰有一条出边，保存环与入环信息 |
 | `template/math/两类斯特林数.cpp` | `stirling1`、`stirling2`、`stirling2_row`；无符号第一类、第二类与 NTT 求固定一行 |
 | `template/string/二维哈希.cpp` | `Hash2D::build`、`query`；字节矩阵双模哈希，0-based 闭矩形 |
-| `template/string/大字符集多模式匹配.cpp` | `SparseAC::insert`、`build`、`step`、`count` |
-| `template/string/广义后缀自动机.cpp` | `GSAM::extend`、`insert`、`build`、`contains`、`distinct` |
-| `template/string/后缀自动机双向扩展.cpp` | `BiSAM::build`、`prepend`、`append`、`lcs` |
+| `template/string/大字符集多模式匹配.cpp` | `SparseAC::insert`、`build`、`step(1, c)`、`count`，失配可回到根 1 |
+| `template/string/广义后缀自动机.cpp` | `GSAM::extend(1, c)`、`insert`、`build`、`contains`、`distinct` |
+| `template/string/后缀自动机双向扩展.cpp` | `BiSAM::build`、`prepend`、`append`、`lcs`，空串状态 `{1, 0}`，失败 `{0, 0}` |
 | `template/string/回文半长后缀与最少分割.cpp` | `PalPartition::init`、`insert`、`build`、`half`、`series`、`cut` |
 | `template/geometry/最小面积包围矩形.cpp` | `min_rectangle(hull)`；严格逆时针凸包，返回面积与四角，依赖 `点与向量.cpp` |
 | `template/geometry/整点凸壳与闵可夫斯基和.cpp` | `IntHull::chain`、`hull`、`sum` |
@@ -301,7 +301,7 @@ CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho
 | `template/string/字符串匹配.cpp` | `get_pi`、`kmp` |
 | `template/string/最长回文子串.cpp` | `Manacher::build`、`query`、`longest` |
 | `template/string/后缀自动机.cpp` | `SAM::build`、`count`、`query` |
-| `template/string/字典树.cpp` | `Trie::insert`、`prefix`、`count` |
+| `template/string/字典树.cpp` | `Trie::clear`、`insert`、`find`、`prefix`、`count`，根为 1，前缀不存在时 `find` 返回 0 |
 | `template/others/离散化.cpp` | `discretize(a, key)`；返回 1-based 编号，`key` 输出排序去重后的值，恢复为 `key[id[i] - 1]` |
 | `template/string/后缀数组.cpp` | `SA::build`、`lcp` |
 | `template/graph/欧拉序最近公共祖先.cpp` | `EulerLCA::add_edge`、`build`、`lca` |

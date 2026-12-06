@@ -37,14 +37,14 @@ int main() {
         string s = word(rng() % 15);
         BiSAM bi; bi.build(s);
         for (int j = 0; j < 30; j ++) {
-            pii state{0, 0};
+            pii state{1, 0};
             string q;
             for (int k = 0; k < 7; k ++) {
                 char c = char('a' + rng() % 3);
                 if (rng() & 1) state = bi.prepend(state, c), q = c + q;
                 else state = bi.append(state, c), q += c;
                 bool ok = s.find(q) != string::npos;
-                assert((state.fi >= 0) == ok && state.se == (ok ? int(q.size()) : 0));
+                assert((state.fi != 0) == ok && state.se == (ok ? int(q.size()) : 0));
             }
             int best = 0;
             for (int a = 0; a < int(q.size()); a ++)
@@ -64,7 +64,7 @@ int main() {
         }
         assert(dp == pal.cut);
         auto &tr = pal.pam.tr;
-        for (int u = 2; u < int(tr.size()); u ++) {
+        for (int u = 3; u < int(tr.size()); u ++) {
             int v = tr[u].fail;
             while (tr[v].len > tr[u].len / 2) v = tr[v].fail;
             assert(pal.half[u] == v);

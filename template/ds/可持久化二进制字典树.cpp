@@ -58,8 +58,8 @@ struct PXorTrie {
 };
 
 /*
-PXorTrie trie; int a = trie.insert(0, 5), b = trie.insert(a, 9);
+PXorTrie trie; trie.init();
+int a = trie.insert(0, 5), b = trie.insert(a, 9);
 int both = trie.merge(a, b);
 ull ans; if (trie.max_xor(a, b, 2, ans)) cout << ans;
-trie.init();
 */
