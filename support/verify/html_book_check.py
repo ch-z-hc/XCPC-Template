@@ -113,7 +113,7 @@ def main():
     viewer.feed((site / "pdf.html").read_text())
     for url in book.resources + viewer.resources:
         parsed = urlsplit(url)
-        if parsed.scheme or parsed.netloc or not parsed.path or parsed.path in {"/guestbook/fonts.css", "/assets/logo.svg"}:
+        if parsed.scheme or parsed.netloc or not parsed.path or parsed.path in {"/guestbook/fonts.css", "/assets/logo.svg", "/xcpc-vp/project-nav.css"}:
             continue
         assert not parsed.path.startswith("/"), url
         assert (site / unquote(parsed.path)).exists(), url
