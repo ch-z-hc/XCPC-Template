@@ -26,7 +26,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory dist
 
 生成器默认从 `build/pages-font/` 读取 Maple Mono Regular、Bold 和 OFL 许可，可通过 `--code-font`、`--code-bold-font` 和 `--font-license` 指定。代码使用随页发布的 WOFF2 子集；构建不再需要苹方、宋体或文字 SVG 快照。`html_book_check.py` 核对全部篇目的代码文本、目录锚点、字体覆盖和本地 PDF 资源。
 
-网页沿用主站的白底、蓝色链接、青色虚线标题与轻量分隔线。标题、目录和界面使用主站完整共享字体接口 `https://chzhc.cn/guestbook/fonts.css`（中文霞鹜文楷、英文和数字 Maple Mono），此接口直接提供字体源资产，不是博客构建裁剪版。代码保留 One Dark Pro Mix 配色与 Maple Mono NF CN，打印 PDF 不受网页样式影响。CSS、脚本、代码字体与 PDF 阅读路径带内容哈希，根目录 PDF 下载地址仍保留。
+网页沿用主站的白底、蓝色链接、青色虚线标题与轻量分隔线。标题、目录和界面使用主站完整共享字体接口 `https://chzhc.cn/shared/fonts.css`（中文霞鹜文楷、英文和数字 Maple Mono），此接口直接提供字体源资产，不是博客构建裁剪版。代码保留 One Dark Pro Mix 配色与 Maple Mono NF CN，打印 PDF 不受网页样式影响。CSS、脚本、代码字体与 PDF 阅读路径带内容哈希，根目录 PDF 下载地址仍保留。
 
 浏览器检查另需 `python -m pip install playwright==1.58.0` 和 `python -m playwright install chromium`；启动上面的预览服务后运行 `python support/verify/html_ui_check.py --url http://127.0.0.1:8765/`。可通过 `--browser` 使用已有 Chromium；Linux 下加 `--isolated-fonts`，用只包含 DejaVu 的独立 Fontconfig 验证未安装中文字体时的渲染。检查覆盖真实剪贴板、备用复制与失败反馈、搜索、前后篇和历史导航、320 / 390 / 768 px 布局、手机目录和禁用 JavaScript 时的阅读。截图保存在 `build/html-preview/`。
 
