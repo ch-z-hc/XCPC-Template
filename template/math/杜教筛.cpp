@@ -1,73 +1,73 @@
 /*
-求 1 ~ n 的欧拉函数和、莫比乌斯函数和，0 <= n <= 4×10^9，结果用 ll，多次查询共用缓存。
-1 <= limit < INT_MAX。单次查询 N 取 limit 约 N^(2/3)，耗时 O(N^(2/3))，空间 O(limit + N / limit)。
-多次查询会保留不同整除块的缓存项。
+杜教筛求 1 ~ n 的欧拉函数和与莫比乌斯函数和。limit 取约 N^(2/3) 时时间 O(N^(2/3))。
+mod = 0 表示不取模（n <= 4e9 时结果放入 ll）；mod > 0 时结果对 mod 取模（支持 n 达 10^11+）。
 */
 
 struct DuJiao {
-    int limit;
+    int limit = 0;
+    ll mod = 0;
     V < ll > sp, sm;
-    unordered_map < ll, ll > mp;
-    unordered_map < ll, ll > mm;
+    unordered_map < ll, ll > mp, mm;
 
-    void init(int n) {
-        assert(1 <= n && n < INT_MAX);
-        limit = n;
+    ll norm(__int128_t x) {
+        if (!mod) return x;
+        x %= mod;
+        return x < 0 ? x + mod : x;
+    }
+
+    void init(int n, ll mod_ = 0) {
+        limit = n; mod = mod_;
         sp.assign(n + 1, 0); sm.assign(n + 1, 0);
         mp.clear(); mm.clear();
         V < int > prime;
+        if (!n) return;
         sp[1] = sm[1] = 1;
         for (int i = 2; i <= n; i ++) {
-            if (!sp[i]) {
-                prime.push_back(i);
-                sp[i] = i - 1;
-                sm[i] = -1;
-            }
+            if (!sp[i]) { prime.push_back(i); sp[i] = i - 1; sm[i] = -1; }
             for (int p : prime) {
                 if (1ll * i * p > n) break;
                 int x = i * p;
-                if (i % p == 0) {
-                    sp[x] = sp[i] * p;
-                    sm[x] = 0;
-                    break;
-                }
-                sp[x] = sp[i] * (p - 1);
-                sm[x] = -sm[i];
+                if (i % p == 0) { sp[x] = sp[i] * p; sm[x] = 0; break; }
+                sp[x] = sp[i] * (p - 1); sm[x] = -sm[i];
             }
         }
         for (int i = 1; i <= n; i ++) {
-            sp[i] += sp[i - 1]; sm[i] += sm[i - 1];
+            sp[i] = norm((__int128_t)sp[i - 1] + sp[i]);
+            sm[i] = norm((__int128_t)sm[i - 1] + sm[i]);
         }
     }
 
     ll phi(ll n) {
-        assert(0 <= n && n <= 4000000000LL);
         if (n <= limit) return sp[n];
         auto it = mp.find(n);
         if (it != mp.end()) return it->se;
-        ll ans = n % 2 ? n * ((n + 1) / 2) : (n / 2) * (n + 1);
+        ll a = n % 2 ? n : n / 2, b = n % 2 ? (n + 1) / 2 : n + 1;
+        ll ans = mod ? norm((__int128_t)a * b) : a * b;
         for (ll l = 2, r; l <= n; l = r + 1) {
             r = n / (n / l);
-            ans -= (r - l + 1) * phi(n / l);
+            ll cnt = mod ? (r - l + 1) % mod : (r - l + 1);
+            ans = norm(ans - (__int128_t)cnt * phi(n / l));
         }
         return mp[n] = ans;
     }
 
     ll mu(ll n) {
-        assert(0 <= n && n <= 4000000000LL);
         if (n <= limit) return sm[n];
         auto it = mm.find(n);
         if (it != mm.end()) return it->se;
-        ll ans = 1;
+        ll ans = norm(1);
         for (ll l = 2, r; l <= n; l = r + 1) {
             r = n / (n / l);
-            ans -= (r - l + 1) * mu(n / l);
+            ll cnt = mod ? (r - l + 1) % mod : (r - l + 1);
+            ans = norm(ans - (__int128_t)cnt * mu(n / l));
         }
         return mm[n] = ans;
     }
 };
 
 /*
-DuJiao d; d.init(5000000);
+DuJiao d; d.init(2000000);
 ll phi_sum = d.phi(n), mu_sum = d.mu(n);
+DuJiao dm; dm.init(2000000, 1000000007);
+ll phi_mod = dm.phi(10000000000ll);
 */

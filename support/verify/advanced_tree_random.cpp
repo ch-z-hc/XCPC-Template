@@ -1,8 +1,6 @@
 #include "contest_types.hpp"
 #include "../../template/graph/点双连通分量.cpp"
 #include "../../template/graph/边双连通分量.cpp"
-#include "../../template/graph/圆方树.cpp"
-#include "../../template/graph/边双缩点树.cpp"
 #include "../../template/graph/重构树.cpp"
 #include "../../template/graph/长链剖分与祖先查询.cpp"
 #include "../../template/graph/最大流.cpp"
@@ -45,10 +43,8 @@ int main() {
             }
         }
         vb.build(); eb.build();
-        V < V < int > > blocks;
-        for (const auto &block : vb.bcc) blocks.push_back(block.v);
-        auto block = block_cut_tree(n, blocks);
-        auto bridge = bridge_tree(eb.cnt, eb.bel, eb.edges);
+        auto block = vb.block_cut_tree();
+        auto bridge = eb.bridge_tree();
         int entries = 0;
         for (int u = 1; u <= eb.cnt; ++ u) for (auto [v, id] : bridge[u]) {
             assert(v != u && eb.is_bridge[id]); entries ++;

@@ -1,28 +1,27 @@
 /*
-先复制「组合数」「多项式基本运算」。系数和 c 已按 998244353 取模，低次在前。
-taylor_shift 求 f(x+c)，chirp_z 求 f(1), f(c), ..., f(c^(m-1))，含 c = 0。
-shift_samples 将 f(0) ~ f(n-1) 平移到 f(c) ~ f(c+n-1)，次数 < n。
-三者 O((n+m) log(n+m))；n、m <= 2^20。
+依赖「组合数」「NTT 与多项式乘法」。模 NTT::mod，低次在前且已取模。
+taylor_shift 求 f(x + c)；chirp_z 求 f(1), f(c), ..., f(c^(m - 1))；
+shift_samples 将 f(0) ~ f(n - 1) 平移到 f(c) ~ f(c + n - 1)。三者 O((n + m) log(n + m))。
 */
 
 V < int > taylor_shift(const V < int > &a, int c) {
-    int n = int(a.size()), mod = FPS::mod;
+    int n = int(a.size()), mod = NTT::mod;
     if (!n) return {};
-    Comb cb; cb.init(n, mod);
+    Comb cb(n, mod);
     V < int > f(n), g(n);
-    ll power = 1;
+    ll pw = 1;
     for (int i = 0; i < n; i ++) {
         f[n - 1 - i] = cb.fac[i] * a[i] % mod;
-        g[i] = cb.ifac[i] * power % mod;
-        power = power * c % mod;
+        g[i] = cb.ifac[i] * pw % mod;
+        pw = pw * c % mod;
     }
-    auto h = FPS::mul(f, g);
+    auto h = NTT::mul(f, g);
     for (int i = 0; i < n; i ++) f[i] = h[n - 1 - i] * cb.ifac[i] % mod;
     return f;
 }
 
 V < int > chirp_z(const V < int > &a, int c, int m) {
-    int n = int(a.size()), mod = FPS::mod;
+    int n = int(a.size()), mod = NTT::mod;
     V < int > ans(m);
     if (!n || !m) return ans;
     if (!c) {
@@ -39,18 +38,18 @@ V < int > chirp_z(const V < int > &a, int c, int m) {
         }
         return f;
     };
-    auto d = chirp(max(n, m), FPS::power(c, mod - 2));
+    auto d = chirp(max(n, m), NTT::power(c, mod - 2));
     V < int > f(n);
     for (int i = 0; i < n; i ++) f[n - 1 - i] = 1ll * a[i] * d[i] % mod;
-    auto h = FPS::mul(f, chirp(n + m - 1, c));
+    auto h = NTT::mul(f, chirp(n + m - 1, c));
     for (int i = 0; i < m; i ++) ans[i] = 1ll * h[n - 1 + i] * d[i] % mod;
     return ans;
 }
 
 V < int > shift_samples(const V < int > &y, int c) {
-    int n = int(y.size()), mod = FPS::mod;
+    int n = int(y.size()), mod = NTT::mod;
     if (!n) return {};
-    Comb cb; cb.init(n, mod);
+    Comb cb(n, mod);
     V < int > a(n), inv(2 * n - 1), pref(2 * n, 1);
     auto val = [&](int j) { return (c - n + 1 + j + mod) % mod; };
     for (int i = 0; i < n; i ++) {
@@ -60,20 +59,20 @@ V < int > shift_samples(const V < int > &y, int c) {
     }
     for (int j = 0; j < 2 * n - 1; j ++)
         pref[j + 1] = 1ll * pref[j] * max(1, val(j)) % mod;
-    ll back = FPS::power(pref.back(), mod - 2);
+    ll back = NTT::power(pref.back(), mod - 2);
     for (int j = 2 * n - 2; j >= 0; j --) {
         inv[j] = val(j) ? back * pref[j] % mod : 0;
         back = back * max(1, val(j)) % mod;
     }
-    auto h = FPS::mul(a, inv);
+    auto h = NTT::mul(a, inv);
     V < int > ans(n);
-    ll product = pref[n];
+    ll prod = pref[n];
     for (int i = 0; i < n; i ++) {
         int x = (c + i) % mod;
-        ans[i] = x < n ? y[x] : product * h[n - 1 + i] % mod;
+        ans[i] = x < n ? y[x] : prod * h[n - 1 + i] % mod;
         if (i + 1 < n) {
-            product = product * max(1, inv[i]) % mod;
-            product = product * max(1, val(i + n)) % mod;
+            prod = prod * max(1, inv[i]) % mod;
+            prod = prod * max(1, val(i + n)) % mod;
         }
     }
     return ans;

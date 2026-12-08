@@ -1,68 +1,47 @@
 /*
-按位 OR、AND、XOR 的原地变换，O(n log n)。长度 n 为 2 的幂，系数已取模，1 < mod <= 2^31。
-XOR 逆变换要求奇质数模。
+快速沃尔什变换（OR / AND / XOR），O(n log n)。长度 n 为 2 的幂，系数已取模，1 < mod <= 2^31。
+inv = 0 正变换，inv = 1 逆变换（XOR 逆变换要求奇质数模）。
 */
 
-static void fwt_check(const V < ll > &a) {
-    assert(!a.empty() && !(a.size() & (a.size() - 1)));
-}
-static ll fwt_pow(ll a, ll b, ll mod) {
-    ll res = 1 % mod;
-    for (; b; b >>= 1) {
-        if (b & 1) res = 1ll * res * a % mod;
-        a = 1ll * a * a % mod;
-    }
-    return res;
-}
-
-static void transform_or(V < ll > &a, ll mod, bool inv) {
-    fwt_check(a);
+void fwt_or(V < ll > &a, ll mod, bool inv = 0) {
     int n = int(a.size());
-    for (int k = 1; k < n; k *= 2) {
-        for (int l = 0; l < n; l += 2 * k) {
-            for (int j = l; j < l + k; j ++) {
-                ll &hi = a[j + k], lo = a[j];
+    for (int k = 1; k < n; k <<= 1)
+        for (int l = 0; l < n; l += k * 2)
+            for (int i = 0; i < k; i ++) {
+                ll &hi = a[l + k + i], lo = a[l + i];
                 hi = (inv ? hi - lo + mod : hi + lo) % mod;
             }
-        }
-    }
 }
-void fwt_or(V < ll > &a, ll mod) { transform_or(a, mod, false); }
-void ifwt_or(V < ll > &a, ll mod) { transform_or(a, mod, true); }
 
-static void transform_and(V < ll > &a, ll mod, bool inv) {
-    fwt_check(a);
+void fwt_and(V < ll > &a, ll mod, bool inv = 0) {
     int n = int(a.size());
-    for (int k = 1; k < n; k *= 2) {
-        for (int l = 0; l < n; l += 2 * k) {
-            for (int j = l; j < l + k; j ++) {
-                ll &lo = a[j], hi = a[j + k];
+    for (int k = 1; k < n; k <<= 1)
+        for (int l = 0; l < n; l += k * 2)
+            for (int i = 0; i < k; i ++) {
+                ll &lo = a[l + i], hi = a[l + k + i];
                 lo = (inv ? lo - hi + mod : lo + hi) % mod;
             }
-        }
-    }
 }
-void fwt_and(V < ll > &a, ll mod) { transform_and(a, mod, false); }
-void ifwt_and(V < ll > &a, ll mod) { transform_and(a, mod, true); }
 
-void fwt_xor(V < ll > &a, ll mod, bool inv = false) {
-    fwt_check(a);
-    for (int k = 1; k < int(a.size()); k *= 2)
-        for (int l = 0; l < int(a.size()); l += 2 * k)
+void fwt_xor(V < ll > &a, ll mod, bool inv = 0) {
+    int n = int(a.size());
+    for (int k = 1; k < n; k <<= 1)
+        for (int l = 0; l < n; l += k * 2)
             for (int i = 0; i < k; i ++) {
-                ll x = a[l + i], y = a[l + i + k];
+                ll x = a[l + i], y = a[l + k + i];
                 a[l + i] = (x + y) % mod;
-                a[l + i + k] = (x - y + mod) % mod;
+                a[l + k + i] = (x - y + mod) % mod;
             }
     if (inv) {
-        ll inv_n = fwt_pow(a.size(), mod - 2, mod);
-        for (ll &x : a) x = x * inv_n % mod;
+        ll iv = 1, x = n, b = mod - 2;
+        for (; b; b >>= 1, x = x * x % mod) if (b & 1) iv = iv * x % mod;
+        for (ll &v : a) v = v * iv % mod;
     }
 }
 
 /*
 V < ll > a{0, 1, 2, 3}; ll mod = 17;
-fwt_or(a, mod); ifwt_or(a, mod);
-fwt_and(a, mod); ifwt_and(a, mod);
-fwt_xor(a, mod); fwt_xor(a, mod, true);
+fwt_or(a, mod); fwt_or(a, mod, 1);
+fwt_and(a, mod); fwt_and(a, mod, 1);
+fwt_xor(a, mod); fwt_xor(a, mod, 1);
 */

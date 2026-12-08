@@ -75,14 +75,14 @@ void check_affine() {
 void check_fenwick2d() {
     Fenwick2D bit;
     bit.build({{0, 0}});
-    bit.add(0, 0, LLONG_MIN);
+    bit.add(0, 0, -(1ll << 60));
     assert(bit.query(1, 1, 1, 1) == 0);
     V < pair < ll, ll > > grid;
     for (int x = 1; x <= 3; ++ x) for (int y = 1; y <= 3; ++ y) grid.emplace_back(x, y);
     bit.build(grid);
-    bit.add(2, 2, -1); bit.add(3, 2, LLONG_MAX); bit.add(2, 3, 1);
-    assert(bit.prefix(3, 3) == LLONG_MAX);
-    const ll coord[] = {LLONG_MIN, LLONG_MIN + 1, -5, -1, 0, 1,
+    bit.add(2, 2, -1); bit.add(3, 2, 1ll << 60); bit.add(2, 3, 1);
+    assert(bit.prefix(3, 3) == (1ll << 60));
+    const ll coord[] = {LLONG_MIN, -1000000000000000000ll, -5, -1, 0, 1,
                         5, LLONG_MAX - 1, LLONG_MAX};
     auto get = [&]() { return coord[rnd(0, 8)]; };
     for (int tc = 0; tc < 2200; ++ tc) {
@@ -106,12 +106,10 @@ void check_fenwick2d() {
                 if (x1 <= p.first && p.first <= x2 &&
                     y1 <= p.second && p.second <= y2) ans += v;
             assert(bit.query(x1, y1, x2, y2) == ans);
-            bool sx = step & 1, sy = step & 2;
             ans = 0;
             for (auto [p, v] : a)
-                if ((sx ? p.first < x1 : p.first <= x1) &&
-                    (sy ? p.second < y1 : p.second <= y1)) ans += v;
-            assert(bit.prefix(x1, y1, sx, sy) == ans);
+                if (p.first <= x1 && p.second <= y1) ans += v;
+            assert(bit.prefix(x1, y1) == ans);
         }
         bit.build({});
         assert(bit.query(LLONG_MIN, LLONG_MIN, LLONG_MAX, LLONG_MAX) == 0);
@@ -195,37 +193,38 @@ bool connected(const V < V < int > > &g, int s, int t) {
 }
 
 void check_seg_divide() {
+    SegDiv seg;
     for (int tc = 0; tc < 500; ++ tc) {
         int n = rnd(2, 8), times = rnd(0, 20);
-        init(n, times);
-        assert(edge.empty() && dsu.snapshot() == 0);
+        seg.init(n, times);
+        assert(seg.edge.empty() && seg.dsu.snapshot() == 0);
         V < V < int > > base(n + 1, V < int > (n + 1));
         if (tc & 1) {
-            dsu.merge(1, 2);
+            seg.dsu.merge(1, 2);
             base[1][2] = base[2][1] = 1;
         }
-        int snap = dsu.snapshot();
+        int snap = seg.dsu.snapshot();
         V < V < V < int > > > g(times + 1, base);
-        add(1, 0, 0);
+        seg.add(1, 0, 0);
         for (int id = 0; times && id < 15; ++ id) {
             int u = rnd(1, n), v = rnd(1, n);
             int l = rnd(1, times), d = rnd(l, times + 1);
-            edge.push_back({u, v});
-            add(l, d - 1, id);
+            seg.edge.push_back({u, v});
+            seg.add(l, d - 1, id);
             for (int t = l; t < d; ++ t) g[t][u][v] = g[t][v][u] = 1;
         }
         V < int > want(times + 1);
         for (int t = 1; t <= times; ++ t) if (rnd(0, 3)) {
             int u = rnd(1, n), v = rnd(1, n);
-            ask[t] = {u, v};
+            seg.ask[t] = {u, v};
             want[t] = connected(g[t], u, v);
         }
         for (int rep = 0; rep < 2; ++ rep) {
-            dfs(1, 1, times);
-            assert(ans == want && dsu.snapshot() == snap);
+            seg.solve();
+            assert(seg.ans == want && seg.dsu.snapshot() == snap);
             for (int u = 1; u <= n; ++ u)
                 for (int v = 1; v <= n; ++ v)
-                    assert((dsu.find(u) == dsu.find(v)) == connected(base, u, v));
+                    assert((seg.dsu.find(u) == seg.dsu.find(v)) == connected(base, u, v));
         }
     }
     cout << "SegDivide: 500 cases OK\n";

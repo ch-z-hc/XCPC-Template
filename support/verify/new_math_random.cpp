@@ -7,8 +7,7 @@
 #include "../../template/math/线性筛积性函数.cpp"
 
 // 独立宽整数真值，仅用于验证，不属于比赛模板。
-typedef __uint128_t u128;
-typedef __int128_t CRTInt;
+__extension__ typedef __int128_t CRTInt;
 
 void check_factor(ull n) {
     auto a = factor(n);
@@ -22,7 +21,13 @@ void check_factor(ull n) {
 void test_factor(mt19937_64 &rng) {
     for (int t = 0; t < 10000; ++ t) {
         ull mod = rng() | 1, a = rng(), b = rng();
-        assert(rho_mul(a, b, mod) == u128(a) * b % mod);
+        assert(mul_mod(a, b, mod) == u128(a) * b % mod);
+    }
+    for (int t = 0; t < 200; ++ t) {
+        ull mod = (rng() % 100000) + 1, a = rng(), b = rng() % 50;
+        u128 expected = 1 % mod;
+        for (ull i = 0; i < b; ++ i) expected = expected * (a % mod) % mod;
+        assert(pow_u64(a, b, mod) == expected);
     }
     for (ull n = 0; n < 20000; ++ n) {
         bool op = n >= 2;
@@ -109,9 +114,6 @@ void test_crt(mt19937_64 &rng) {
         ll a = rng() & LLONG_MAX, b = rng() & LLONG_MAX, x, y;
         ll g = exgcd(a, b, x, y);
         assert(CRTInt(a) * x + CRTInt(b) * y == g && g == gcd(a, b));
-        ll m = ll(rng() % LLONG_MAX) + 1;
-        a %= m; b %= m;
-        assert(crt_mul(a, b, m) == CRTInt(a) * b % m);
     }
     for (ll a : {0LL, 1LL, 2LL, LLONG_MAX - 1, LLONG_MAX})
         for (ll b : {0LL, 1LL, 2LL, LLONG_MAX - 1, LLONG_MAX}) {

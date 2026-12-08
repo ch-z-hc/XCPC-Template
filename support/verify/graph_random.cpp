@@ -3,7 +3,6 @@
 #include "../../template/graph/强连通分量.cpp"
 #include "../../template/graph/倍增最近公共祖先.cpp"
 #include "../../template/graph/欧拉序最近公共祖先.cpp"
-#include "../../template/graph/桥.cpp"
 #include "../../template/graph/割点.cpp"
 #include "../../template/graph/边双连通分量.cpp"
 #include "../../template/graph/点双连通分量.cpp"
@@ -61,7 +60,7 @@ void check_trail(const V < int > &path, const V < pair < int, int > > &edges, bo
 
 int main() {
     const ll unit = 500000000000000000LL;
-    Graph path(5);
+    V < V < pair < int, ll > > > path(5);
     V < ll > w{0, -6 * unit, 9 * unit, unit};
     for (int i = 1; i <= 3; ++ i) {
         path[i].emplace_back(i + 1, w[i]); path[i + 1].emplace_back(i, w[i]);
@@ -100,17 +99,25 @@ int main() {
                 for (int v : g[ord[i]]) if (v != fa[ord[i]]) {
                     fa[v] = ord[i]; dep[v] = dep[ord[i]] + 1; ord.push_back(v);
                 }
-            for (int u = 1; u <= n; ++ u) for (int v = 1; v <= n; ++ v) {
-                int a = u, b = v;
-                while (dep[a] > dep[b]) a = fa[a];
-                while (dep[b] > dep[a]) b = fa[b];
-                while (a != b) { a = fa[a]; b = fa[b]; }
-                assert(lca.lca(u, v) == a && euler.lca(u, v) == a);
+            for (int u = 1; u <= n; ++ u) {
+                int cur = u;
+                for (int k = 0; k <= dep[u] + 1; ++ k) {
+                    assert(lca.kth(u, k) == cur);
+                    cur = fa[cur];
+                }
+                for (int v = 1; v <= n; ++ v) {
+                    int a = u, b = v;
+                    while (dep[a] > dep[b]) a = fa[a];
+                    while (dep[b] > dep[a]) b = fa[b];
+                    while (a != b) { a = fa[a]; b = fa[b]; }
+                    assert(lca.lca(u, v) == a && euler.lca(u, v) == a);
+                    assert(lca.dist(u, v) == dep[u] + dep[v] - 2 * dep[a]);
+                }
             }
         }
 
         {
-            Graph tree(n + 1);
+            V < V < pair < int, ll > > > tree(n + 1);
             const ll inf = 1ll << 50;
             V < V < ll > > dis(n + 1, V < ll > (n + 1, inf));
             for (int u = 1; u <= n; ++ u) {
@@ -133,7 +140,7 @@ int main() {
                     diameter = max(diameter, dis[u][v]);
                 }
                 assert(sum[u] == expected);
-                auto [v, d] = tree_farthest(u, tree);
+                auto [v, d] = tree_farthest(tree, u);
                 assert(d == *max_element(dis[u].begin() + 1, dis[u].end()));
                 assert(dis[u][v] == d);
             }
@@ -142,57 +149,62 @@ int main() {
         }
 
         V < pair < int, int > > edges;
-        Bridge bridge(n); CutVertex cut(n); EBCC ebcc(n); VBCC vbcc(n);
+        CutVertex cut(n); EBCC ebcc(n); VBCC vbcc(n);
         for (int i = 0; i < m; ++ i) {
             int u = int(rng() % n) + 1, v = int(rng() % n) + 1;
             if (u == v) continue; // 点双约定不含自环。
             edges.push_back({u, v});
-            bridge.add_edge(int(edges.size()), u, v); cut.add_edge(u, v);
-            ebcc.add_edge(u, v); vbcc.add_edge(u, v);
+            cut.add_edge(u, v);
+            assert(ebcc.add_edge(u, v) == int(edges.size()) - 1);
+            vbcc.add_edge(u, v);
         }
         int base = components(n, edges);
         V < int > expected_bridges, expected_cuts;
         for (int i = 0; i < int(edges.size()); ++ i)
-            if (components(n, edges, i) > base) expected_bridges.push_back(i + 1);
+            if (components(n, edges, i) > base) expected_bridges.push_back(i);
         for (int u = 1; u <= n; ++ u)
             if (components(n, edges, -1, u) > base) expected_cuts.push_back(u);
         for (int repeat = 0; repeat < 2; ++ repeat) {
-            assert(bridge.find() == expected_bridges && cut.find() == expected_cuts);
+            assert(cut.solve() == expected_cuts);
             ebcc.build(); vbcc.build();
             V < pair < int, int > > kept;
             for (int i = 0; i < int(edges.size()); ++ i) {
-                bool is_bridge = binary_search(expected_bridges.begin(), expected_bridges.end(), i + 1);
+                bool is_bridge = binary_search(expected_bridges.begin(), expected_bridges.end(), i);
                 assert(bool(ebcc.is_bridge[i]) == is_bridge);
                 if (! is_bridge) kept.push_back(edges[i]);
             }
             assert(ebcc.cnt == components(n, kept));
-            V < int > vertex_seen(n + 1), edge_seen(edges.size());
-            for (int i = 0; i < ebcc.cnt; ++ i) {
+            assert(int(ebcc.bcc.size()) == ebcc.cnt + 1);
+            V < int > vertex_seen(n + 1);
+            for (int i = 1; i <= ebcc.cnt; ++ i) {
                 const auto &part = ebcc.bcc[i];
-                assert(! part.v.empty());
-                for (int u : part.v) {
-                    assert(ebcc.bel[u] == i + 1);
+                assert(! part.empty());
+                for (int u : part) {
+                    assert(ebcc.bel[u] == i);
                     vertex_seen[u] ++;
-                }
-                for (int id : part.e) {
-                    auto [u, v] = edges[id];
-                    assert(! ebcc.is_bridge[id] && ebcc.bel[u] == i + 1 && ebcc.bel[v] == i + 1);
-                    edge_seen[id] ++;
                 }
             }
             for (int u = 1; u <= n; ++ u) assert(vertex_seen[u] == 1);
-            for (int id = 0; id < int(edges.size()); ++ id)
-                assert(edge_seen[id] == ! ebcc.is_bridge[id]);
-            V < int > seen(edges.size());
-            for (const auto &part : vbcc.bcc) {
-                set < int > vertices(part.v.begin(), part.v.end()), expected;
-                assert(! vertices.empty());
-                for (int id : part.e) {
-                    seen[id] ++; expected.insert(edges[id].first); expected.insert(edges[id].second);
-                }
-                if (! part.e.empty()) assert(vertices == expected);
+            for (int id = 0; id < int(edges.size()); ++ id) {
+                auto [u, v] = edges[id];
+                assert((ebcc.bel[u] != ebcc.bel[v]) == bool(ebcc.is_bridge[id]));
             }
-            for (int num : seen) assert(num == 1);
+            V < int > block_deg(n + 1), edge_blocks(edges.size());
+            for (const auto &part : vbcc.bcc) {
+                set < int > vertices(part.begin(), part.end());
+                assert(! vertices.empty() && vertices.size() == part.size());
+                for (int u : part) block_deg[u] ++;
+                for (int id = 0; id < int(edges.size()); ++ id)
+                    if (vertices.count(edges[id].first) && vertices.count(edges[id].second))
+                        edge_blocks[id] ++;
+            }
+            for (int num : edge_blocks) assert(num == 1);
+            V < int > vbcc_cuts;
+            for (int u = 1; u <= n; ++ u) {
+                assert(block_deg[u] >= 1);
+                if (block_deg[u] > 1) vbcc_cuts.push_back(u);
+            }
+            assert(vbcc_cuts == expected_cuts);
         }
 
         edges.clear();

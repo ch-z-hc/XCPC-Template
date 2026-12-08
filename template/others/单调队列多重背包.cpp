@@ -1,7 +1,6 @@
 /*
-原地加入一种限量物品，w > 0，价值可负，每种 O(容量)。
-恰好装满时除 dp[0] 外初始化为 neg；只限制总体积时全填 0。
-可达状态的最优值不能等于 neg，中间量须放入 ll。
+原地加入一种限量物品，dp 下标为 0 ~ cap，w > 0，价值可负，每种 O(cap)。
+恰好装满时除 dp[0] = 0 外初始化为 neg；只限制总体积时全填 0。
 */
 
 void bounded_knapsack(V < ll > &dp, int w, ll v, int cnt, ll neg = -(1ll << 62)) {
@@ -21,4 +20,7 @@ void bounded_knapsack(V < ll > &dp, int w, ll v, int cnt, ll neg = -(1ll << 62))
     }
 }
 
-// bounded_knapsack(dp, w, v, cnt);
+/*
+V < ll > dp(cap + 1, -(1ll << 62)); dp[0] = 0;
+bounded_knapsack(dp, w, v, cnt);
+*/

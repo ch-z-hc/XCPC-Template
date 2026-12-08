@@ -1,6 +1,6 @@
 /*
 选若干行使每列恰被覆盖一次。列从 1 编号，行号唯一，同一行内不得重复填列，零列对应空解。
-建表 O(列数 + 行数 + 非零元数)，搜索最坏指数时间，递归最深为列数。求解后可继续加行或重算。
+建表 O(列数 + 行数 + 非零元数)，搜索最坏指数时间。求解后可继续加行或重算。
 */
 
 struct DLX {
@@ -11,7 +11,7 @@ struct DLX {
     V < Node > tr;
     V < int > siz, cur, ans;
 
-    DLX(int cols = 0) { init(cols); }
+    DLX(int cols_ = 0) { init(cols_); }
 
     void init(int cols_) {
         cols = cols_;
@@ -31,9 +31,9 @@ struct DLX {
             tr[tr[c].u].d = u;
             tr[c].u = u;
             siz[c] ++;
-            if (!first)
+            if (!first) {
                 first = u;
-            else {
+            } else {
                 tr[u].l = tr[first].l;
                 tr[u].r = first;
                 tr[tr[first].l].r = u;
@@ -87,13 +87,13 @@ struct DLX {
 
     bool solve(V < int > &rows) {
         cur.clear(); ans.clear();
-        if (!dfs()) return false;
+        if (!dfs()) return 0;
         rows = ans;
-        return true;
+        return 1;
     }
 };
 
 /*
-DLX dlx; dlx.init(cols); dlx.add_row(id, {c1, c2});
+DLX dlx(cols); dlx.add_row(id, {c1, c2});
 V < int > rows; bool ok = dlx.solve(rows);
 */

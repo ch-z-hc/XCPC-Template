@@ -1,17 +1,13 @@
 /*
-先复制「点与向量」「直线与线段」。圆的构造、交点、切线和两圆交面积均为 O(1)。
-坐标有限、半径非负。isCC 对重合的正半径圆返回空集，对重合的点圆返回该点。
-isCL 的两点定义无限直线，须互异。circumcircle 在三点共线时返回 false，成功时将外接圆写入 ans。
-tangent_points 返回切点。对正半径圆，圆内、圆上、圆外分别返回 0、1、2 个点。
-common_tangents 要求正半径，包含内外公切线，重合圆返回空集。circle_area 返回两圆的相交面积。
+依赖「点与向量」（以及仅 common_tangents 需要「直线与线段」的 Line）。
+圆的构造、交点、切线与两圆交面积 O(1)。
+isCC 对重合正半径圆返回空；circumcircle 三点共线返回 0；circle_inter_area 返回两圆相交面积。
 */
-
-#define db long double
 
 struct Circle {
     P o;
     db r = 0;
-    bool contains(P p) const { return p.distTo(o) <= r + EPS; }
+    bool contains(P p) { return p.distTo(o) <= r + EPS; }
 };
 
 Circle diameter_circle(P a, P b) {
@@ -21,10 +17,10 @@ Circle diameter_circle(P a, P b) {
 bool circumcircle(P a, P b, P c, Circle &ans) {
     P u = b - a, v = c - a;
     db d = 2 * u.det(v);
-    if (d == 0) return false;
+    if (abs(d) <= EPS) return 0;
     P o = a + (u.rot90() * v.abs2() - v.rot90() * u.abs2()) / d;
     ans = {o, o.distTo(a)};
-    return true;
+    return 1;
 }
 
 V < P > isCL(Circle c, P a, P b) {
@@ -40,7 +36,7 @@ V < P > isCC(Circle a, Circle b) {
     P v = b.o - a.o;
     db d = v.abs();
     if (d <= EPS) {
-        if (a.r == 0 && b.r == 0) return {a.o};
+        if (a.r <= EPS && b.r <= EPS) return {a.o};
         return {};
     }
     if (d > a.r + b.r + EPS || d < abs(a.r - b.r) - EPS) return {};
@@ -56,9 +52,9 @@ V < P > tangent_points(Circle c, P p) {
     db d = v.abs(), r = c.r;
     if (d < r - EPS) return {};
     if (abs(d - r) <= EPS) return {p};
+    if (r <= EPS) return {c.o};
     P q = c.o + v * (r * r / (d * d));
     P w = v.rot90() * (r * sqrtl(max(0.L, d * d - r * r)) / (d * d));
-    if (r <= EPS) return {c.o};
     return {q - w, q + w};
 }
 
@@ -76,14 +72,14 @@ V < Line > common_tangents(Circle a, Circle b) {
         for (int side : {-1, 1}) {
             P normal = v * c + v.rot90() * (side * h);
             P p = a.o + normal * a.r;
-            ans.emplace_back(p, p + normal.rot90());
+            ans.push_back(Line(p, p + normal.rot90()));
             if (h <= EPS) break;
         }
     }
     return ans;
 }
 
-db circle_area(Circle a, Circle b) {
+db circle_inter_area(Circle a, Circle b) {
     const db pi = acosl(-1);
     db d = a.o.distTo(b.o);
     if (d >= a.r + b.r) return 0;
@@ -97,8 +93,6 @@ db circle_area(Circle a, Circle b) {
 P a{0, 0}, b{2, 0}, p{0, 2};
 Circle c = diameter_circle(a, b), d{{2, 0}, 1}, outer;
 bool ok = circumcircle(a, b, p, outer);
-bool inside = c.contains(a);
-auto line_pts = isCL(c, a, b), circle_pts = isCC(c, d);
-auto pts = tangent_points(c, p); auto lines = common_tangents(c, d);
-db overlap = circle_area(c, d);
+auto pts = isCC(c, d); auto lines = common_tangents(c, d);
+db overlap = circle_inter_area(c, d);
 */

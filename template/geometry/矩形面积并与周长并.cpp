@@ -1,6 +1,5 @@
 /*
-轴对齐矩形的面积并、周长并，O(n log n)。坐标可负，允许重复和退化矩形。
-坐标差、面积和周长的中间量须放入 ll。
+轴对齐矩形的面积并、周长并，O(n log n)。rects 每项为 {x1, y1, x2, y2}，坐标可负。
 */
 
 struct RectUnion {
@@ -20,10 +19,10 @@ struct RectUnion {
         if (tr[p].cover) {
             tr[p].len = ys[r + 1] - ys[l];
             tr[p].cnt = 1;
-            tr[p].left = tr[p].right = true;
+            tr[p].left = tr[p].right = 1;
         } else if (l == r) {
             tr[p].len = tr[p].cnt = 0;
-            tr[p].left = tr[p].right = false;
+            tr[p].left = tr[p].right = 0;
         } else {
             auto a = tr[p * 2], b = tr[p * 2 + 1];
             tr[p].len = a.len + b.len;

@@ -1,27 +1,25 @@
 /*
-区间加、区间和、区间内按值搜索，a[1 ~ n]，和须放入 ll。按前缀和找第 k 项须保证各项非负。
-建树 O(n)，单次修改和查询 O(log n)。
-first_ge、last_ge 找区间首个、末个 >= x 的位置，kth 找前缀和首次达到 k 的位置。
-三种搜索无解均返回 -1，kth 还要求 k > 0。
+区间加、区间和、区间最大、区间内按值二分，a[1 ~ n]，和须放入 ll。
+建树 O(n)，单次修改与查询 O(log n)。kth 要求各项非负且 k > 0；三种二分无解返回 -1。
 */
-
-typedef unsigned long long ull;
 
 struct SegTree {
     int n = 0;
     V < ll > sum, mx, lazy;
+
+    SegTree() {}
+    SegTree(int n_) { init(n_); }
+    SegTree(const V < ll > &a) { init(a); }
 
     void pull(int p) {
         sum[p] = sum[p * 2] + sum[p * 2 + 1];
         mx[p] = max(mx[p * 2], mx[p * 2 + 1]);
     }
 
-    ll signed_val(ull x) { return x <= LLONG_MAX ? ll(x) : -1 - ll(~x); }
-
-    void apply(int p, int l, int r, ull v) {
-        sum[p] = signed_val(sum[p] + v * (r - l + 1));
-        mx[p] = signed_val(mx[p] + v);
-        lazy[p] = signed_val(lazy[p] + v);
+    void apply(int p, int l, int r, ll v) {
+        sum[p] = sum[p] + (__int128_t)v * (r - l + 1);
+        mx[p] += v;
+        if (l < r) lazy[p] += v;
     }
 
     void push(int p, int l, int r) {
@@ -43,15 +41,15 @@ struct SegTree {
         pull(p);
     }
 
-    void init(const V < ll > &a) {
-        if (&a == &sum || &a == &mx || &a == &lazy) {
-            V < ll > b = a;
-            init(b);
-            return;
-        }
-        n = int(a.size()) - 1;
+    void init(int n_) {
+        n = max(0, n_);
         sum.assign(n * 4 + 5, 0); mx.assign(n * 4 + 5, 0);
         lazy.assign(n * 4 + 5, 0);
+    }
+
+    void init(const V < ll > &a) {
+        if (&a == &sum || &a == &mx || &a == &lazy) return init(V < ll >(a));
+        init(int(a.size()) - 1);
         if (n > 0) build(1, 1, n, a);
     }
 
@@ -82,6 +80,18 @@ struct SegTree {
     }
 
     ll query(int l, int r) { return n && l <= r ? query(1, 1, n, l, r) : 0; }
+
+    ll query_max(int p, int l, int r, int x, int y) {
+        if (x <= l && r <= y) return mx[p];
+        push(p, l, r);
+        int mid = (l + r) / 2;
+        ll ans = LLONG_MIN;
+        if (x <= mid) ans = max(ans, query_max(p * 2, l, mid, x, y));
+        if (y > mid) ans = max(ans, query_max(p * 2 + 1, mid + 1, r, x, y));
+        return ans;
+    }
+
+    ll query_max(int l, int r) { return n && l <= r ? query_max(1, 1, n, l, r) : LLONG_MIN; }
 
     int first_ge(int p, int l, int r, int x, int y, ll v) {
         if (r < x || y < l || mx[p] < v) return -1;
@@ -115,20 +125,15 @@ struct SegTree {
         while (l < r) {
             push(p, l, r);
             int mid = (l + r) / 2;
-            if (k <= sum[p * 2]) {
-                p *= 2; r = mid;
-            } else {
-                k -= sum[p * 2];
-                p = p * 2 + 1; l = mid + 1;
-            }
+            if (k <= sum[p * 2]) p *= 2, r = mid;
+            else k -= sum[p * 2], p = p * 2 + 1, l = mid + 1;
         }
         return l;
     }
 };
 
 /*
-SegTree st; st.init({0, 2, 1, 5}); st.modify(1, 2, 1);
-ll sum = st.query(1, 3);
-int l = st.first_ge(1, 3, 3), r = st.last_ge(1, 3, 3);
-int p = st.kth(4);
+SegTree st({0, 2, 1, 5}); st.modify(1, 2, 1);
+ll sum = st.query(1, 3), mx = st.query_max(1, 3);
+int l = st.first_ge(1, 3, 3), r = st.last_ge(1, 3, 3), p = st.kth(4);
 */

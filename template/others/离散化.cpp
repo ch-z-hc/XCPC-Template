@@ -1,19 +1,22 @@
-// 将 a 数组离散化，key 是去重后的原值表，编号 k 的原值为 key[k - 1]，排名是 1-based。
+// 离散化，支持汇总多组值；build 后 id(x) 返回 1-based 编号，val(k) 还原原值。O(m log m)。
 
-template < class T > V < int > discretize(const V < T > &a, V < T > &key) {
-    V < T > values = a;
-    sort(values.begin(), values.end());
-    values.erase(unique(values.begin(), values.end()), values.end());
+template < class T = ll > struct Discretize {
+    V < T > key;
 
-    V < int > id;
-    id.reserve(a.size());
-    for (const T &x : a)
-        id.push_back(int(lower_bound(values.begin(), values.end(), x) - values.begin()) + 1);
-    key.swap(values);
-    return id;
-}
+    void clear() { key.clear(); }
+    void add(T x) { key.push_back(x); }
+    void build() {
+        sort(key.begin(), key.end());
+        key.erase(unique(key.begin(), key.end()), key.end());
+    }
+    int size() { return int(key.size()); }
+    int id(T x) { return int(lower_bound(key.begin(), key.end(), x) - key.begin()) + 1; }
+    T val(int k) { return key[k - 1]; }
+};
 
 /*
-V < int > a{30, 10, 30}, key;
-auto id = discretize(a, key);
+Discretize < ll > dc;
+for (int i = 1; i <= n; i ++) dc.add(a[i]);
+dc.build();
+int rk = dc.id(a[1]); ll origin = dc.val(rk);
 */

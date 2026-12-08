@@ -76,9 +76,9 @@ map < string, ll > palindromes(const string &s) {
 
 void check_pam(const string &s) {
     PAM p;
-    vector < string > rep(3);
+    vector < string > rep(2);
     for (int i = 0; i < int(s.size()); ++ i) {
-        int u = p.insert(s[i]);
+        int u = p.extend(s[i]);
         rep.resize(p.tr.size());
         string t = s.substr(i - p.tr[u].len + 1, p.tr[u].len);
         if (rep[u].empty()) rep[u] = t;
@@ -87,19 +87,19 @@ void check_pam(const string &s) {
         auto cnt = p.count();
         assert(cnt == p.count());
         assert(p.distinct() == int(expected.size()));
-        assert(cnt[0] == 0 && cnt[1] == 0 && cnt[2] == 0);
+        assert(cnt[0] == 0 && cnt[1] == 0);
         set < string > seen;
-        for (int v = 3; v < int(rep.size()); ++ v) {
+        for (int v = 2; v < int(rep.size()); ++ v) {
             assert(seen.insert(rep[v]).second);
             assert(expected.count(rep[v]) && cnt[v] == expected.at(rep[v]));
         }
     }
     auto cnt = p.count();
     p.build("abacaba"); p.build(s);
-    assert(p.count() == cnt && p.distinct() == int(rep.size()) - 3);
+    assert(p.count() == cnt && p.distinct() == int(rep.size()) - 2);
     p.build("");
-    assert(p.distinct() == 0 && p.count() == vector<ll>({0, 0, 0}));
-    p.insert('z'); assert(p.distinct() == 1 && p.count()[3] == 1);
+    assert(p.distinct() == 0 && p.count() == vector<ll>({0, 0}));
+    p.extend('z'); assert(p.distinct() == 1 && p.count()[2] == 1);
 }
 
 int main() {
@@ -128,11 +128,11 @@ int main() {
     }
     PAM p;
     for (int i = 1; i <= 2000; ++ i) {
-        int u = p.insert('a');
+        int u = p.extend('a');
         assert(p.tr[u].len == i && p.distinct() == i);
     }
     auto cnt = p.count();
-    for (int u = 3; u < int(p.tr.size()); ++ u)
+    for (int u = 2; u < int(p.tr.size()); ++ u)
         assert(cnt[u] == 2001 - p.tr[u].len);
     p.build(s); assert(p.count() == cnt);
     string bytes{char(0), char(128), char(255), char(0), char(128)};

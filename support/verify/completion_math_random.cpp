@@ -1,10 +1,8 @@
 #include "contest_types.hpp"
-#include "../../template/math/组合数.cpp"
-#include "../../template/math/等距拉格朗日插值.cpp"
+#include "../../template/math/拉格朗日插值.cpp"
 #include "../../template/math/约数与倍数变换与卷积.cpp"
 #include "../../template/math/快速数论变换与多项式乘法.cpp"
 #include "../../template/math/两类斯特林数.cpp"
-#include "../../template/math/多项式基本运算.cpp"
 #include "../../template/math/线性递推快速求项.cpp"
 
 ll norm(ll x, ll mod) { x %= mod; return x < 0 ? x + mod : x; }
@@ -16,23 +14,31 @@ ll evaluate(const V < ll > &a, ll x, ll mod) {
 }
 
 void check_lagrange(mt19937 &rng) {
-    LagrangeEq poly;
     for (int rep = 0; rep < 2000; ++ rep) {
         ll mod = V < ll > {2, 17, 101, 1000000007, 2147483647}[rep % 5];
         int n = int(min(ll(rng() % 25), mod - 1));
         V < ll > a(n), y(n);
         for (ll &v : a) v = rng() % mod;
         for (int i = 0; i < n; ++ i) y[i] = evaluate(a, i, mod);
-        poly.build(y, mod);
-        for (int i = 0; i < n; ++ i) assert(poly.query(i) == y[i]);
+        for (int i = 0; i < n; ++ i) assert(lagrange_eq(y, i, mod) == y[i]);
         for (ll x : {LLONG_MIN, LLONG_MAX, -1ll, ll(rng())})
-            assert(poly.query(x) == evaluate(a, x, mod));
+            assert(lagrange_eq(y, x, mod) == evaluate(a, x, mod));
+        V < ll > xs, ys;
+        set < ll > used;
+        for (int i = 0; i < n; ++ i) {
+            ll v = ll(rng() % mod) - mod / 2;
+            while (! used.insert(norm(v, mod)).se) v = ll(rng() % mod) - mod / 2;
+            xs.push_back(v);
+            ys.push_back(evaluate(a, v, mod));
+        }
+        ll qx = ll(rng() % mod) - mod / 2;
+        assert(lagrange(xs, ys, qx, mod) == evaluate(a, qx, mod));
     }
     V < ll > y(100000);
     for (int i = 0; i < int(y.size()); ++ i) y[i] = 1ll * i * i % 1000000007;
-    poly.build(y, 1000000007);
-    assert(poly.query(100001) == 100001ll * 100001 % 1000000007);
-    poly.build({}, 17); assert(poly.query(LLONG_MIN) == 0);
+    assert(lagrange_eq(y, 100001, 1000000007) == 100001ll * 100001 % 1000000007);
+    assert(lagrange_eq({}, LLONG_MIN, 17) == 0);
+    assert(lagrange({}, {}, 5, 17) == 0);
 }
 
 void check_divisors(mt19937 &rng) {
@@ -78,7 +84,8 @@ void check_stirling(mt19937 &rng) {
         partition(partition, 0, 0);
         assert(stirling1(n, 1000000007)[n] == first);
         assert(stirling2(n, 1000000007)[n] == second);
-        assert(stirling2_row(n) == second);
+        V < int > second_int(second.begin(), second.end());
+        assert(stirling2_row(n) == second_int);
     }
     for (int rep = 0; rep < 2000; ++ rep) {
         int n = int(rng() % 70);
@@ -98,7 +105,8 @@ void check_stirling(mt19937 &rng) {
             falling = (falling + t[n][i] * f[i]) % mod;
         }
         assert(sum == rising && falling == power);
-        assert(stirling2_row(n) == stirling2(n, NTT_MOD)[n]);
+        auto expected_row = stirling2(n, NTT::mod)[n];
+        assert(stirling2_row(n) == V < int >(expected_row.begin(), expected_row.end()));
     }
     auto row = stirling2_row(4096);
     assert(row[1] == 1 && row.back() == 1 && row[4095] == 4096ll * 4095 / 2);
@@ -107,20 +115,20 @@ void check_stirling(mt19937 &rng) {
 pair < int, int > fibonacci(ull n) {
     if (! n) return {0, 1};
     auto [a, b] = fibonacci(n >> 1);
-    int c = 1ll * a * norm(2ll * b - a, FPS::mod) % FPS::mod;
-    int d = (1ll * a * a + 1ll * b * b) % FPS::mod;
-    return n & 1 ? make_pair(d, (c + d) % FPS::mod) : make_pair(c, d);
+    int c = 1ll * a * norm(2ll * b - a, NTT::mod) % NTT::mod;
+    int d = (1ll * a * a + 1ll * b * b) % NTT::mod;
+    return n & 1 ? make_pair(d, (c + d) % NTT::mod) : make_pair(c, d);
 }
 
 void check_bostan(mt19937 &rng) {
-    const int mod = FPS::mod;
+    const int mod = NTT::mod;
     for (int rep = 0; rep < 2000; ++ rep) {
         int n = int(rng() % 18), m = 1 + int(rng() % 15), k = int(rng() % 100);
         V < int > p(n), q(m), seq(k + 1);
         for (int &v : p) v = int(rng() % mod);
         for (int &v : q) v = int(rng() % mod);
         q[0] = 1 + int(rng() % (mod - 1));
-        ll inv = FPS::power(q[0], mod - 2);
+        ll inv = NTT::power(q[0], mod - 2);
         for (int i = 0; i <= k; ++ i) {
             ll v = i < n ? p[i] : 0;
             for (int j = 1; j < m && j <= i; ++ j)

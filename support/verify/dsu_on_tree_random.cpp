@@ -2,18 +2,6 @@
 
 #include "../../template/graph/树上启发式合并.cpp"
 
-std::vector<int> color, frequency, answer;
-int distinct = 0;
-
-void DSUOnTree::add(int u) {
-    if (frequency[color[u]]++ == 0) ++distinct;
-}
-void DSUOnTree::del(int u) {
-    assert(frequency[color[u]] > 0);
-    if (--frequency[color[u]] == 0) --distinct;
-}
-void DSUOnTree::query(int u) { answer[u] = distinct; }
-
 int main() {
     std::mt19937 rng(712367);
     for (int test = 0; test < 500; ++test) {
@@ -25,7 +13,7 @@ int main() {
         }
 
         int root = int(rng() % n) + 1;
-        color.assign(n + 1, 0);
+        std::vector<int> color(n + 1, 0);
         for (int u = 1; u <= n; ++u) color[u] = int(rng() % 10);
 
         std::vector<int> parent(n + 1), order{root};
@@ -48,16 +36,31 @@ int main() {
             expected[u] = int(colors.size());
         }
 
-        frequency.assign(10, 0); answer.assign(n + 1, 0);
-        distinct = 0;
-        dsu.build(root);
+        std::vector<int> frequency(10, 0), answer(n + 1, 0);
+        int distinct = 0;
+        auto run = [&]() {
+            dsu.solve(root,
+                [&](int u) { if (frequency[color[u]]++ == 0) ++distinct; },
+                [&](int u) {
+                    assert(frequency[color[u]] > 0);
+                    if (--frequency[color[u]] == 0) --distinct;
+                },
+                [&](int u) { answer[u] = distinct; });
+        };
 
+        run();
         assert(answer == expected);
         assert(distinct == 0);
         for (int count : frequency) assert(count == 0);
+        assert(dsu.in[root] == 1 && dsu.out[root] == n);
+        for (int u = 1; u <= n; ++u) {
+            assert(1 <= dsu.in[u] && dsu.in[u] <= dsu.out[u] && dsu.out[u] <= n);
+            assert(dsu.out[u] - dsu.in[u] + 1 == dsu.siz[u]);
+            assert(dsu.ord[dsu.in[u]] == u);
+        }
 
         std::fill(answer.begin(), answer.end(), 0);
-        dsu.build(root);
+        run();
         assert(answer == expected);
         assert(distinct == 0);
     }

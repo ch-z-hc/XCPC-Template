@@ -43,17 +43,17 @@ int gauss_mod(V < V < ll > > a, int m, ll p, V < ll > &x) {
             v %= p;
             if (v < 0) v += p;
         }
-    auto power = [&](ll a, ll b) {
+    auto power = [&](ll v, ll b) {
         ll ans = 1;
-        for (; b; b >>= 1, a = a * a % p)
-            if (b & 1) ans = ans * a % p;
+        for (; b; b >>= 1, v = v * v % p)
+            if (b & 1) ans = ans * v % p;
         return ans;
     };
     for (int j = 0; j < m && r < n; j ++) {
-        int k = r;
-        while (k < n && a[k][j] == 0) k ++;
-        if (k == n) continue;
-        swap(a[r], a[k]);
+        int piv = r;
+        while (piv < n && a[piv][j] == 0) piv ++;
+        if (piv == n) continue;
+        swap(a[r], a[piv]);
         ll inv = power(a[r][j], p - 2);
         for (int k = j; k <= m; k ++) a[r][k] = a[r][k] * inv % p;
         for (int i = 0; i < n; i ++)

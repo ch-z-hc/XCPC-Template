@@ -3,7 +3,7 @@
 
 int main() {
     ios::sync_with_stdio(0); cin.tie(0);
-    int n, m, s; cin >> n >> m >> s; Graph g(n + 1);
+    int n, m, s; cin >> n >> m >> s; V < V < pair < int, ll > > > g(n + 1);
     while (m --) {
         int u, v; ll w; cin >> u >> v >> w; g[u].push_back({v, w});
     }

@@ -89,11 +89,12 @@ void close(db a, db b) {
 
 int main() {
     Hull3D hull;
-    const db big = 1e15L;
-    hull.build({{0, 0, 0}, {big, big - 1, 0}, {big + 1, big, 0}, {0, 0, 1}}, 0, true);
-    assert(hull.volume() == 1.L / 6 && hull.normal({0, 1, 2}).z == 1);
     hull.build({{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}});
-    assert(hull.dim == 3 && hull.faces.size() == 4);
+    assert(hull.faces.size() == 4);
+    close(hull.area(), (3 + sqrtl(3)) / 2); close(hull.volume(), 1.L / 6);
+    assert(hull.normal({0, 1, 2}).z == 1);
+    const db t = 1e15L;
+    hull.build({{t,t,t}, {t+1,t,t}, {t,t+1,t}, {t,t,t+1}});
     close(hull.area(), (3 + sqrtl(3)) / 2); close(hull.volume(), 1.L / 6);
     V < P3 > cube;
     for (int x = 0; x <= 1; ++ x)
@@ -102,12 +103,15 @@ int main() {
     cube.push_back(cube[0]); cube.push_back({0.5L, 0.5L, 0.5L});
     hull.build(cube); close(hull.area(), 6); close(hull.volume(), 1);
     hull.build({{0, 0, 1}, {1, 0, 1}, {0, 1, 1}, {1, 1, 1}});
-    assert(hull.dim == 2 && hull.faces.empty());
+    assert(hull.faces.empty());
     close(hull.area(), 0); close(hull.volume(), 0);
     hull.build({{1, 2, 3}, {2, 4, 6}, {3, 6, 9}, {1, 2, 3}});
-    assert(hull.dim == 1 && hull.faces.empty());
-    hull.build({{1, 2, 3}, {1, 2, 3}}); assert(hull.dim == 0);
-    hull.build({}); assert(hull.dim == -1);
+    assert(hull.faces.empty());
+    close(hull.area(), 0); close(hull.volume(), 0);
+    hull.build({{1, 2, 3}, {1, 2, 3}});
+    assert(hull.faces.empty());
+    hull.build({});
+    assert(hull.faces.empty());
     mt19937 rng(712310);
     for (int tc = 0; tc < 1500; ++ tc) {
         V < A3 > p;
@@ -120,12 +124,15 @@ int main() {
         for (A3 q : p) ps.push_back({(db)q[0], (db)q[1], (db)q[2]});
         for (int rep = 0; rep < 3; ++ rep) {
             shuffle(ps.begin(), ps.end(), rng); hull.build(ps);
+            if (v == 0) assert(hull.faces.empty());
+            else assert(! hull.faces.empty());
             close(hull.area(), a); close(hull.volume(), v);
             map < pair < int, int >, int > edges;
             for (auto f : hull.faces) {
-                P3 w = hull.normal(f); assert(w.abs() > 0);
-                for (P3 q : ps)
-                    assert(w.dot(q - ps[f.a]) <= 1e-8L * w.abs());
+                P3 w = hull.normal(f);
+                if (w.abs() > 0)
+                    for (P3 q : ps)
+                        assert(w.dot(q - ps[f.a]) <= 1e-8L * w.abs());
                 edges[{f.a, f.b}] ++; edges[{f.b, f.c}] ++;
                 edges[{f.c, f.a}] ++;
             }

@@ -1,6 +1,6 @@
 /*
-有向图最大流，容量非负，总流量须放入 ll。重复调用 flow 沿用残量，只返回本次新增流量。
-一般图 O(n²m)，二分图匹配建成的单位网络 O(m√n)，一般单位容量图 O(m√m)。
+有向图最大流（Dinic），容量非负。重复调用 flow 沿用残量，返回本次新增流量。
+add_edge 返回正向边编号 id，已流流量为 edges[id ^ 1].cap。
 */
 
 struct Dinic {
@@ -14,7 +14,7 @@ struct Dinic {
     V < int > dep, cur;
     int n = 0;
 
-    Dinic(int n = 0) { init(n); }
+    Dinic(int n_ = 0) { init(n_); }
 
     void init(int n_) {
         n = n_;
@@ -23,10 +23,11 @@ struct Dinic {
         dep.resize(n + 1); cur.resize(n + 1);
     }
 
-    void add_edge(int u, int v, ll cap) {
+    int add_edge(int u, int v, ll cap) {
         int id = int(edges.size());
         edges.push_back({v, cap}); edges.push_back({u, 0});
         g[u].push_back(id); g[v].push_back(id ^ 1);
+        return id;
     }
 
     bool bfs(int s, int t) {
@@ -39,7 +40,7 @@ struct Dinic {
                 auto [v, cap] = edges[id];
                 if (!cap || dep[v] != -1) continue;
                 dep[v] = dep[u] + 1;
-                if (v == t) return true;
+                if (v == t) return 1;
                 q.push(v);
             }
         }
@@ -73,8 +74,7 @@ struct Dinic {
 };
 
 /*
-Dinic dinic; dinic.init(3);
-dinic.add_edge(1, 2, 4); dinic.add_edge(2, 3, 3);
-ll ans = dinic.flow(1, 3);
-dinic.add_edge(2, 3, 2); ll extra = dinic.flow(1, 3);
+Dinic dinic(3);
+int e = dinic.add_edge(1, 2, 4); dinic.add_edge(2, 3, 3);
+ll ans = dinic.flow(1, 3), used = dinic.edges[e ^ 1].cap;
 */

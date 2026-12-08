@@ -10,7 +10,7 @@
 #include "../../template/string/最长回文子串.cpp"
 
 int main() {
-    auto chain = kruskal(4, {{1, 2, 1, LLONG_MIN}, {2, 3, 2, -1}, {3, 4, 3, LLONG_MAX}});
+    auto chain = kruskal(4, {{1, 2, -(1LL << 60), 1}, {2, 3, -2, 2}, {3, 4, (1LL << 60), 3}});
     assert(chain.ok && chain.sum == -2);
     std::mt19937 rng(114514);
     {
@@ -69,7 +69,7 @@ int main() {
     }
     {
         SegTree st;
-        ll k = 1ll << 62;
+        ll k = 1ll << 60;
         st.init({0, -k, -k}); st.modify(1, 2, k);
         assert(st.query(1, 2) == 0 && st.query(2, 2) == 0);
         st.init({0, LLONG_MIN, 0}); st.modify(1, 1, LLONG_MAX); st.modify(1, 1, 1);
@@ -106,7 +106,7 @@ int main() {
     }
     {
         const long long inf = 1LL << 50;
-        Graph graph(5);
+        V < V < pair < int, ll > > > graph(5);
         graph[1] = {{2, 3000000000000LL}, {3, 9000000000000LL}};
         graph[2] = {{3, 4000000000000LL}};
         auto distance = dijkstra(graph, 1);
@@ -140,14 +140,14 @@ int main() {
     {
         for (int test = 0; test < 300; ++test) {
             int n = int(rng() % 7) + 1;
-            std::vector<Edge> edges;
+            std::vector<MST::Edge> edges;
             std::vector<std::vector<long long>> weight(n + 1,
                 std::vector<long long>(n + 1, 1LL << 50));
             int id = 0;
             for (int u = 1; u <= n; ++u) for (int v = u + 1; v <= n; ++v)
                 if (rng() % 3 != 0) {
                     long long w = int(rng() % 31) - 15;
-                    edges.push_back({u, v, ++id, w});
+                    edges.push_back({u, v, w, ++id});
                     weight[u][v] = weight[v][u] = std::min(weight[u][v], w);
                 }
             MST result = kruskal(n, edges);

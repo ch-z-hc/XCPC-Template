@@ -1,4 +1,5 @@
 #include "contest_types.hpp"
+#include "../../template/math/快速数论变换与多项式乘法.cpp"
 #include "../../template/math/多项式基本运算.cpp"
 #include "../../template/math/多项式多点求值与快速插值.cpp"
 #include "../../template/math/子集卷积.cpp"
@@ -24,7 +25,7 @@ int main() {
         }
         assert(subset_conv(a, b, mod) == expected);
     }
-    const int mod = FPS::mod;
+    const int mod = NTT::mod;
     Multipoint poly;
     for (int test = 0; test < 2000; ++ test) {
         int n = int(rng() % 25), m = int(rng() % 36);
@@ -52,7 +53,7 @@ int main() {
                 }
                 basis = move(next); den = den * (x[i] - x[j] + mod) % mod;
             }
-            long long w = 1ll * y[i] * FPS::power(int(den), mod - 2) % mod;
+            long long w = 1ll * y[i] * NTT::power(int(den), mod - 2) % mod;
             for (int j = 0; j < n; ++ j)
                 coefficients[j] = (coefficients[j] + w * basis[j]) % mod;
         }

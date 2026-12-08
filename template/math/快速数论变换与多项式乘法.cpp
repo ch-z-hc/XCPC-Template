@@ -1,66 +1,63 @@
 /*
-固定模 998244353，低次系数在前且已取模。变换长度须为 2 的幂且 <= 2^23，卷积自动补长。
-变换和卷积均为 O(n log n)，n 为补长后的长度。单位根按需缓存，空间 O(最大变换长度)。
+快速数论变换与多项式乘法，默认模 998244353（原根 3），低次系数在前且已取模。
+变换长度须为 2 的幂（<= 2^23），mul 自动补长，O(n log n)。
 */
 
-const ll NTT_MOD = 998244353;
-const ll NTT_ROOT = 3;
+struct NTT {
+    static const int mod = 998244353, G = 3;
 
-ll ntt_pow(ll a, ll b) {
-    ll res = 1;
-    for (; b; b >>= 1) {
-        if (b & 1) res = 1ll * res * a % NTT_MOD;
-        a = 1ll * a * a % NTT_MOD;
+    static int power(int a, int b) {
+        int res = 1;
+        for (; b; b >>= 1, a = 1ll * a * a % mod)
+            if (b & 1) res = 1ll * res * a % mod;
+        return res;
     }
-    return res;
-}
-void ntt(V < ll > &a, bool inv = false) {
-    int n = int(a.size());
-    if (inv && n > 1) reverse(a.begin() + 1, a.end());
-    for (int i = 1, j = 0; i < n; i ++) {
-        int bit = n >> 1;
-        for (; j & bit; bit >>= 1) j ^= bit;
-        j ^= bit;
-        if (i < j) swap(a[i], a[j]);
-    }
-    static V < ll > roots{0, 1};
-    for (int k = int(roots.size()); k < n; k *= 2) {
-        ll w = ntt_pow(NTT_ROOT, (NTT_MOD - 1) / (2 * k));
-        roots.resize(2 * k);
-        for (int j = k / 2; j < k; j ++) {
-            roots[2 * j] = roots[j];
-            roots[2 * j + 1] = 1ll * roots[j] * w % NTT_MOD;
+
+    static void ntt(V < int > &a, bool inv = 0) {
+        int n = int(a.size());
+        if (inv && n > 1) reverse(a.begin() + 1, a.end());
+        for (int i = 1, j = 0; i < n; i ++) {
+            int bit = n >> 1;
+            for (; j & bit; bit >>= 1) j ^= bit;
+            j ^= bit;
+            if (i < j) swap(a[i], a[j]);
         }
-    }
-    for (int k = 1; k < n; k *= 2) {
-        for (int l = 0; l < n; l += 2 * k) {
-            for (int j = 0; j < k; j ++) {
-                ll x = a[l + j], y = 1ll * a[l + k + j] * roots[k + j] % NTT_MOD;
-                a[l + j] = x + y;
-                if (a[l + j] >= NTT_MOD) a[l + j] -= NTT_MOD;
-                a[l + k + j] = x - y;
-                if (a[l + k + j] < 0) a[l + k + j] += NTT_MOD;
+        static V < int > roots{0, 1};
+        for (int k = int(roots.size()); k < n; k *= 2) {
+            int w = power(G, (mod - 1) / (2 * k));
+            roots.resize(2 * k);
+            for (int j = k / 2; j < k; j ++) {
+                roots[2 * j] = roots[j];
+                roots[2 * j + 1] = 1ll * roots[j] * w % mod;
             }
         }
+        for (int k = 1; k < n; k *= 2)
+            for (int l = 0; l < n; l += 2 * k)
+                for (int j = 0; j < k; j ++) {
+                    int x = a[l + j], y = 1ll * a[l + k + j] * roots[k + j] % mod;
+                    a[l + j] = x + y >= mod ? x + y - mod : x + y;
+                    a[l + k + j] = x - y < 0 ? x - y + mod : x - y;
+                }
+        if (inv) {
+            int iv = power(n, mod - 2);
+            for (int &x : a) x = 1ll * x * iv % mod;
+        }
     }
-    if (inv) {
-        ll inv_n = ntt_pow(n, NTT_MOD - 2);
-        for (auto &x : a) x = x * inv_n % NTT_MOD;
+
+    static V < int > mul(V < int > a, V < int > b) {
+        if (a.empty() || b.empty()) return {};
+        int m = int(a.size() + b.size() - 1), n = 1;
+        while (n < m) n <<= 1;
+        a.resize(n); b.resize(n);
+        ntt(a); ntt(b);
+        for (int i = 0; i < n; i ++) a[i] = 1ll * a[i] * b[i] % mod;
+        ntt(a, 1);
+        a.resize(m);
+        return a;
     }
-}
-V < ll > multiply(V < ll > a, V < ll > b) {
-    if (a.empty() || b.empty()) return {};
-    int need = int(a.size() + b.size() - 1), n = 1;
-    while (n < need) n <<= 1;
-    a.resize(n); b.resize(n);
-    ntt(a, false); ntt(b, false);
-    for (int i = 0; i < n; i ++) a[i] = a[i] * b[i] % NTT_MOD;
-    ntt(a, true);
-    a.resize(need);
-    return a;
-}
+};
+const int NTT::mod, NTT::G;
 
 /*
-V < ll > a{1, 2, 0, 0}; ntt(a); ntt(a, true);
-auto c = multiply({1, 2}, {3, 4}); ll inv2 = ntt_pow(2, NTT_MOD - 2);
+auto c = NTT::mul({1, 2}, {3, 4});
 */

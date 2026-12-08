@@ -2,163 +2,116 @@
 
 #include "../../template/ds/李超线段树.cpp"
 
-typedef __int128_t LiChaoInt; // 独立有理数真值，不属于比赛模板。
-
-struct BruteLine {
-    long double slope, intercept;
-    int left, right;
-    LiChaoInt a = 0, c = 0;
-    long long d = 0;
+struct BruteSeg {
+    ll l, r, k, b;
 };
 
-void check(LiChao &tree, const std::vector<BruteLine> &lines,
-           int left, int right) {
-    for (int x = left; x <= right; ++x) {
-        int expected_id = 0;
-        long double expected_value = -std::numeric_limits<long double>::infinity();
-        for (int id = 1; id < int(lines.size()); ++id) {
-            if (x < lines[id].left || lines[id].right < x) continue;
-            const auto &s = lines[id];
-            long double value = s.d ? static_cast<long double>(s.a * x + s.c) / s.d
-                                   : s.slope * x + s.intercept;
-            bool take = expected_id == 0 || value > expected_value;
-            if (expected_id && s.d && lines[expected_id].d) {
-                const auto &t = lines[expected_id];
-                take = (s.a * x + s.c) * t.d > (t.a * x + t.c) * s.d;
-            }
-            if (take) {
-                expected_id = id;
-                expected_value = value;
-            }
-        }
-        assert(tree.query_id(x) == expected_id);
-        assert(tree.query(x) == expected_value);
-    }
+ll brute_query(const V < BruteSeg > &segs, ll x, ll neg_inf) {
+    ll best = neg_inf;
+    for (const auto &s : segs)
+        if (s.l <= x && x <= s.r) best = max(best, s.k * x + s.b);
+    return best;
+}
+
+void check_all(LiChao &tree, const V < BruteSeg > &segs, ll L, ll R) {
+    for (ll x = L; x <= R; ++ x)
+        assert(tree.query(x) == brute_query(segs, x, LLONG_MIN));
 }
 
 int main() {
-    constexpr int domain_left = -20;
-    constexpr int domain_right = 20;
-    std::mt19937 rng(821731);
+    mt19937_64 rng(821731);
+    auto rnd = [&](ll l, ll r) -> ll {
+        return l + ll(rng() % ull(r - l + 1));
+    };
 
     {
-        LiChao tree(-3, 3);
-        int id = tree.add_seg(std::numeric_limits<int>::min(),
-                                  std::numeric_limits<int>::min(),
-                                  std::numeric_limits<int>::max(),
-                                  std::numeric_limits<int>::max());
-        for (int x = -3; x <= 3; ++x) {
-            assert(tree.query_id(x) == id);
-            assert(tree.query(x) == x);
-        }
-    }
-    {
-        LiChao tree(-3, 3);
-        std::vector<BruteLine> lines(1);
-        for (auto [slope, intercept] : std::vector<std::pair<long double, long double>>{
-                 {-1.4e-9L, -1.2e-9L}, {-0.6e-9L, -1.6e-9L}, {-1.6e-9L, 0.2e-9L}}) {
-            tree.add_line_real(slope, intercept);
-            lines.push_back({slope, intercept, -3, 3});
-        }
-        check(tree, lines, -3, 3);
-        assert(tree.query_id(1) == 3);
-        int duplicate = tree.add_line_real(-1.6e-9L, 0.2e-9L);
-        assert(duplicate == 4 && tree.query_id(1) == 3);
+        LiChao empty(5, 3);
+        empty.add_line(2, 3);
+        empty.add_seg(1, 10, -1, 5);
+        assert(empty.query(4) == LLONG_MIN);
+
+        LiChao single(-1000000000, -1000000000);
+        assert(single.query(-1000000000) == LLONG_MIN);
+        single.add_line(1000000000ll, 5);
+        assert(single.query(-1000000000) == -1000000000000000000ll + 5);
+        single.add_seg(-1000000000, -1000000000, -1000000000ll, 7);
+        assert(single.query(-1000000000) == 1000000000000000000ll + 7);
+
+        LiChao pos(1000000000);
+        assert(pos.query(1) == LLONG_MIN && pos.query(1000000000) == LLONG_MIN);
+        pos.add_seg(-50, 10, 3, -4);
+        pos.add_seg(1000000000, 1000000050, -2, 3000000000ll);
+        assert(pos.query(1) == -1 && pos.query(10) == 26);
+        assert(pos.query(11) == LLONG_MIN);
+        assert(pos.query(1000000000) == 1000000000ll);
     }
 
-    for (int test = 0; test < 300; ++test) {
-        LiChao tree(domain_left, domain_right);
-        std::vector<BruteLine> lines(1);
+    // 小值域全点验证：直线、线段、越界、空段、重置
+    for (int tc = 0; tc < 300; ++ tc) {
+        const ll L = -20, R = 20;
+        LiChao tree(L, R);
+        V < BruteSeg > segs;
+        check_all(tree, segs, L, R);
 
-        for (int operation = 0; operation < 100; ++operation) {
+        for (int op = 0; op < 100; ++ op) {
+            ll k = rnd(-25, 25), b = rnd(-60, 60);
             if (rng() % 2 == 0) {
-                int slope = int(rng() % 41) - 20;
-                int intercept = int(rng() % 101) - 50;
-                int id = tree.add_line(slope, intercept);
-                lines.push_back({static_cast<long double>(slope),
-                                 static_cast<long double>(intercept),
-                                 domain_left, domain_right, slope, intercept, 1});
-                assert(id == int(lines.size()) - 1);
+                tree.add_line(k, b);
+                segs.push_back({L, R, k, b});
             } else {
-                int x0 = int(rng() % 61) - 30;
-                int x1 = int(rng() % 61) - 30;
-                int y0 = int(rng() % 101) - 50;
-                int y1 = int(rng() % 101) - 50;
-                int id = tree.add_seg(x0, y0, x1, y1);
-                if (x0 > x1) {
-                    std::swap(x0, x1);
-                    std::swap(y0, y1);
+                ll l = rnd(-30, 30), r = rnd(-30, 30);
+                if (op % 7 != 0 && l > r) swap(l, r);
+                if (op % 11 == 0) r = l;
+                tree.add_seg(l, r, k, b);
+                ll cl = max(l, L), cr = min(r, R);
+                if (cl <= cr) segs.push_back({cl, cr, k, b});
+            }
+            check_all(tree, segs, L, R);
+        }
+
+        tree.init(L, R);
+        segs.clear();
+        check_all(tree, segs, L, R);
+    }
+
+    // 大值域 [-10^9, 10^9] 动态开点，直线与线段混合对拍
+    for (int tc = 0; tc < 200; ++ tc) {
+        const ll L = -1000000000ll, R = 1000000000ll;
+        LiChao tree(L, R);
+        V < BruteSeg > segs;
+        V < ll > hot{L, L + 1, -1, 0, 1, R - 1, R};
+
+        for (int op = 0; op < 150; ++ op) {
+            int type = int(rng() % 5);
+            if (type == 0) {
+                ll k = rnd(-1000000000ll, 1000000000ll);
+                ll b = rnd(-1000000000000000000ll, 1000000000000000000ll);
+                tree.add_line(k, b);
+                segs.push_back({L, R, k, b});
+            } else if (type <= 2) {
+                ll l = rnd(L - 100, R + 100), r = rnd(L - 100, R + 100);
+                if (op % 9 != 0 && l > r) swap(l, r);
+                if (op % 13 == 0) r = l;
+                ll k = rnd(-1000000000ll, 1000000000ll);
+                ll b = rnd(-1000000000000000000ll, 1000000000000000000ll);
+                tree.add_seg(l, r, k, b);
+                ll cl = max(l, L), cr = min(r, R);
+                if (cl <= cr) {
+                    segs.push_back({cl, cr, k, b});
+                    hot.push_back(cl);
+                    hot.push_back(cr);
+                    if (cl > L) hot.push_back(cl - 1);
+                    if (cr < R) hot.push_back(cr + 1);
                 }
-                long double slope = x0 == x1 ? 0.0L
-                                              : (static_cast<long double>(y1) - y0) /
-                                                (static_cast<long double>(x1) - x0);
-                long double intercept = x0 == x1 ? std::max(y0, y1) : y0 - slope * x0;
-                lines.push_back({slope, intercept, std::max(domain_left, x0),
-                                 std::min(domain_right, x1)});
-                auto &s = lines.back();
-                s.d = x0 == x1 ? 1 : x1 - x0;
-                s.a = x0 == x1 ? 0 : y1 - y0;
-                s.c = x0 == x1 ? std::max(y0, y1) : LiChaoInt(y0) * x1 - LiChaoInt(y1) * x0;
-                assert(id == int(lines.size()) - 1);
+            } else {
+                ll x = (rng() % 2 == 0) ? hot[rng() % hot.size()] : rnd(L, R);
+                assert(tree.query(x) == brute_query(segs, x, LLONG_MIN));
             }
-
-            check(tree, lines, domain_left, domain_right);
         }
-
-        tree.clear();
-        assert(tree.query_id(0) == 0);
+        for (ll x : hot)
+            assert(tree.query(x) == brute_query(segs, x, LLONG_MIN));
     }
 
-    for (int test = 0; test < 300; ++test) {
-        LiChao tree(domain_left, domain_right);
-        std::vector<BruteLine> lines(1);
-        for (int operation = 0; operation < 100; ++operation) {
-            long double slope = (int(rng() % 81) - 40) * 1e-10L;
-            long double intercept = (int(rng() % 81) - 40) * 1e-10L;
-            tree.add_line_real(slope, intercept);
-            lines.push_back({slope, intercept, domain_left, domain_right});
-            check(tree, lines, domain_left, domain_right);
-        }
-    }
-
-    for (int test = 0; test < 100; ++test) {
-        LiChao tree(domain_left, domain_right);
-        std::vector<BruteLine> lines(1);
-        for (int operation = 0; operation < 50; ++operation) {
-            int x0 = std::numeric_limits<int>::min() + int(rng() % 1000);
-            int x1 = std::numeric_limits<int>::max() - int(rng() % 1000);
-            long double y0 = int(rng() % 101) - 50;
-            long double y1 = int(rng() % 101) - 50;
-            if (rng() % 2) {
-                std::swap(x0, x1);
-                std::swap(y0, y1);
-            }
-            tree.add_seg_real(x0, y0, x1, y1);
-            if (x0 > x1) {
-                std::swap(x0, x1);
-                std::swap(y0, y1);
-            }
-            long double slope = (y1 - y0) /
-                                (static_cast<long double>(x1) - x0);
-            lines.push_back({slope, y0 - slope * x0, domain_left, domain_right});
-            check(tree, lines, domain_left, domain_right);
-        }
-    }
-    {
-        LiChao tree(1, 39989);
-        tree.add_seg(1, 1, 24, 1);
-        tree.add_seg(1, 1000000000, 24, 1);
-        assert(tree.query_id(24) == 1);
-        tree.clear();
-        tree.add_seg(1, 1LL, 39989, 39989LL);
-        tree.add_seg(1, 39989LL, 39989, 1LL);
-        assert(tree.query_id(19995) == 1);
-        tree.add_seg(19995, 19996, 19995, 19995);
-        assert(tree.query_id(19995) == 3);
-        tree.clear();
-        tree.add_line(10001LL, -10001LL);
-        tree.add_seg(-100000, -1000000000LL, 100000, 1000000000LL);
-        assert(tree.query_id(1) == 2 && tree.query_id(39989) == 1);
-    }
+    cout << "li_chao_random OK: 300 small + 200 wide [-1e9, 1e9] cases\n";
     return 0;
 }

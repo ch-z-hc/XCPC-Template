@@ -44,7 +44,10 @@ int main() {
         dag.add_edge(u, u + 1, 1); dag.add_edge(u, u + 1, 1);
     }
     assert(dag.query(1, dag.n, 100) == V < ll > (100, dag.n - 1));
-    KWalk large(2); large.add_edge(1, 2, KWalk::inf - 1);
-    assert(large.query(1, 2, 2) == V < ll > ({KWalk::inf - 1}));
+    const ll kwalk_inf = 1ll << 62;
+    KWalk large(2); large.add_edge(1, 2, kwalk_inf - 1);
+    assert(large.query(1, 2, 2) == V < ll > ({kwalk_inf - 1}));
+    KWalk huge(2); huge.add_edge(1, 2, kwalk_inf);
+    assert(huge.query(1, 2, 2).empty());
     cout << "k shortest walk random tests passed\n";
 }

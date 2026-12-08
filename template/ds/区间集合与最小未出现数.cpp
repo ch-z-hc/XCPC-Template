@@ -1,6 +1,6 @@
 /*
-维护整数半开区间的并，查询覆盖情况和从 x 起的第一个缺失值。LLONG_MAX 始终未覆盖。
-现有 m 段，一次修改涉及 k 段，修改 O((k + 1) log m)，查询 O(log m)。
+注意：使用半开区间 [l, r)！维护整数区间并，查询覆盖与从 x 起的 mex（LLONG_MAX 始终未覆盖）。
+现有 m 段、一次修改涉及 k 段时，修改 O((k + 1) log m)，查询 O(log m)。闭区间 [l, r] 请传 (l, r + 1)。
 */
 
 struct IntervalSet {
@@ -11,7 +11,7 @@ struct IntervalSet {
     void insert(ll l, ll r) {
         if (l >= r) return;
         auto it = s.lower_bound({l, LLONG_MIN});
-        if (it != s.begin() && prev(it)->se >= l) -- it;
+        if (it != s.begin() && prev(it)->se >= l) it --;
         while (it != s.end() && it->fi <= r) {
             l = min(l, it->fi); r = max(r, it->se);
             it = s.erase(it);
@@ -22,15 +22,12 @@ struct IntervalSet {
     void erase(ll l, ll r) {
         if (l >= r) return;
         auto it = s.lower_bound({l, LLONG_MIN});
-        if (it != s.begin() && prev(it)->se > l) -- it;
+        if (it != s.begin() && prev(it)->se > l) it --;
         while (it != s.end() && it->fi < r) {
             auto [a, b] = *it;
             it = s.erase(it);
             if (a < l) s.insert({a, l});
-            if (b > r) {
-                s.insert({r, b});
-                break;
-            }
+            if (b > r) { s.insert({r, b}); break; }
         }
     }
 
@@ -47,7 +44,7 @@ struct IntervalSet {
 };
 
 /*
-IntervalSet seg; seg.clear();
+IntervalSet seg;
 seg.insert(1, 4); seg.erase(2, 3);
 bool covered = seg.contains(1); ll x = seg.mex(1);
 */

@@ -23,21 +23,17 @@ struct DMST {
 
     bool solve(int root, ll &ans) {
         int k = n;
-        ans = 0;
-        unsigned long long total = 0;
+        __int128_t total = 0;
         V < Edge > g = edges;
         while (1) {
             V < ll > in(k + 1);
             V < int > fa(k + 1), id(k + 1), vis(k + 1);
             for (auto e : g)
-                if (e.u != e.v) {
-                    if (!fa[e.v] || e.w < in[e.v]) {
-                        fa[e.v] = e.u; in[e.v] = e.w;
-                    }
-                }
+                if (e.u != e.v && (!fa[e.v] || e.w < in[e.v]))
+                    fa[e.v] = e.u, in[e.v] = e.w;
             in[root] = 0;
             for (int i = 1; i <= k; i ++) {
-                if (i != root && !fa[i]) return false;
+                if (i != root && !fa[i]) return 0;
                 total += in[i];
             }
             int cnt = 0;
@@ -51,9 +47,7 @@ struct DMST {
                 id[v] = ++ cnt;
                 for (int u = fa[v]; u != v; u = fa[u]) id[u] = cnt;
             }
-            if (!cnt) {
-                ans = ll(total); return true;
-            }
+            if (!cnt) { ans = total; return 1; }
             for (int i = 1; i <= k; i ++)
                 if (!id[i]) id[i] = ++ cnt;
             for (auto &e : g) {

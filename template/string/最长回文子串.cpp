@@ -1,51 +1,46 @@
-// 回文半径及区间回文判断，0-based。预处理 O(n)，区间查询 O(1)，遍历找最长回文 O(n)。
+/*
+Manacher 回文半径与 O(1) 区间回文判断（0-based 闭区间），建表 O(n)。
+插隔板构成 t（下标 2i + 2 为原串 s[i]），d[p] - 1 为以 p 为中心的最长回文长度。
+longest() 返回最长回文的 {起点, 长度}。
+*/
 
 struct Manacher {
-    string s;
-    V < int > odd, even;
+    V < int > d;
 
-    Manacher() = default;
+    Manacher() {}
     Manacher(const string &s) { build(s); }
 
-    void build(const string &str) {
-        s = str; int n = int(s.size());
-        auto scan = [&](int gap) {
-            V < int > radius(n);
-            for (int i = 0, l = 0, r = -1; i < n; i ++) {
-                int &k = radius[i];
-                k = i > r ? 1 - gap : min(radius[l + (r - i) + gap], r - i + 1);
-                while (i - k - gap >= 0 && i + k < n &&
-                       s[i - k - gap] == s[i + k])
-                    k ++;
-                if (i + k - 1 > r) {
-                    l = i - k + 1 - gap; r = i + k - 1;
-                }
-            }
-            return radius;
-        };
-        odd = scan(0); even = scan(1);
+    void build(const string &s) {
+        int n = int(s.size());
+        V < int > t(2 * n + 3, -1);
+        t[0] = -2; t[2 * n + 2] = -3;
+        for (int i = 0; i < n; i ++) t[2 * i + 2] = (unsigned char)s[i];
+        int m = 2 * n + 1;
+        d.assign(m + 2, 0);
+        for (int i = 1, mid = 0, r = 0; i <= m; i ++) {
+            d[i] = i < r ? min(d[2 * mid - i], r - i) : 1;
+            while (t[i - d[i]] == t[i + d[i]]) d[i] ++;
+            if (i + d[i] > r) mid = i, r = i + d[i];
+        }
     }
 
     bool query(int l, int r) {
-        if (l > r) return true;
-        int len = r - l + 1;
-        if (len & 1) return odd[l + len / 2] >= len / 2 + 1;
-        return even[l + len / 2] >= len / 2;
+        if (l > r) return 1;
+        return d[l + r + 2] - 1 >= r - l + 1;
     }
 
     pii longest() {
-        pii ans{0, 0};
-        for (int i = 0; i < int(s.size()); i ++) {
-            int len1 = odd[i] + (odd[i] - 1);
-            if (len1 > ans.se) ans = {i - odd[i] + 1, len1};
-            int len2 = 2 * even[i];
-            if (len2 > ans.se) ans = {i - even[i], len2};
+        pii ans = {0, 0};
+        for (int i = 1; i + 1 < int(d.size()); i ++) {
+            int len = d[i] - 1;
+            if (len > ans.se) ans = {(i - d[i]) / 2, len};
         }
         return ans;
     }
 };
 
 /*
-Manacher man; man.build("abba");
-bool pal = man.query(0, 3); auto [start, len] = man.longest();
+Manacher man("abba");
+bool pal = man.query(0, 3);
+auto [start, len] = man.longest();
 */

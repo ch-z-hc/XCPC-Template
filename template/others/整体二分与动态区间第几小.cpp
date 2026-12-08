@@ -1,44 +1,40 @@
 /*
 离线求带单点修改的区间第 k 小。a[1 ~ n]，k 从 1 数，操作按发生顺序记录。
-初始数组和 q 次操作的值先用 O((n + q) log(n + q)) 离散化。
-设不同值有 V 个，之后整体二分 O((n + q) log(V + 1) log(n + 1))。
-query 返回查询编号，取 solve 结果的对应下标即为答案。
+整体二分 O((n + q) log(V + 1) log(n + 1))。query 返回 0-based 编号，对应 solve 结果下标。
 */
 
 struct KthOffline {
     struct Event {
-        int type, l, r, k, delta, id, p = 0;
+        int type, l, r, k, id;
         ll val;
-        bool left = false;
     };
 
-    int n = 0, cnt = 0;
-    V < ll > a, val, ans;
+    int n = 0, qcnt = 0;
+    V < ll > a, val, res;
     V < Event > log;
     V < int > bit;
 
     void init(const V < ll > &input) {
         a = input;
-        n = int(a.size()) - 1;
-        cnt = 0;
-        log.clear(); val.clear();
-        ans.clear();
+        n = max(0, int(a.size()) - 1);
+        qcnt = 0;
+        log.clear(); val.clear(); res.clear();
         for (int i = 1; i <= n; i ++) {
-            log.push_back({0, i, 0, 0, 1, 0, 0, a[i]});
+            log.push_back({0, i, 1, 0, 0, a[i]});
             val.push_back(a[i]);
         }
     }
 
     void modify(int p, ll x) {
-        log.push_back({0, p, 0, 0, -1, 0, 0, a[p]});
-        log.push_back({0, p, 0, 0, 1, 0, 0, x});
+        log.push_back({0, p, -1, 0, 0, a[p]});
+        log.push_back({0, p, 1, 0, 0, x});
         a[p] = x;
         val.push_back(x);
     }
 
     int query(int l, int r, int k) {
-        log.push_back({1, l, r, k, 0, cnt, 0, 0});
-        return cnt ++;
+        log.push_back({1, l, r, k, qcnt, 0});
+        return qcnt ++;
     }
 
     void add(int p, int x) {
@@ -46,55 +42,52 @@ struct KthOffline {
     }
 
     int sum(int p) {
-        int ans = 0;
-        for (; p; p -= p & -p) ans += bit[p];
-        return ans;
+        int s = 0;
+        for (; p; p -= p & -p) s += bit[p];
+        return s;
     }
 
-    void solve(V < Event > &ev, V < Event > &tmp, int l, int r, int lo, int hi) {
+    void work(V < Event > &ev, int l, int r, int lo, int hi) {
         if (l > r) return;
         if (lo == hi) {
             for (int i = l; i <= r; i ++)
-                if (ev[i].type) ans[ev[i].id] = val[lo];
+                if (ev[i].type) res[ev[i].id] = val[lo];
             return;
         }
-        int mid = (lo + hi) >> 1, cnt = 0;
+        int mid = (lo + hi) / 2;
+        V < Event > ql, qr;
         for (int i = l; i <= r; i ++) {
-            auto &e = ev[i];
+            auto e = ev[i];
             if (!e.type) {
-                e.left = e.p <= mid;
-                if (e.left) add(e.l, e.delta);
+                if (e.k <= mid) add(e.l, e.r), ql.push_back(e);
+                else qr.push_back(e);
             } else {
                 int c = sum(e.r) - sum(e.l - 1);
-                e.left = e.k <= c;
-                if (!e.left) e.k -= c;
+                if (e.k <= c) ql.push_back(e);
+                else e.k -= c, qr.push_back(e);
             }
-            cnt += e.left;
         }
-        int p = l, q = l + cnt;
-        for (int i = l; i <= r; i ++) {
-            auto &e = ev[i];
-            if (!e.type && e.left) add(e.l, -e.delta);
-            if (e.left) tmp[p ++] = e;
-            else tmp[q ++] = e;
-        }
-        for (int i = l; i <= r; i ++) ev[i] = tmp[i];
-        solve(ev, tmp, l, l + cnt - 1, lo, mid);
-        solve(ev, tmp, l + cnt, r, mid + 1, hi);
+        for (auto &e : ql)
+            if (!e.type) add(e.l, -e.r);
+        int m = l + int(ql.size());
+        copy(ql.begin(), ql.end(), ev.begin() + l);
+        copy(qr.begin(), qr.end(), ev.begin() + m);
+        work(ev, l, m - 1, lo, mid);
+        work(ev, m, r, mid + 1, hi);
     }
 
     V < ll > solve() {
-        ans.assign(cnt, 0);
-        if (!cnt) return ans;
+        res.assign(qcnt, 0);
+        if (!qcnt) return res;
         sort(val.begin(), val.end());
         val.erase(unique(val.begin(), val.end()), val.end());
-        V < Event > ev = log, tmp(ev.size());
+        V < Event > ev = log;
         for (auto &e : ev)
             if (!e.type)
-                e.p = int(lower_bound(val.begin(), val.end(), e.val) - val.begin());
+                e.k = int(lower_bound(val.begin(), val.end(), e.val) - val.begin());
         bit.assign(n + 1, 0);
-        solve(ev, tmp, 0, int(ev.size()) - 1, 0, int(val.size()) - 1);
-        return ans;
+        work(ev, 0, int(ev.size()) - 1, 0, int(val.size()) - 1);
+        return res;
     }
 };
 

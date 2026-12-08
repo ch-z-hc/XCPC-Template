@@ -1,12 +1,10 @@
 /*
-先复制「点与向量」「直线与线段」「圆」。最小覆盖圆期望 O(n)，最坏 O(n³)。
-允许重复点和共线点，空集返回圆心在原点、半径为 0 的圆。
+依赖「点与向量」及「圆」的 Circle / diameter_circle / circumcircle。
+随机增量最小覆盖圆，期望 O(n)。允许重复点和共线点，空集返回圆心原点半径 0。
 */
 
-#define db long double
-
 Circle min_circle(V < P > a) {
-    mt19937 rng(unsigned(chrono::steady_clock::now().time_since_epoch().count()));
+    static mt19937 rng(712367821);
     shuffle(a.begin(), a.end(), rng);
     Circle ans{{0, 0}, 0};
     for (int i = 0; i < int(a.size()); i ++)
@@ -19,8 +17,7 @@ Circle min_circle(V < P > a) {
                         if (!ans.contains(a[k])) {
                             if (!circumcircle(a[i], a[j], a[k], ans)) {
                                 ans = diameter_circle(a[i], a[j]);
-                                for (auto [u, v] :
-                                     {pair < P, P >{a[i], a[k]}, {a[j], a[k]}}) {
+                                for (auto [u, v] : {pair < P, P >{a[i], a[k]}, {a[j], a[k]}}) {
                                     Circle d = diameter_circle(u, v);
                                     if (d.r > ans.r) ans = d;
                                 }

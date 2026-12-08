@@ -22,10 +22,10 @@ struct P {
     P() {}
     P(db _x, db _y) : x(_x), y(_y) {}
 
-    P operator +(P p) { return {x + p.x, y + p.y}; }
+    P operator +(P p) const { return {x + p.x, y + p.y}; }
     P operator -(P p) const { return {x - p.x, y - p.y}; }
-    P operator *(db d) { return {x * d, y * d}; }
-    P operator /(db d) { return {x / d, y / d}; }
+    P operator *(db d) const { return {x * d, y * d}; }
+    P operator /(db d) const { return {x / d, y / d}; }
 
     bool operator < (P p) const {
         if (x != p.x) return x < p.x;
@@ -36,20 +36,20 @@ struct P {
         return ! cmp(x, p.x) && ! cmp(y, p.y);
     }
 
-    db abs2() { return x * x + y * y; }
-    db abs() { return sqrt(x * x + y * y); }
-    db distTo(P p) { return (*this - p).abs(); }
-    db alpha() { return atan2(y, x); }
-    db dot(P p) { return x * p.x + y * p.y; }
-    db det(P p) { return x * p.y - y * p.x; }
+    db abs2() const { return x * x + y * y; }
+    db abs() const { return sqrt(x * x + y * y); }
+    db distTo(P p) const { return (*this - p).abs(); }
+    db alpha() const { return atan2(y, x); }
+    db dot(P p) const { return x * p.x + y * p.y; }
+    db det(P p) const { return x * p.y - y * p.x; }
 
     int quadX() const { return y > 0 || (y == 0 && x >= 0); }
 
-    P rot90() { return P(-y, x); }
-    P rot(db alpha) {
+    P rot90() const { return P(-y, x); }
+    P rot(db alpha) const {
         return { x * cos(alpha) - y * sin(alpha), x * sin(alpha) + y * cos(alpha)};
     }
-    P unit() { return *this / abs(); }
+    P unit() const { return *this / abs(); }
 };
 
 ostream & operator << (ostream &out, const P &A) {

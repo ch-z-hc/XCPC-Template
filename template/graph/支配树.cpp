@@ -1,6 +1,6 @@
 /*
-求有向图从指定根出发的支配树，O((n + m) log n)。长链注意递归栈。
-idom[root] 为根自身，不可达顶点的 idom 为 0，tree[u] 存支配树上的儿子。
+有向图从 root 出发的支配树，O((n + m) log n)。
+idom[root] = 0，不可达点 dfn[u] == 0 且 idom[u] == 0，tree[u] 存支配树上的儿子。
 */
 
 struct Dominator {
@@ -8,7 +8,7 @@ struct Dominator {
     V < V < int > > g, pre, bucket, tree;
     V < int > dfn, rev, par, semi, fa, label, dom, idom;
 
-    Dominator(int n = 0) { init(n); }
+    Dominator(int n_ = 0) { init(n_); }
 
     void init(int n_) {
         n = n_;
@@ -19,13 +19,9 @@ struct Dominator {
     void add_edge(int u, int v) { g[u].push_back(v); }
 
     void dfs(int u) {
-        dfn[u] = ++ tim;
-        rev[tim] = u;
+        dfn[u] = ++ tim; rev[tim] = u;
         for (int v : g[u]) {
-            if (!dfn[v]) {
-                dfs(v);
-                par[dfn[v]] = dfn[u];
-            }
+            if (!dfn[v]) { dfs(v); par[dfn[v]] = dfn[u]; }
             pre[dfn[v]].push_back(dfn[u]);
         }
     }
@@ -37,18 +33,13 @@ struct Dominator {
         fa[u] = fa[fa[u]];
     }
 
-    int eval(int u) {
-        compress(u);
-        return label[u];
-    }
+    int eval(int u) { compress(u); return label[u]; }
 
     void build(int root) {
         tim = 0;
         dfn.assign(n + 1, 0); rev.assign(n + 1, 0);
-        par.assign(n + 1, 0);
-        fa.assign(n + 1, 0);
-        dom.assign(n + 1, 0);
-        idom.assign(n + 1, 0);
+        par.assign(n + 1, 0); fa.assign(n + 1, 0);
+        dom.assign(n + 1, 0); idom.assign(n + 1, 0);
         semi.resize(n + 1); label.resize(n + 1);
         iota(semi.begin(), semi.end(), 0);
         iota(label.begin(), label.end(), 0);
@@ -65,7 +56,6 @@ struct Dominator {
             }
             bucket[par[u]].clear();
         }
-        idom[root] = root;
         for (int u = 2; u <= tim; u ++) {
             if (dom[u] != semi[u]) dom[u] = dom[dom[u]];
             idom[rev[u]] = rev[dom[u]];
@@ -75,6 +65,6 @@ struct Dominator {
 };
 
 /*
-Dominator dt; dt.init(3); dt.add_edge(1, 2); dt.build(1);
+Dominator dt(3); dt.add_edge(1, 2); dt.build(1);
 int parent = dt.idom[2];
 */

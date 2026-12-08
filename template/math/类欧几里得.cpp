@@ -27,8 +27,8 @@ ll floor_sum(ll n, ll m, ll a, ll b) {
         ans += n * (b / m);
         a %= m;
         b %= m;
-        unsigned long long y = 1ull * a * n + b;
-        if (y < (unsigned long long)m) break;
+        ull y = 1ull * a * n + b;
+        if (y < ull(m)) break;
         n = y / m;
         b = y % m;
         swap(a, m);

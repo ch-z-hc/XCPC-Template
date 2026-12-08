@@ -12,7 +12,7 @@ ll sqrt_mod(ll a, ll p) {
     };
     if (qpow(a, (p - 1) / 2) != 1) return -1;
 
-    mt19937 rng(chrono::steady_clock::now().time_since_epoch().count());
+    static mt19937 rng(712367821);
     uniform_int_distribution < ll > pick(0, p - 1);
     ll b, w;
     do {

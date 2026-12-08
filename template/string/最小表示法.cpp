@@ -1,14 +1,13 @@
-// 返回字典序最小循环移位的起点，O(n)。下标从 0 数，并列取最小下标，空串返回 0。
+// 返回字典序最小循环移位起点（0-based），O(n)。并列取最小下标，空串返回 0。
 
 int min_rotation(const string &s) {
-    size_t n = s.size(), i = 0, j = 1, k = 0;
+    int n = int(s.size()), i = 0, j = 1, k = 0;
     while (i < n && j < n && k < n) {
         unsigned char a = s[(i + k) % n], b = s[(j + k) % n];
-        if (a == b) {
-            k ++;
-        } else {
-            size_t &loser = a > b ? i : j;
-            loser += k + 1;
+        if (a == b) k ++;
+        else {
+            if (a > b) i += k + 1;
+            else j += k + 1;
             if (i == j) j ++;
             k = 0;
         }

@@ -19,14 +19,16 @@ int main() {
                 int r = rng() % root.size(), l = r;
                 int steps = rng() % (i + 1);
                 while (steps -- && l) l = par[l];
-                unsigned long long q = rng(), want = 0;
+                unsigned long long q = rng(), want = 0, lo = ULLONG_MAX;
                 bool found = 0;
                 for (int v = r; v != l; v = par[v]) {
-                    want = max(want, val[v] ^ q); found = 1;
+                    want = max(want, val[v] ^ q); lo = min(lo, val[v] ^ q); found = 1;
                 }
                 unsigned long long ans;
                 assert(trie.max_xor(root[l], root[r], q, ans) == found);
                 if (found) assert(ans == want);
+                assert(trie.min_xor(root[l], root[r], q, ans) == found);
+                if (found) assert(ans == lo);
             }
         }
         assert(trie.tr.size() == 1 + 65 * 180);

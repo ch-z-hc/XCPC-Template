@@ -38,7 +38,6 @@ struct WBlossom {
 
     void add_edge(int u, int v, ll w) {
         if (u == v || w <= 0) return;
-        assert(w <= LLONG_MAX / (8ll * max(1, n)));
         g[u][v].w = g[v][u].w = max(g[u][v].w, w);
     }
 
@@ -224,10 +223,12 @@ struct WBlossom {
                 if (base[b] == b && state[b] != -1)
                     lab[b] += (state[b] == 0 ? 2 : -2) * d;
             q = queue < int >();
-            for (int x = 1; x <= nx; x ++)
+            for (int x = 1; x <= nx; x ++) {
                 if (base[x] == x && slack[x] && base[slack[x]] != x &&
-                    !delta(g[slack[x]][x]))
+                    !delta(g[slack[x]][x])) {
                     if (found(g[slack[x]][x])) return 1;
+                }
+            }
             for (int b = n + 1; b <= nx; b ++)
                 if (base[b] == b && state[b] == 1 && !lab[b]) expand(b);
         }

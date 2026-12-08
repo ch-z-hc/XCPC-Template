@@ -1,41 +1,42 @@
 /*
-维护多串的不同子串并集，小写字母。根为 1，空转移为 0，insert 可在线插入整串，extend 从已有前缀续接。
-build 按字典树层序离线扩展；k 个串总长为 n，字母表大小固定时建树 O(n + k)。
-匹配 O(|s|)，种数 O(状态数)。
+广义后缀自动机（小写字母），维护多串的不同子串并集。根为 1，空转移为 0。
+build 离线按 Trie 层序建树 O(n)；insert / extend 可在线追加。
 */
 
 struct GSAM {
     struct Node {
-        array < int, 26 > ch{};
-        int len = 0, fa = 0;
+        int ch[26]{}, len = 0, fa = 0;
     };
-    V < Node > tr = V < Node >(2);
+    V < Node > tr;
 
-    int split(int p, int c) {
-        int q = tr[p].ch[c];
+    GSAM() { clear(); }
+    void clear() { tr.assign(2, {}); }
+
+    int split(int p, int x) {
+        int q = tr[p].ch[x];
         if (tr[q].len == tr[p].len + 1) return q;
         int v = int(tr.size());
-        tr.push_back(tr[q]);
+        tr.push_back(Node(tr[q]));
         tr[v].len = tr[p].len + 1;
         tr[q].fa = v;
-        while (p && tr[p].ch[c] == q) {
-            tr[p].ch[c] = v;
+        while (p && tr[p].ch[x] == q) {
+            tr[p].ch[x] = v;
             p = tr[p].fa;
         }
         return v;
     }
 
-    int extend(int p, char ch) {
-        int c = ch - 'a';
-        if (tr[p].ch[c]) return split(p, c);
+    int extend(int p, char c) {
+        int x = c - 'a';
+        if (tr[p].ch[x]) return split(p, x);
         int v = int(tr.size());
-        tr.emplace_back();
+        tr.push_back({});
         tr[v].len = tr[p].len + 1;
-        while (p && !tr[p].ch[c]) {
-            tr[p].ch[c] = v;
+        while (p && !tr[p].ch[x]) {
+            tr[p].ch[x] = v;
             p = tr[p].fa;
         }
-        tr[v].fa = p ? split(p, c) : 1;
+        tr[v].fa = p ? split(p, x) : 1;
         return v;
     }
 
@@ -43,8 +44,9 @@ struct GSAM {
         int p = 1;
         for (char c : s) p = extend(p, c);
     }
+
     void build(const V < string > &words) {
-        tr.assign(2, {});
+        clear();
         V < array < int, 26 > > ch(2);
         for (auto &s : words) {
             int u = 1;
@@ -52,26 +54,29 @@ struct GSAM {
                 int x = c - 'a';
                 if (!ch[u][x]) {
                     ch[u][x] = int(ch.size());
-                    ch.emplace_back();
+                    ch.push_back({});
                 }
                 u = ch[u][x];
             }
         }
         V < int > ord{1}, id(ch.size());
         id[1] = 1;
-        for (size_t i = 0; i < ord.size(); i ++) {
+        for (int i = 0; i < int(ord.size()); i ++) {
             int u = ord[i];
-            for (int c = 0; c < 26; c ++) if (int v = ch[u][c]) {
-                id[v] = extend(id[u], char('a' + c));
-                ord.push_back(v);
-            }
+            for (int c = 0; c < 26; c ++)
+                if (int v = ch[u][c]) {
+                    id[v] = extend(id[u], char('a' + c));
+                    ord.push_back(v);
+                }
         }
     }
+
     bool contains(const string &s) {
         int u = 1;
-        for (char c : s) if (!(u = tr[u].ch[c - 'a'])) return false;
-        return true;
+        for (char c : s) if (!(u = tr[u].ch[c - 'a'])) return 0;
+        return 1;
     }
+
     ll distinct() {
         ll ans = 0;
         for (int i = 2; i < int(tr.size()); i ++)
@@ -82,6 +87,5 @@ struct GSAM {
 
 /*
 GSAM sam; sam.build({"aba", "bab"}); sam.insert("abc");
-int p = sam.extend(1, 'b'); bool ok = sam.contains("ba");
-ll n = sam.distinct();
+bool ok = sam.contains("ba"); ll kinds = sam.distinct();
 */

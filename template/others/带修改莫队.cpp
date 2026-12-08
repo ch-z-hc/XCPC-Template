@@ -1,7 +1,6 @@
 /*
-离线处理单点修改和闭区间查询，1-based，增删按值。每次求解前清空统计量，离散化须包含修改值。
-块长 B 约为 n^(2/3)，q 次查询、u 次修改，排序 O(q log q)，移动 O(qB + n²/B + un²/B²) 次。
-文件尾第一段替换结构体中的 3 个成员声明，示例统计区间不同值个数。值先离散到 1 ~ m，按查询编号读 ans。
+离线处理单点修改与 1-based 闭区间查询，增删回调传元素值（离散化须包含修改值）。
+块长 B 约为 n^(2/3)，排序 O(q log q)，移动 O(qB + n²/B + un²/B²) 次。
 */
 
 struct MoModify {
@@ -15,10 +14,6 @@ struct MoModify {
     V < int > initial, current;
     V < Change > changes;
     V < Query > qs;
-
-    void add(int x);
-    void del(int x);
-    void answer(int id);
 
     void init(const V < int > &a) {
         initial = current = a;
@@ -34,15 +29,17 @@ struct MoModify {
         qs.push_back({l, r, int(changes.size()), id});
         return id;
     }
-    void solve() {
+    template < class A, class D, class Q >
+    void solve(A add, D del, Q answer) {
+        if (qs.empty()) return;
         int B = max(1, int(pow(max(1, n), 2.0 / 3)));
         auto queries = qs;
         sort(queries.begin(), queries.end(), [&](Query a, Query b) {
-            int x = a.l / B, y = b.l / B;
-            if (x != y) return x < y;
-            x = a.r / B; y = b.r / B;
-            if (x != y) return (a.l / B & 1) ? x > y : x < y;
-            return (x & 1) ? a.t > b.t : a.t < b.t;
+            int la = (a.l - 1) / B, lb = (b.l - 1) / B;
+            if (la != lb) return la < lb;
+            int ra = (a.r - 1) / B, rb = (b.r - 1) / B;
+            if (ra != rb) return (la & 1) ? ra > rb : ra < rb;
+            return (ra & 1) ? a.t > b.t : a.t < b.t;
         });
         V < int > a = initial;
         int l = 1, r = 0, t = 0;
@@ -65,14 +62,10 @@ struct MoModify {
 };
 
 /*
-V < int > cnt, ans; int kinds = 0;
-void add(int x) { if (cnt[x] ++ == 0) ++ kinds; }
-void del(int x) { if (-- cnt[x] == 0) -- kinds; }
-void answer(int id) { ans[id] = kinds; }
-*/
-
-/*
 MoModify mo; mo.init(a); mo.modify(p, x); int id = mo.query(l, r);
-mo.cnt.assign(m + 1, 0); mo.kinds = 0;
-mo.ans.resize(mo.qs.size()); mo.solve();
+V < int > cnt(m + 1), ans(mo.qs.size()); int kinds = 0;
+mo.solve(
+    [&](int x) { if (cnt[x] ++ == 0) kinds ++; },
+    [&](int x) { if (-- cnt[x] == 0) kinds --; },
+    [&](int id) { ans[id] = kinds; });
 */

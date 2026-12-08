@@ -1,32 +1,30 @@
-// O(n) 筛出 1 ~ n 的质数、最小质因子、欧拉函数和莫比乌斯函数。
+// 线性筛 O(n)：筛出 1 ~ n 的质数、最小质因子 lp、欧拉函数 phi 和莫比乌斯函数 mu。
 
 struct Sieve {
     V < int > prime, lp, phi, mu;
+
+    Sieve(int n = 0) { if (n) build(n); }
+
     void build(int n) {
         prime.clear();
-        lp.assign(1ll + n, 0); phi.assign(1ll + n, 0);
-        mu.assign(1ll + n, 0);
+        lp.assign(n + 1, 0); phi.assign(n + 1, 0); mu.assign(n + 1, 0);
         if (n) phi[1] = mu[1] = 1;
-        for (long long i = 2; i <= n; i ++) {
+        for (int i = 2; i <= n; i ++) {
             if (!lp[i]) {
-                lp[i] = i;
-                prime.push_back(i);
-                phi[i] = i - 1;
-                mu[i] = -1;
+                lp[i] = i; prime.push_back(i);
+                phi[i] = i - 1; mu[i] = -1;
             }
             for (int p : prime) {
-                if (p > lp[i] || i * p > n) break;
+                if (p > lp[i] || 1ll * i * p > n) break;
                 lp[i * p] = p;
-                if (i % p == 0)
-                    phi[i * p] = phi[i] * p, mu[i * p] = 0;
-                else
-                    phi[i * p] = phi[i] * (p - 1), mu[i * p] = -mu[i];
+                if (i % p == 0) phi[i * p] = phi[i] * p, mu[i * p] = 0;
+                else phi[i * p] = phi[i] * (p - 1), mu[i * p] = -mu[i];
             }
         }
     }
 };
 
 /*
-Sieve s; s.build(10);
+Sieve s(10);
 int lp = s.lp[6], phi = s.phi[6], mu = s.mu[6];
 */

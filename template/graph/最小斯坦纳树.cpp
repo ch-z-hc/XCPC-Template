@@ -4,7 +4,6 @@
 */
 
 struct Steiner {
-    static const ll inf = 1ll << 62;
     int n = 0;
     V < V < pair < int, ll > > > g;
 
@@ -20,6 +19,8 @@ struct Steiner {
     }
 
     ll solve(const V < int > &terminals) {
+        using pli = pair < ll, int >;
+        const ll inf = 1ll << 62;
         V < int > a = terminals;
         sort(a.begin(), a.end());
         a.erase(unique(a.begin(), a.end()), a.end());
@@ -36,9 +37,7 @@ struct Steiner {
                     if (f[sub][u] < inf - f[other][u])
                         f[mask][u] = min(f[mask][u], f[sub][u] + f[other][u]);
             }
-            priority_queue < pair < ll, int >, V < pair < ll, int > >,
-                                greater < pair < ll, int > > >
-                q;
+            priority_queue < pli, V < pli >, greater < pli > > q;
             for (int u = 1; u <= n; u ++)
                 if (f[mask][u] < inf) q.push({f[mask][u], u});
             while (!q.empty()) {
@@ -58,9 +57,8 @@ struct Steiner {
         return ans == inf ? -1 : ans;
     }
 };
-const ll Steiner::inf;
 
 /*
-Steiner graph; graph.init(n); graph.add_edge(u, v, w);
+Steiner graph(n); graph.add_edge(u, v, w);
 ll ans = graph.solve({1, 3, 5});
 */

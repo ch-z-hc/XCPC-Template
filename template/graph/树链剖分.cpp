@@ -64,14 +64,26 @@ struct HLD {
         return dep[u] < dep[v] ? u : v;
     }
 
-    template < class F > void path(int u, int v, F f) {
+    int kth(int u, int k) {
+        if (k > dep[u]) return 0;
+        while (k > dep[u] - dep[top[u]]) {
+            k -= dep[u] - dep[top[u]] + 1;
+            u = fa[top[u]];
+        }
+        return rev[in[u] - k];
+    }
+
+    int dist(int u, int v) { return dep[u] + dep[v] - 2 * dep[lca(u, v)]; }
+
+    template < class F > void path(int u, int v, F f, bool edge = 0) {
         while (top[u] != top[v]) {
             if (dep[top[u]] < dep[top[v]]) swap(u, v);
             f(in[top[u]], in[u]);
             u = fa[top[u]];
         }
         if (dep[u] > dep[v]) swap(u, v);
-        f(in[u], in[v]);
+        if (!edge) f(in[u], in[v]);
+        else if (in[u] < in[v]) f(in[u] + 1, in[v]);
     }
 };
 

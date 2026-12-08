@@ -1,7 +1,6 @@
 #include "contest_types.hpp"
 #include "../../template/graph/强连通分量.cpp"
 #include "../../template/graph/割点.cpp"
-#include "../../template/graph/桥.cpp"
 #include "../../template/graph/树上启发式合并.cpp"
 #include "../../template/graph/倍增最近公共祖先.cpp"
 #include "../../template/graph/欧拉序最近公共祖先.cpp"
@@ -14,38 +13,20 @@
 #include "../../template/others/树上莫队.cpp"
 #include "../../template/ds/动态树.cpp"
 #include "../../template/graph/点双连通分量.cpp"
-#include "../../template/graph/圆方树.cpp"
-#include "../../template/graph/边双缩点树.cpp"
 #include "../../template/graph/重构树.cpp"
 #include "../../template/graph/长链剖分与祖先查询.cpp"
 #include "../../template/graph/函数图分解与跳跃.cpp"
-#include "../../template/others/博弈状态函数.cpp"
-
-int mo_count = 0, mo_queried = 0, dsu_count = 0, dsu_queried = 0;
-void MoTree::add(int) { mo_count ++; }
-void MoTree::del(int) { mo_count --; }
-void MoTree::answer(int id) {
-    assert(id == 0 && mo_count == n); mo_queried ++;
-}
-void DSUOnTree::add(int) { dsu_count ++; }
-void DSUOnTree::del(int) { dsu_count --; }
-void DSUOnTree::query(int u) {
-    assert(dsu_count == n - u + 1); dsu_queried ++;
-}
 
 // Linux 下先提高栈限制，再验证 200000 点长链。
 int main() {
     const int n = 200000;
     {
         V < int > to(n + 1);
-        V < V < int > > g(n + 1);
-        for (int i = 1; i < n; ++ i) to[i] = i + 1, g[i].push_back(i + 1);
+        for (int i = 1; i < n; ++ i) to[i] = i + 1;
         to[n] = n;
         FuncGraph graph; graph.build(to);
         assert(graph.dep[1] == n - 1 && graph.jump(1, ULLONG_MAX) == n);
         assert(graph.dis(1, n) == n - 1 && graph.dis(n, 1) == -1);
-        V < int > sg; assert(grundy(g, sg) && sg[1] == (n - 1) % 2);
-        g[n].push_back(1); assert(! grundy(g, sg));
     }
     {
         KthAncestor tree(500000);
@@ -67,9 +48,8 @@ int main() {
     {
         VBCC graph(n);
         for (int i = 1; i < n; ++ i) graph.add_edge(i, i + 1);
-        graph.build(); V < V < int > > blocks;
-        for (const auto &part : graph.bcc) blocks.push_back(part.v);
-        auto tree = block_cut_tree(n, blocks);
+        graph.build();
+        auto tree = graph.block_cut_tree();
         assert(int(tree.size()) == 2 * n);
         int edges = 0;
         for (const auto &adj : tree) edges += int(adj.size());
@@ -78,7 +58,7 @@ int main() {
     {
         EBCC graph(n);
         for (int i = 1; i < n; ++ i) graph.add_edge(i, i + 1);
-        graph.build(); auto tree = bridge_tree(graph.cnt, graph.bel, graph.edges);
+        graph.build(); auto tree = graph.bridge_tree();
         assert(int(tree.size()) == n + 1);
         int edges = 0;
         for (const auto &adj : tree) edges += int(adj.size());
@@ -91,8 +71,11 @@ int main() {
             mo.build(root);
             assert(mo.lca(1, n) == root);
             mo.query(1, n);
-            mo_count = mo_queried = 0;
-            mo.solve();
+            int mo_count = 0, mo_queried = 0;
+            mo.solve(
+                [&](int) { mo_count ++; },
+                [&](int) { mo_count --; },
+                [&](int id) { assert(id == 0 && mo_count == n); mo_queried ++; });
             assert(mo_queried == 1);
         }
     }
@@ -114,8 +97,11 @@ int main() {
             lca.build(root);
             assert(lca.lca(1, n) == root);
             assert(lca.dep[1] == root - 1 && lca.dep[n] == n - root);
-            assert(lca.fa[0][root] == 0);
-            for (int j = 1; j < lca.lg; ++ j) assert(lca.fa[j][root] == 0);
+            assert(lca.dist(1, n) == n - 1);
+            assert(lca.kth(1, root - 1) == root && lca.kth(1, root) == 0);
+            assert(lca.kth(n, n - root) == root && lca.kth(n, n - root + 1) == 0);
+            assert(lca.up[0][root] == 0);
+            for (int j = 1; j < lca.lg; ++ j) assert(lca.up[j][root] == 0);
         }
     }
     {
@@ -127,7 +113,7 @@ int main() {
         assert(lca.lca(1, n) == n);
     }
     {
-        Graph g(n + 1);
+        V < V < pair < int, ll > > > g(n + 1);
         for (int i = 1; i < n; ++ i) {
             g[i].push_back({i + 1, 1});
             g[i + 1].push_back({i, 1});
@@ -145,8 +131,8 @@ int main() {
         ebcc.add_edge(n, 1);
         for (int repeat = 0; repeat < 2; ++ repeat) {
             ebcc.build();
-            assert(ebcc.cnt == 1 && ebcc.bcc.size() == 1);
-            assert(int(ebcc.bcc[0].v.size()) == n && int(ebcc.bcc[0].e.size()) == n);
+            assert(ebcc.cnt == 1 && int(ebcc.bcc.size()) == 2);
+            assert(int(ebcc.bcc[1].size()) == n);
             for (int u = 1; u <= n; ++ u) assert(ebcc.bel[u] == 1);
             for (char op : ebcc.is_bridge) assert(! op);
         }
@@ -172,20 +158,25 @@ int main() {
     {
         CutVertex cut(n);
         for (int i = 1; i < n; ++ i) cut.add_edge(i, i + 1);
-        auto ans = cut.find();
+        auto ans = cut.solve();
         assert(int(ans.size()) == n - 2 && ans.front() == 2 && ans.back() == n - 1);
     }
     {
-        Bridge bridge(n);
-        for (int i = 1; i < n; ++ i) bridge.add_edge(i, i, i + 1);
-        assert(int(bridge.find().size()) == n - 1);
+        EBCC bridge(n);
+        for (int i = 1; i < n; ++ i) assert(bridge.add_edge(i, i + 1) == i - 1);
+        bridge.build();
+        assert(count(bridge.is_bridge.begin(), bridge.is_bridge.end(), 1) == n - 1);
     }
     {
         DSUOnTree dsu(n);
         for (int i = 1; i < n; ++ i) dsu.add_edge(i, i + 1);
-        dsu_count = dsu_queried = 0;
-        dsu.build(1);
+        int dsu_count = 0, dsu_queried = 0;
+        dsu.solve(1,
+            [&](int) { dsu_count ++; },
+            [&](int) { dsu_count --; },
+            [&](int u) { assert(dsu_count == n - u + 1); dsu_queried ++; });
         assert(dsu_count == 0 && dsu_queried == n);
+        assert(dsu.in[1] == 1 && dsu.out[1] == n);
     }
     {
         V < V < int > > g(n + 1);
@@ -193,6 +184,6 @@ int main() {
             g[i].push_back(i + 1);
             g[i + 1].push_back(i);
         }
-        assert(tree_hash(g, 1) == tree_hash(g, n));
+        assert(tree_hash(g, 1)[1] == tree_hash(g, n)[n]);
     }
 }

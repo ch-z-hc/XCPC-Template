@@ -48,7 +48,7 @@ def main():
     }
     for source, links, note in rows:
         urls = re.findall(r"\]\((https://[^)]+)\)", links)
-        assert urls or source == "template/others/常用定义.cpp", source
+        assert urls, source
         assert tests.get(source), f"缺少本地测试入口：{source}"
         report["templates"].append({
             "file": source, "sha256": sha((ROOT / source).read_bytes()),

@@ -23,12 +23,12 @@ void check(Dominator &dt, int root) {
     V < int > depth(n + 1), want(n + 1);
     for (int v = 1; v <= n; ++ v)
         for (int u = 1; u <= n; ++ u) depth[v] += dom[u][v];
-    want[root] = root;
     for (int v = 1; v <= n; ++ v) if (v != root && reach[v])
         for (int u = 1; u <= n; ++ u)
             if (u != v && dom[u][v] && depth[u] > depth[want[v]]) want[v] = u;
     dt.build(root);
     assert(dt.idom == want);
+    for (int v = 1; v <= n; ++ v) assert(bool(dt.dfn[v]) == bool(reach[v]));
     V < int > seen(n + 1);
     for (int u = 1; u <= n; ++ u) for (int v : dt.tree[u]) {
         assert(v != root && dt.idom[v] == u);
@@ -54,6 +54,7 @@ int main() {
     Dominator chain(2000);
     for (int i = 1; i < chain.n; ++ i) chain.add_edge(i, i + 1);
     chain.build(1);
+    assert(chain.idom[1] == 0 && chain.dfn[1] == 1);
     for (int i = 2; i <= chain.n; ++ i) assert(chain.idom[i] == i - 1);
     cout << "dominator random tests passed\n";
 }

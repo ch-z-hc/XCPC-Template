@@ -3,7 +3,6 @@
 #include "../../template/ds/区间集合与最小未出现数.cpp"
 #include "../../template/graph/函数图分解与跳跃.cpp"
 #include "../../template/others/最长上升子序列与方案.cpp"
-#include "../../template/others/博弈状态函数.cpp"
 #include "../../template/string/二维哈希.cpp"
 
 void check_segtree(mt19937 &rng) {
@@ -142,44 +141,13 @@ void check_lis(mt19937 &rng) {
     assert(lis(V < int > {0}).empty());
 }
 
-void check_sg(mt19937 &rng) {
-    for (int rep = 0; rep < 2000; ++ rep) {
-        int n = 1 + int(rng() % 15);
-        V < int > order(n); iota(order.begin(), order.end(), 1);
-        shuffle(order.begin(), order.end(), rng);
-        V < V < int > > g(n + 1);
-        for (int i = 0; i < n; ++ i) for (int j = i + 1; j < n; ++ j)
-            if (rng() % 3 == 0) g[order[i]].push_back(order[j]);
-        V < int > sg; assert(grundy(g, sg));
-        V < V < bool > > win(n + 1, V < bool > (n + 1));
-        for (int i = n - 1; i >= 0; -- i) for (int j = n - 1; j >= 0; -- j) {
-            int u = order[i], v = order[j]; bool value = false;
-            for (int x : g[u]) value = value || ! win[x][v];
-            for (int y : g[v]) value = value || ! win[u][y];
-            win[u][v] = value;
-            assert(bool(sg[u] ^ sg[v]) == value);
-        }
-        for (int u = 1; u <= n; ++ u) {
-            set < int > values;
-            for (int v : g[u]) values.insert(sg[v]);
-            int mex = 0; while (values.count(mex)) ++ mex;
-            assert(sg[u] == mex);
-        }
-        g[order.back()].push_back(order.back()); assert(! grundy(g, sg));
-    }
-    V < int > sg;
-    assert(grundy({{}}, sg) && sg.size() == 1);
-    assert(! grundy({{}, {2}, {1}, {}}, sg));
-    assert((grundy({{}, {2, 2}, {}}, sg) && sg == V < int > {0, 1, 0}));
-}
-
 ll direct_hash(const V < string > &a, int x1, int y1, int x2, int y2, ll mod) {
     ll ans = 0;
     for (int i = x1; i <= x2; ++ i) {
         ll row = 0;
         for (int j = y1; j <= y2; ++ j)
-            row = (row * Hash2D::Table::by + static_cast < unsigned char > (a[i][j]) + 1) % mod;
-        ans = (ans * Hash2D::Table::bx + row) % mod;
+            row = (row * 972663749LL + static_cast < unsigned char > (a[i][j]) + 1) % mod;
+        ans = (ans * 911382323LL + row) % mod;
     }
     return ans;
 }
@@ -212,6 +180,6 @@ void check_hash(mt19937 &rng) {
 int main() {
     mt19937 rng(261011);
     check_segtree(rng); check_intervals(rng); check_functional(rng);
-    check_lis(rng); check_sg(rng); check_hash(rng);
-    cout << "PASS: segment search, intervals, functional graph, LIS, SG, 2D hash\n";
+    check_lis(rng); check_hash(rng);
+    cout << "PASS: segment search, intervals, functional graph, LIS, 2D hash\n";
 }

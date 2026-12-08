@@ -24,7 +24,7 @@ ll bsgs(ll a, ll b, ll mod) {
     a = (a % mod + mod) % mod; b = (b % mod + mod) % mod;
     ll m = ll(sqrtl(mod)) + 1, cur = 1;
     unordered_map < ll, ll > pos;
-    pos.reserve(size_t(m * 2));
+    pos.reserve(m * 2);
     for (ll j = 0; j < m; j ++) {
         pos.emplace(cur, j);
         cur = cur * a % mod;

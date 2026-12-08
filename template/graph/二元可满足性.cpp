@@ -22,6 +22,7 @@ struct SAT {
         g[b ^ 1].push_back(a);
     }
 
+    void imply(int u, bool x, int v, bool y) { add(u, !x, v, y); }
     void force(int u, bool x) { add(u, x, u, x); }
 
     void dfs(int u) {
@@ -36,7 +37,7 @@ struct SAT {
         }
         if (low[u] != dfn[u]) return;
         ++ cnt;
-        while (true) {
+        while (1) {
             int v = stk.back(); stk.pop_back();
             bel[v] = cnt;
             vis[v] = 0;

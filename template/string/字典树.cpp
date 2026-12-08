@@ -1,57 +1,48 @@
 /*
-小写字母串的前缀和整串计数，均含重复项，允许空串。插入和查询 O(串长)。
-根为 1，空儿子为 0。find 返回前缀节点，空串返回根，前缀不存在返回 0。
+小写字母字典树，维护前缀和整串计数（含重复），允许空串。操作 O(|s|)。
+根为 1，空儿子为 0。insert 返回终点节点；find 不存在返回 0。
 */
 
 struct Trie {
     struct Node {
-        array < int, 26 > ch{};
-        int cnt = 0, end = 0;
+        int ch[26]{}, cnt = 0, end = 0;
     };
 
     V < Node > tr;
 
     Trie() { clear(); }
-    void clear() { tr.assign(2, Node{}); }
+    void clear() { tr.assign(2, {}); }
 
-    void insert(const string &s) {
+    int insert(const string &s) {
         int u = 1;
         tr[u].cnt ++;
         for (char c : s) {
             int x = c - 'a';
             if (!tr[u].ch[x]) {
                 tr[u].ch[x] = int(tr.size());
-                tr.emplace_back();
+                tr.push_back({});
             }
             u = tr[u].ch[x];
             tr[u].cnt ++;
         }
         tr[u].end ++;
+        return u;
     }
 
     int find(const string &s) {
         int u = 1;
         for (char c : s) {
-            int x = c - 'a';
-            if (!tr[u].ch[x]) return 0;
-            u = tr[u].ch[x];
+            u = tr[u].ch[c - 'a'];
+            if (!u) return 0;
         }
         return u;
     }
 
-    int prefix(const string &s) {
-        int u = find(s);
-        return tr[u].cnt;
-    }
-
-    int count(const string &s) {
-        int u = find(s);
-        return tr[u].end;
-    }
+    int prefix(const string &s) { return tr[find(s)].cnt; }
+    int count(const string &s) { return tr[find(s)].end; }
 };
 
 /*
-Trie trie; trie.clear();
-trie.insert("aba"); int node = trie.find("ab");
+Trie trie; int node = trie.insert("aba");
 int pre = trie.prefix("ab"), exact = trie.count("ab");
 */

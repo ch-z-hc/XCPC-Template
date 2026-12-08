@@ -30,7 +30,7 @@ struct HullQuery {
             lo.push_back(q); hi.push_back(q);
         }
         h = lo;
-        for (int i = (int)hi.size() - 2; i > 0; i --) h.push_back(hi[i]);
+        for (int i = int(hi.size()) - 2; i > 0; i --) h.push_back(hi[i]);
     }
 
     bool query(ll a, ll b, ll &ans) {
@@ -41,9 +41,9 @@ struct HullQuery {
             ans = max(p.front().dot(q), p.back().dot(q));
             return 1;
         }
-        int l = 0, r = (int)p.size() - 1;
+        int l = 0, r = int(p.size()) - 1;
         while (l < r) {
-            int mid = (l + r) >> 1;
+            int mid = (l + r) / 2;
             if (p[mid].dot(q) < p[mid + 1].dot(q)) l = mid + 1;
             else r = mid;
         }
@@ -67,7 +67,7 @@ struct HullQuery {
         if (!d2) return on_seg(h[0], h[n - 1], p);
         int l = 1, r = n - 1;
         while (r - l > 1) {
-            int mid = (l + r) >> 1;
+            int mid = (l + r) / 2;
             if (turn(h[0], h[mid], p) >= 0) l = mid;
             else r = mid;
         }

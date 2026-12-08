@@ -50,7 +50,7 @@ int main() {
             for (int a = 0; a < int(q.size()); a ++)
                 for (int b = a + 1; b <= int(q.size()); b ++)
                     if (s.find(q.substr(a, b - a)) != string::npos) best = max(best, b - a);
-            assert(best == bi.lcs(q));
+            assert(best == bi.sam.lcs(q));
         }
         PalPartition pal;
         pal.build(s); pal.build(s);
@@ -64,7 +64,7 @@ int main() {
         }
         assert(dp == pal.cut);
         auto &tr = pal.pam.tr;
-        for (int u = 3; u < int(tr.size()); u ++) {
+        for (int u = 2; u < int(tr.size()); u ++) {
             int v = tr[u].fail;
             while (tr[v].len > tr[u].len / 2) v = tr[v].fail;
             assert(pal.half[u] == v);

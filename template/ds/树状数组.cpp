@@ -1,25 +1,21 @@
-// 下标从 1 开始，add 的位置须在 [1, n] 内。init(n) 重置为全 0。
+// 下标从 1 开始，add 位置须在 [1, n] 内。kth 要求各项非负且 k > 0，无解返回 -1。
 
 struct Fenwick {
     int n = 0;
     V < ll > tr;
 
-    Fenwick(int n = 0) { init(n); }
+    Fenwick(int n_ = 0) { init(n_); }
     Fenwick(const V < ll > &a) { init(a); }
 
     void init(int n_) {
-        n = n_; tr.assign(1ll + n, 0);
+        n = max(0, n_);
+        tr.assign(n + 1, 0);
     }
 
     void init(const V < ll > &a) {
-        if (&a == &tr) {
-            V < ll > b = a;
-            init(b);
-            return;
-        }
-        init(a.empty() ? 0 : int(a.size() - 1));
+        tr = a;
+        n = max(0, int(tr.size()) - 1);
         for (ll i = 1; i <= n; i ++) {
-            tr[i] += a[i];
             ll p = i + (i & -i);
             if (p <= n) tr[p] += tr[i];
         }
@@ -31,15 +27,25 @@ struct Fenwick {
 
     ll query(int x) {
         ll ans = 0;
-        for (; x; x -= x & -x) ans += tr[x];
+        for (int i = min(x, n); i > 0; i -= i & -i) ans += tr[i];
         return ans;
     }
 
     ll query(int l, int r) { return l <= r ? query(r) - query(l - 1) : 0; }
+
+    int kth(ll k) {
+        if (k <= 0) return -1;
+        int pos = 0;
+        for (int bit = 1 << __lg(max(1, n)); bit; bit >>= 1)
+            if (pos + bit <= n && tr[pos + bit] < k)
+                pos += bit, k -= tr[pos];
+        return pos < n ? pos + 1 : -1;
+    }
 };
 
 /*
-Fenwick bit; bit.init({0, 2, 5}); bit.add(1, 3);
-ll pre = bit.query(1), sum = bit.query(1, 2);
-Fenwick empty; empty.init(2); ll zero = empty.query(2);
+Fenwick bit({0, 3, 1, 4});
+bit.add(2, 5);
+ll pre = bit.query(2), sum = bit.query(2, 3);
+int pos = bit.kth(4);
 */

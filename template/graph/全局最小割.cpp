@@ -4,13 +4,13 @@
 */
 
 struct MinCut {
-    int n;
+    int n = 0;
     V < V < ll > > g;
 
-    MinCut(int n = 0) { init(n); }
+    MinCut(int n_ = 0) { init(n_); }
 
-    void init(int n) {
-        this->n = n;
+    void init(int n_) {
+        n = n_;
         g.assign(n + 1, V < ll >(n + 1));
     }
 
@@ -30,7 +30,7 @@ struct MinCut {
 
         while (id.size() > 1) {
             V < ll > dis(n + 1);
-            V < bool > vis(n + 1);
+            V < char > vis(n + 1);
             int pre = 0;
             for (int i = 0; i < int(id.size()); i ++) {
                 int u = 0;

@@ -1,14 +1,12 @@
 /*
-整数卷积可用浮点 FFT，精确模卷积用三模 NTT。低次系数在前，变换长度 n 为 2 的幂，时间 O(n log n)。
-浮点版建议 n <= 2^20 且 min(|a|, |b|) * max|a[i]| * max|b[i]| <= 10^12，精度依赖平台。
-精确版支持负系数和任意正 int 模数，要求补长后 n <= 2^21。
+复数 FFT 与任意正 int 模数拆系数卷积（MTT），低次在前，O(n log n)。
+fft_mul 适合一般整数卷积；conv_mod 使用 15 位拆分支持负系数与任意正 int 模数（建议长度 <= 2^18）。
 */
 
 typedef long double ld;
-
 using Complex = complex < ld >;
 
-void fft(V < Complex > &a, bool inv = false) {
+void fft(V < Complex > &a, bool inv = 0) {
     int n = int(a.size());
     if (inv && n > 1) reverse(a.begin() + 1, a.end());
     for (int i = 1, j = 0; i < n; i ++) {
@@ -19,24 +17,21 @@ void fft(V < Complex > &a, bool inv = false) {
     }
     static V < Complex > roots{0, 1};
     for (int k = int(roots.size()); k < n; k *= 2) {
-        Complex w = polar(1.L, acos(-1.L) / k);
+        Complex w = polar(1.L, acosl(-1) / k);
         roots.resize(2 * k);
         for (int j = k / 2; j < k; j ++) {
             roots[2 * j] = roots[j];
             roots[2 * j + 1] = roots[j] * w;
         }
     }
-    for (int k = 1; k < n; k *= 2) {
-        for (int l = 0; l < n; l += 2 * k) {
+    for (int k = 1; k < n; k *= 2)
+        for (int l = 0; l < n; l += 2 * k)
             for (int j = 0; j < k; j ++) {
                 Complex x = a[l + j], y = a[l + k + j] * roots[k + j];
                 a[l + j] = x + y;
                 a[l + k + j] = x - y;
             }
-        }
-    }
-    if (inv)
-        for (auto &x : a) x /= n;
+    if (inv) for (auto &x : a) x /= n;
 }
 
 V < ll > fft_mul(const V < ll > &a, const V < ll > &b) {
@@ -48,84 +43,49 @@ V < ll > fft_mul(const V < ll > &a, const V < ll > &b) {
     for (int i = 0; i < int(b.size()); i ++) y[i] = b[i];
     fft(x); fft(y);
     for (int i = 0; i < n; i ++) x[i] *= y[i];
-    fft(x, true);
+    fft(x, 1);
     V < ll > ans(m);
     for (int i = 0; i < m; i ++) ans[i] = llround(x[i].real());
     return ans;
 }
 
-struct ModConv {
-    static int power(int a, int b, int mod) {
-        int ans = 1;
-        for (; b; b >>= 1, a = 1ll * a * a % mod)
-            if (b & 1) ans = 1ll * ans * a % mod;
-        return ans;
-    }
-
-    static void ntt(V < int > &a, int mod, bool inv = false) {
-        int n = int(a.size());
-        for (int i = 1, j = 0; i < n; i ++) {
-            int bit = n >> 1;
-            for (; j & bit; bit >>= 1) j ^= bit;
-            j ^= bit;
-            if (i < j) swap(a[i], a[j]);
-        }
-        for (int len = 2; len <= n; len <<= 1) {
-            int wn = power(3, (mod - 1) / len, mod);
-            if (inv) wn = power(wn, mod - 2, mod);
-            for (int l = 0; l < n; l += len) {
-                ll w = 1;
-                for (int i = 0; i < len / 2; i ++, w = w * wn % mod) {
-                    int x = a[l + i], y = w * a[l + i + len / 2] % mod;
-                    a[l + i] = x + y;
-                    if (a[l + i] >= mod) a[l + i] -= mod;
-                    a[l + i + len / 2] = x - y;
-                    if (a[l + i + len / 2] < 0) a[l + i + len / 2] += mod;
-                }
-            }
-        }
-        if (inv) {
-            int v = power(n, mod - 2, mod);
-            for (int &x : a) x = 1ll * x * v % mod;
-        }
-    }
-
-    static V < int > mul(const V < int > &a, const V < int > &b, int mod) {
-        int m = int(a.size() + b.size() - 1), n = 1;
-        while (n < m) n <<= 1;
-        V < int > x(n), y(n);
-        for (int i = 0; i < int(a.size()); i ++) x[i] = a[i] % mod;
-        for (int i = 0; i < int(b.size()); i ++) y[i] = b[i] % mod;
-        ntt(x, mod); ntt(y, mod);
-        for (int i = 0; i < n; i ++) x[i] = 1ll * x[i] * y[i] % mod;
-        ntt(x, mod, true);
-        x.resize(m);
-        return x;
-    }
-};
-
 V < int > conv_mod(const V < ll > &a, const V < ll > &b, int mod) {
-    assert(mod >= 1);
     if (a.empty() || b.empty()) return {};
-    assert(a.size() + b.size() - 1 <= (1 << 21));
-    V < int > x(a.size()), y(b.size());
-    for (int i = 0; i < int(a.size()); i ++) x[i] = (a[i] % mod + mod) % mod;
-    for (int i = 0; i < int(b.size()); i ++) y[i] = (b[i] % mod + mod) % mod;
-    const int p = 998244353, q = 1004535809, r = 469762049;
-    V < int > c = ModConv::mul(x, y, p);
-    V < int > d = ModConv::mul(x, y, q), e = ModConv::mul(x, y, r);
-    ll v = ModConv::power(p, q - 2, q);
-    ll w = ModConv::power(1ll * p * q % r, r - 2, r);
-    for (int i = 0; i < int(c.size()); i ++) {
-        ll t = (d[i] - c[i] + q) * v % q;
-        ll u = (e[i] - (c[i] + 1ll * p * t) % r + r) * w % r;
-        c[i] = (c[i] + 1ll * p * t % mod + (1ll * p * q % mod) * u % mod) % mod;
+    int len = int(a.size() + b.size() - 1), n = 1, base = 1 << 15;
+    while (n < len) n <<= 1;
+    auto pack = [&](const V < ll > &v) {
+        V < Complex > f(n);
+        for (int i = 0; i < int(v.size()); i ++) {
+            int x = int(v[i] % mod);
+            if (x < 0) x += mod;
+            f[i] = Complex(x % base, x / base);
+        }
+        fft(f);
+        return f;
+    };
+    auto x = pack(a), y = pack(b);
+    V < Complex > ends(n), mid(n);
+    for (int i = 0; i < n; i ++) {
+        int j = (n - i) % n;
+        Complex lo = (x[i] + conj(x[j])) * 0.5L;
+        Complex hi = (x[i] - conj(x[j])) * Complex(0, -0.5L);
+        Complex u = (y[i] + conj(y[j])) * 0.5L;
+        Complex v = (y[i] - conj(y[j])) * Complex(0, -0.5L);
+        ends[i] = lo * u + Complex(0, 1) * hi * v;
+        mid[i] = hi * u + lo * v;
     }
-    return c;
+    fft(ends, 1); fft(mid, 1);
+    V < int > ans(len);
+    for (int i = 0; i < len; i ++) {
+        ll hi = llround(ends[i].imag()) % mod;
+        ll md = llround(mid[i].real()) % mod;
+        ll lo = llround(ends[i].real()) % mod;
+        ans[i] = int(((hi * base + md) % mod * base + lo) % mod);
+    }
+    return ans;
 }
 
 /*
-V < Complex > v{1, 2, 3, 0}; fft(v); fft(v, true);
-V < ll > a{1, -2, 3}, b{4, 5};
-auto c = fft_mul(a, b); auto d = conv_mod(a, b, 1000000007);
+auto prod = fft_mul({1, 2}, {3, 4});
+auto c = conv_mod({1, -2}, {3, 4}, 1000000007);
 */

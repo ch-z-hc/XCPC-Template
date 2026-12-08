@@ -4,7 +4,10 @@ struct Cartesian {
     int root = 0;
     V < int > ls, rs, fa;
 
-    void build(const V < ll > &a) {
+    Cartesian() {}
+    template < class T > Cartesian(const V < T > &a) { build(a); }
+
+    template < class T > void build(const V < T > &a) {
         int n = int(a.size()) - 1;
         ls.assign(n + 1, 0); rs.assign(n + 1, 0);
         fa.assign(n + 1, 0);
@@ -29,6 +32,5 @@ struct Cartesian {
 };
 
 /*
-Cartesian tree;
-tree.build(a);
+Cartesian tree(a);
 */

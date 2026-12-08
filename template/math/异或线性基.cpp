@@ -1,62 +1,76 @@
 /*
-维护低 63 位的异或线性基，0 <= x < 2^63。插入、判可表示和最大异或 O(63)，第 k 小 O(63²)。
-kth 按不同异或值从小到大编号，k 从 0 数，包含空集的 0。无此项返回 false，成功时写入 ans。
+63 位异或线性基（0 <= x < 2^63），rk 为基的秩。
+插入、查询、最大/最小异或 O(63)，合并 O(63²)。
+查第 k 小前先调用 rebuild()（O(63²)），之后每次 kth(k, ans) O(63)，k 从 0 数含 0，无解返回 0。
 */
-
-typedef unsigned long long ull;
 
 struct Basis {
     array < ull, 63 > p{};
+    V < ull > d;
+    int rk = 0;
 
-    void clear() { p.fill(0); }
+    void clear() { p.fill(0); d.clear(); rk = 0; }
+
     bool insert(ull x) {
         for (int i = 62; i >= 0; i --)
-            if (x >> i & 1ULL) {
-                if (p[i])
-                    x ^= p[i];
-                else {
-                    p[i] = x;
-                    return true;
-                }
+            if (x >> i & 1ull) {
+                if (p[i]) x ^= p[i];
+                else { p[i] = x; rk ++; return 1; }
             }
-        return false;
+        return 0;
     }
+
+    void merge(const Basis &o) {
+        for (int i = 62; i >= 0; i --)
+            if (o.p[i]) insert(o.p[i]);
+    }
+
     bool contains(ull x) {
         for (int i = 62; i >= 0; i --)
-            if (x >> i & 1ULL) {
-                if (!p[i]) return false;
+            if (x >> i & 1ull) {
+                if (!p[i]) return 0;
                 x ^= p[i];
             }
-        return true;
+        return 1;
     }
+
     ull max_xor(ull x = 0) {
         for (int i = 62; i >= 0; i --) x = max(x, x ^ p[i]);
         return x;
     }
 
-    bool kth(ull k, ull &ans) {
+    ull min_xor(ull x = 0) {
+        if (!x) {
+            for (int i = 0; i < 63; i ++) if (p[i]) return p[i];
+            return 0;
+        }
+        for (int i = 62; i >= 0; i --) x = min(x, x ^ p[i]);
+        return x;
+    }
+
+    void rebuild() {
         auto a = p;
-        int n = 0;
+        d.clear();
         for (int i = 0; i < 63; i ++)
             if (a[i]) {
                 for (int j = 0; j < i; j ++)
-                    if (a[i] >> j & 1ULL) a[i] ^= a[j];
-                n ++;
+                    if (a[i] >> j & 1ull) a[i] ^= a[j];
+                d.push_back(a[i]);
             }
-        if (k >= (1ULL << n)) return false;
+    }
+
+    bool kth(ull k, ull &ans) {
+        if (int(d.size()) != rk) rebuild();
+        if (k >= (1ull << rk)) return 0;
         ans = 0;
-        for (int i = 0, j = 0; i < 63; i ++)
-            if (a[i]) {
-                if (k >> j & 1ULL) ans ^= a[i];
-                j ++;
-            }
-        return true;
+        for (int i = 0; i < rk; i ++)
+            if (k >> i & 1ull) ans ^= d[i];
+        return 1;
     }
 };
 
 /*
-Basis base; base.clear();
-bool independent = base.insert(5); base.insert(3);
-bool has = base.contains(6); ull largest = base.max_xor(0);
-ull x; if (base.kth(1, x)) cout << x;
+Basis base; base.insert(5); base.insert(3);
+ull hi = base.max_xor(), lo = base.min_xor(), x;
+if (base.kth(1, x)) cout << x;
 */

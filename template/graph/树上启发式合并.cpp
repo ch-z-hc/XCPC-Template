@@ -1,82 +1,66 @@
 /*
-离线统计各点子树。按题意填写 add、del、query，增删互逆，查询时恰好保留整棵子树。
-建树前清空统计量，结束时状态恢复为空。共 O(n log n) 次增删、n 次查询，长链注意递归栈。
-文件尾第一段替换结构体中的 3 个成员声明，示例统计子树颜色数。颜色先离散到 1 ~ m，按顶点读 ans。
+树上启发式合并（DSU on Tree），1-based 闭区间 DFS 序 [in[u], out[u]]。
+增删回调传顶点，互逆，调用 query(u) 时恰好保留 u 整棵子树。共 O(n log n) 次增删、n 次查询。
 */
 
 struct DSUOnTree {
-    int n = 0;
+    int n = 0, tim = 0;
     V < V < int > > g;
     V < int > siz, son, in, out, ord;
 
-    void add(int u);
-    void del(int u);
-    void query(int u);
-
-    DSUOnTree(int n = 0) { init(n); }
+    DSUOnTree(int n_ = 0) { init(n_); }
 
     void init(int n_) {
-        n = n_;
+        n = n_; tim = 0;
         g.assign(n + 1, {});
         siz.assign(n + 1, 0); son.assign(n + 1, 0);
         in.assign(n + 1, 0); out.assign(n + 1, 0);
-        ord.clear();
-        ord.reserve(n);
+        ord.assign(n + 1, 0);
     }
 
     void add_edge(int u, int v) {
-        g[u].push_back(v);
-        g[v].push_back(u);
-    }
-
-    void build(int root = 1) {
-        ord.clear();
-        fill(siz.begin(), siz.end(), 0);
-        fill(son.begin(), son.end(), 0);
-        dfs_size(root, 0);
-        dfs(root, 0, false);
+        g[u].push_back(v); g[v].push_back(u);
     }
 
     void dfs_size(int u, int fa) {
-        in[u] = int(ord.size());
-        ord.push_back(u);
-        siz[u] = 1;
+        in[u] = ++ tim; ord[tim] = u;
+        siz[u] = 1; son[u] = 0;
         for (int v : g[u])
             if (v != fa) {
                 dfs_size(v, u);
                 siz[u] += siz[v];
-                if (!son[u] || siz[v] > siz[son[u]]) son[u] = v;
+                if (siz[v] > siz[son[u]]) son[u] = v;
             }
-        out[u] = int(ord.size());
+        out[u] = tim;
     }
 
-    void dfs(int u, int fa, bool keep) {
-        for (int v : g[u])
-            if (v != fa && v != son[u]) dfs(v, u, false);
-
-        if (son[u]) dfs(son[u], u, true);
-
-        for (int v : g[u])
-            if (v != fa && v != son[u])
-                for (int i = in[v]; i < out[v]; i ++) add(ord[i]);
-        add(u);
-        query(u);
-
-        if (!keep)
-            for (int i = in[u]; i < out[u]; i ++) del(ord[i]);
+    template < class A, class D, class Q >
+    void solve(int root, A add, D del, Q query) {
+        if (!n) return;
+        tim = 0;
+        dfs_size(root, 0);
+        auto dfs = [&](auto &&self, int u, int fa, bool keep) -> void {
+            for (int v : g[u])
+                if (v != fa && v != son[u]) self(self, v, u, 0);
+            if (son[u]) self(self, son[u], u, 1);
+            for (int v : g[u])
+                if (v != fa && v != son[u])
+                    for (int i = in[v]; i <= out[v]; i ++) add(ord[i]);
+            add(u);
+            query(u);
+            if (!keep)
+                for (int i = in[u]; i <= out[u]; i ++) del(ord[i]);
+        };
+        dfs(dfs, root, 0, 0);
     }
 };
 
 /*
-V < int > color, cnt, ans; int kinds = 0;
-void add(int u) { if (cnt[color[u]] ++ == 0) ++ kinds; }
-void del(int u) { if (-- cnt[color[u]] == 0) -- kinds; }
-void query(int u) { ans[u] = kinds; }
-*/
-
-/*
-DSUOnTree dsu; dsu.init(n);
+DSUOnTree dsu(n);
 for (auto [u, v] : edges) dsu.add_edge(u, v);
-dsu.color = color; dsu.cnt.assign(m + 1, 0); dsu.kinds = 0;
-dsu.ans.resize(n + 1); dsu.build(1);
+V < int > cnt(m + 1), ans(n + 1); int kinds = 0;
+dsu.solve(1,
+    [&](int u) { if (cnt[color[u]] ++ == 0) kinds ++; },
+    [&](int u) { if (-- cnt[color[u]] == 0) kinds --; },
+    [&](int u) { ans[u] = kinds; });
 */

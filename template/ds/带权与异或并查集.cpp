@@ -1,10 +1,8 @@
 /*
-维护点对的差值或异或约束，操作均摊 O(α(n))。差值累加须放入 ll。
-merge(u, v, w) 约束 value[v] - value[u] 或 value[u] ^ value[v] 等于 w。
-约束矛盾时 merge 返回 false，两点不连通时 query 返回 false。
+带权与异或并查集，点从 1 编号。初始化 O(n)，其余操作近似 O(1)。
+WDSU 维护 a[v] - a[u] = w；XDSU 维护 a[u] ^ a[v] = w。
+merge 在已有关系矛盾时返回 0；query 在未连通时返回 0。
 */
-
-typedef unsigned long long ull;
 
 struct WDSU {
     V < int > fa, siz;
@@ -25,24 +23,22 @@ struct WDSU {
         return fa[u];
     }
 
+    bool same(int u, int v) { return find(u) == find(v); }
+
     bool merge(int u, int v, ll w) {
         int a = find(u), b = find(v);
         if (a == b) return dis[v] - dis[u] == w;
-        ll d = w + dis[u] - dis[v];
-        if (siz[a] < siz[b]) {
-            fa[a] = b; dis[a] = -d;
-            siz[b] += siz[a];
-        } else {
-            fa[b] = a; dis[b] = d;
-            siz[a] += siz[b];
-        }
+        ll d = dis[u] + w - dis[v];
+        if (siz[a] < siz[b]) swap(a, b), d = -d;
+        fa[b] = a; dis[b] = d;
+        siz[a] += siz[b];
         return 1;
     }
 
     bool query(int u, int v, ll &ans) {
-        if (find(u) != find(v)) return false;
+        if (find(u) != find(v)) return 0;
         ans = dis[v] - dis[u];
-        return true;
+        return 1;
     }
 };
 
@@ -65,6 +61,8 @@ struct XDSU {
         return fa[u];
     }
 
+    bool same(int u, int v) { return find(u) == find(v); }
+
     bool merge(int u, int v, ull w) {
         int a = find(u), b = find(v);
         if (a == b) return (dis[u] ^ dis[v]) == w;
@@ -76,17 +74,15 @@ struct XDSU {
     }
 
     bool query(int u, int v, ull &ans) {
-        if (find(u) != find(v)) return false;
+        if (find(u) != find(v)) return 0;
         ans = dis[u] ^ dis[v];
-        return true;
+        return 1;
     }
 };
 
 /*
-WDSU d; d.init(3); bool ok = d.merge(1, 2, 7);
+WDSU d(3); bool ok = d.merge(1, 2, 7);
 ll w; if (d.query(1, 2, w)) cout << w;
-int root = d.find(1);
-XDSU x; x.init(3); x.merge(1, 2, 5);
+XDSU x(3); x.merge(1, 2, 5);
 ull v; if (x.query(1, 2, v)) cout << v;
-int xr = x.find(1);
 */

@@ -10,8 +10,8 @@ j 使用展开下标，取点时才对 n 取模。
 struct NestedHull {
     V < int > left, right, l, r;
 
-    void build(V < P > p, V < P > q) {
-        int n = p.size(), m = q.size();
+    void build(const V < P > &p, const V < P > &q) {
+        int n = int(p.size()), m = int(q.size());
         left.resize(n); right.resize(n);
         l.resize(2 * n); r.resize(2 * n);
         int a = 0, b = 0;
@@ -28,15 +28,14 @@ struct NestedHull {
         int j = 1;
         for (int i = 0; i < n; i ++) {
             j = max(j, i + 1);
-            while (j + 1 < i + n && cross(p[i], p[(j + 1) % n], q[left[i]]) >= 0)
-                ++ j;
+            while (j + 1 < i + n && cross(p[i], p[(j + 1) % n], q[left[i]]) >= 0) j ++;
             r[i] = j;
             r[i + n] = j + n;
         }
         j = 1;
         for (int i = 0; i < n; i ++) {
             j = max(j, i + 1);
-            while (r[j] < i + n) ++ j;
+            while (r[j] < i + n) j ++;
             l[i] = j;
             l[i + n] = j + n;
         }

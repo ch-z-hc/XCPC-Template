@@ -1,27 +1,25 @@
 #include "../contest_types.hpp"
 #include "../../../template/ds/李超线段树.cpp"
 
-// P4097 输入适配；另支持 exact 模式验证大整数端点，不含在线解码。
-int main(int argc, char **argv) {
+// 动态开点纯整数李超树验证入口：首行 L R q；
+// 0 x 查询；1 k b 插直线；2 l r k b 插线段。
+int main() {
     ios::sync_with_stdio(0); cin.tie(0);
-    bool exact = argc == 2 && string(argv[1]) == "exact";
-    int n, last = 0; cin >> n;
-    LiChao tree(exact ? -20 : 1, exact ? 20 : 39989);
-    while (n --) {
+    ll L, R; int q;
+    if (!(cin >> L >> R >> q)) return 0;
+    LiChao tree(L, R);
+    while (q --) {
         int op; cin >> op;
         if (op == 0) {
-            int x; cin >> x;
-            if (! exact) x = (x + last - 1) % 39989 + 1;
-            last = tree.query_id(x); cout << last << '\n';
+            ll x; cin >> x;
+            cout << tree.query(x) << '\n';
+        } else if (op == 1) {
+            ll k, b; cin >> k >> b;
+            tree.add_line(k, b);
         } else {
-            int x0, x1; long long y0, y1; cin >> x0 >> y0 >> x1 >> y1;
-            if (! exact) {
-                x0 = (x0 + last - 1) % 39989 + 1;
-                x1 = (x1 + last - 1) % 39989 + 1;
-                y0 = (y0 + last - 1) % 1000000000 + 1;
-                y1 = (y1 + last - 1) % 1000000000 + 1;
-            }
-            tree.add_seg(x0, y0, x1, y1);
+            ll l, r, k, b; cin >> l >> r >> k >> b;
+            tree.add_seg(l, r, k, b);
         }
     }
+    return 0;
 }

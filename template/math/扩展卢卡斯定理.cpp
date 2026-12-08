@@ -22,8 +22,8 @@ struct ExLucas {
     void add(int p, int q) {
         a.push_back({p, q, {}});
         Factor &b = a.back();
-        b.fac.assign(size_t(q) + 1, 1);
-        for (ll i = 1; i <= q; i ++) {
+        b.fac.assign(q + 1, 1);
+        for (int i = 1; i <= q; i ++) {
             b.fac[i] = b.fac[i - 1];
             if (i % p) b.fac[i] = b.fac[i] * i % q;
         }

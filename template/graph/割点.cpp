@@ -32,7 +32,7 @@ struct CutVertex {
         }
         if (fa == 0 && cnt > 1) is_cut[u] = 1;
     }
-    V < int > find() {
+    V < int > solve() {
         tim = 0;
         fill(dfn.begin(), dfn.end(), 0);
         fill(low.begin(), low.end(), 0);
@@ -49,5 +49,5 @@ struct CutVertex {
 /*
 CutVertex cut; cut.init(n);
 cut.add_edge(u, v);
-V < int > ans = cut.find();
+V < int > ans = cut.solve();
 */

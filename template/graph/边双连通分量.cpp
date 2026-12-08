@@ -1,45 +1,37 @@
 /*
-无向图边双分解，O(n + m)，允许重边。分量从 1 编号，桥标记按原边从 0 编号。
-分量 id 的点及非桥边存于 bcc[id - 1]，is_bridge[e] 标记原边 e。
+无向图边双连通分量、桥与边双缩点树，O(n + m)，允许重边与自环。
+边号 0-based（由 add_edge 返回），is_bridge[id] 标记桥。分量与 bcc 均 1-based（1 ~ cnt）。
+bridge_tree() 返回边双缩点后的森林（1 ~ cnt），邻接表存 {目标分量, 原桥边号}。
 */
 
 struct EBCC {
-    struct Block {
-        V < int > v, e;
-    };
-
-    int n = 0, tim = 0;
+    int n = 0, tim = 0, cnt = 0;
     V < V < pii > > g;
     V < pii > edges;
-    V < int > dfn, low, bel;
+    V < int > dfn, low, bel, stk;
     V < char > is_bridge;
-    V < char > vis;
-    V < Block > bcc;
-    int cnt = 0;
+    V < V < int > > bcc;
 
-    EBCC(int n = 0) { init(n); }
+    EBCC(int n_ = 0) { init(n_); }
 
     void init(int n_) {
-        n = n_;
-        tim = cnt = 0;
-        g.assign(n + 1, {});
-        edges.clear();
+        n = n_; tim = cnt = 0;
+        g.assign(n + 1, {}); edges.clear();
         dfn.assign(n + 1, 0); low.assign(n + 1, 0);
-        bel.assign(n + 1, 0);
-        is_bridge.clear(); vis.clear();
-        bcc.clear();
+        bel.assign(n + 1, 0); stk.clear();
+        is_bridge.clear(); bcc.clear();
     }
 
     int add_edge(int u, int v) {
         int id = int(edges.size());
         edges.push_back({u, v});
-        g[u].push_back({v, id});
-        g[v].push_back({u, id});
+        g[u].push_back({v, id}); g[v].push_back({u, id});
         return id;
     }
 
     void dfs(int u, int pe) {
         dfn[u] = low[u] = ++ tim;
+        stk.push_back(u);
         for (auto [v, id] : g[u]) {
             if (id == pe) continue;
             if (!dfn[v]) {
@@ -50,19 +42,16 @@ struct EBCC {
                 low[u] = min(low[u], dfn[v]);
             }
         }
-    }
-
-    void paint(int u) {
-        bel[u] = cnt;
-        bcc.back().v.push_back(u);
-        for (auto [v, id] : g[u])
-            if (!is_bridge[id]) {
-                if (!vis[id]) {
-                    vis[id] = 1;
-                    bcc.back().e.push_back(id);
-                }
-                if (!bel[v]) paint(v);
+        if (low[u] == dfn[u]) {
+            cnt ++;
+            bcc.push_back({});
+            while (1) {
+                int v = stk.back(); stk.pop_back();
+                bel[v] = cnt;
+                bcc[cnt].push_back(v);
+                if (v == u) break;
             }
+        }
     }
 
     void build() {
@@ -71,22 +60,28 @@ struct EBCC {
         fill(low.begin(), low.end(), 0);
         fill(bel.begin(), bel.end(), 0);
         is_bridge.assign(edges.size(), 0);
-        vis.assign(edges.size(), 0);
-        bcc.clear();
+        stk.clear();
+        bcc.assign(1, {});
         for (int u = 1; u <= n; u ++)
             if (!dfn[u]) dfs(u, -1);
-        for (int u = 1; u <= n; u ++)
-            if (!bel[u]) {
-                ++ cnt;
-                bcc.push_back({});
-                paint(u);
+    }
+
+    V < V < pii > > bridge_tree() {
+        V < V < pii > > tree(cnt + 1);
+        for (int id = 0; id < int(edges.size()); id ++) {
+            int a = bel[edges[id].fi], b = bel[edges[id].se];
+            if (a != b) {
+                tree[a].push_back({b, id});
+                tree[b].push_back({a, id});
             }
+        }
+        return tree;
     }
 };
 
 /*
-EBCC ebcc; ebcc.init(n);
-ebcc.add_edge(u, v);
+EBCC ebcc(n); int e = ebcc.add_edge(u, v);
 ebcc.build();
-int id = ebcc.bel[u];
+bool bridge = ebcc.is_bridge[e]; int id = ebcc.bel[u];
+auto tree = ebcc.bridge_tree();
 */

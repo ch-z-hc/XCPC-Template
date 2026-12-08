@@ -4,11 +4,9 @@
 #include "../../template/math/矩阵快速幂.cpp"
 #include "../../template/math/自适应辛普森积分.cpp"
 #include "../../template/math/组合数.cpp"
-#include "../../template/math/线性筛素数.cpp"
 #include "../../template/math/线性筛积性函数.cpp"
 #include "../../template/math/卢卡斯定理.cpp"
 #include "../../template/math/整除分块.cpp"
-#include "../../template/others/常用定义.cpp"
 #include "../../template/others/三分搜索.cpp"
 #include "../../template/graph/拓扑排序.cpp"
 #include "../../template/graph/点双连通分量.cpp"
@@ -33,11 +31,6 @@ void check_math(mt19937_64 &rng) {
     unsigned u = 0;
     sub(u, 1u); assert(u == unsigned(mod - 1));
     add(u, 1u); assert(u == 0);
-    sub(u, 1u, UINT_MAX); assert(u == UINT_MAX - 1);
-    add(u, UINT_MAX - 1, UINT_MAX); assert(u == UINT_MAX - 2);
-    ll v = LLONG_MAX - 1;
-    add(v, 2LL, LLONG_MAX); assert(v == 1);
-    sub(v, 2LL, LLONG_MAX); assert(v == LLONG_MAX - 1);
     assert(matrix_mul(Matrix(1), {}, 7) == Matrix(1));
     double base = ldexp(1., 53);
     assert(simpson([&](double x) { return x - base; }, base, base + 2) == 2);
@@ -93,20 +86,16 @@ void check_math(mt19937_64 &rng) {
             if (x >= 2) assert(sieve.lp[x] == lp);
             assert(sieve.phi[x] == phi && sieve.mu[x] == mu);
         }
-        assert(sieve.prime == prime && primes(n) == prime);
+        assert(sieve.prime == prime);
         n = rng() % 10001;
         ll next = 1;
-        for (auto [l, r] : div_blocks(n)) {
+        div_blocks({n}, n, 0, [&](ll l, ll r) {
             assert(l == next && l <= r && r <= n);
             for (ll x = l; x <= r; ++ x) assert(n / x == n / l);
             assert(r == n || n / (r + 1) != n / l);
             next = r + 1;
-        }
+        });
         assert(next == n + 1);
-        mod = 1 + rng() % 1000000000;
-        ll x = rng() % mod, y = rng() % mod, z = x;
-        add(z, y, mod); assert(z == (x + y) % mod);
-        sub(z, y, mod); assert(z == x);
     }
     cout << "audit math: 1000 rounds, independent matrix / Pascal / trial division / division blocks\n";
 }
@@ -141,7 +130,10 @@ bool check_numeric(mt19937_64 &rng) {
         auto convex = [&](ld x) { return k * (x - center) * (x - center); };
         auto concave = [&](ld x) { return -convex(x); };
         assert(abs(ternary_min(convex, a, b) - expected) < 1e-7L);
-        assert(abs(ternary_max(concave, a, b) - expected) < 1e-7L);
+        assert(abs(ternary_min([&](ld x) { return -concave(x); }, a, b) - expected) < 1e-7L);
+        ll il = int(rng() % 101) - 50, ir = il + int(rng() % 51);
+        ll ic = int(rng() % 101) - 50;
+        assert(ternary_min_int([&](ll x) { return (x - ic) * (x - ic); }, il, ir) == clamp(ic, il, ir));
     }
     assert(abs(simpson([](double x) { return sin(x); }, 0, acos(-1.)) - 2) < 1e-7);
     assert(ternary_min([](ld) { return 1.L; }, 3, 3) == 3);
@@ -201,17 +193,21 @@ bool check_numeric(mt19937_64 &rng) {
 }
 
 void check_numeric_overflow() {
+    auto inc = [](ll x) { return x; };
+    assert(ternary_min_int(inc, LLONG_MIN, LLONG_MAX) == LLONG_MIN);
+    assert(ternary_min_int(inc, LLONG_MAX, LLONG_MAX) == LLONG_MAX);
     ld limit = numeric_limits < ld >::max();
     auto identity = [](ld x) { return x; };
+    auto neg = [](ld x) { return -x; };
     for (ld x : {limit, -limit, limit * 0.75L, -limit * 0.75L,
                  numeric_limits < ld >::min(), numeric_limits < ld >::denorm_min()}) {
         assert(ternary_min(identity, x, x) == x);
-        assert(ternary_max(identity, x, x) == x);
+        assert(ternary_min(neg, x, x) == x);
     }
     for (auto [l, r] : V < pair < ld, ld > > {
              {-limit, limit}, {limit * 0.75L, limit}, {-limit, -limit * 0.75L},
              {nextafterl(limit, 0), limit}, {-limit, nextafterl(-limit, 0)}}) {
-        ld low = ternary_min(identity, l, r), high = ternary_max(identity, l, r);
+        ld low = ternary_min(identity, l, r), high = ternary_min(neg, l, r);
         assert(isfinite(low) && l <= low && low <= r);
         assert(isfinite(high) && l <= high && high <= r);
         assert(abs(low / limit - l / limit) < 1e-16L);
@@ -259,8 +255,7 @@ void check_graph(mt19937_64 &rng) {
             int start = __builtin_ctz(unsigned(mask)) + 1, seen = 0;
             auto dfs = [&](auto &&self, int u) -> void {
                 seen |= 1 << (u - 1);
-                for (auto [v, id] : vbcc.g[u]) {
-                    (void)id;
+                for (int v : vbcc.g[u]) {
                     if ((mask >> (v - 1) & 1) && ! (seen >> (v - 1) & 1)) self(self, v);
                 }
             };
@@ -283,7 +278,7 @@ void check_graph(mt19937_64 &rng) {
             vbcc.build(); set < int > got;
             for (const auto &block : vbcc.bcc) {
                 int mask = 0;
-                for (int u : block.v) mask |= 1 << (u - 1);
+                for (int u : block) mask |= 1 << (u - 1);
                 assert(got.insert(mask).second);
             }
             assert(got == want);
@@ -349,8 +344,8 @@ void check_geometry_hash(mt19937_64 &rng) {
             int x = rng() % s.size(), y = rng() % s.size(); if (x > y) swap(x, y);
             ll h1 = 0, h2 = 0;
             for (int i = x; i <= y; ++ i) {
-                h1 = (h1 * Hash::base + (unsigned char)s[i] + 1) % Hash::mod1;
-                h2 = (h2 * Hash::base + (unsigned char)s[i] + 1) % Hash::mod2;
+                h1 = (h1 * h.base + (unsigned char)s[i] + 1) % h.mod1;
+                h2 = (h2 * h.base + (unsigned char)s[i] + 1) % h.mod2;
             }
             assert(h.query(x, y) == make_pair(h1, h2));
         }

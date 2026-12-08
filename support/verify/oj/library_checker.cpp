@@ -8,6 +8,7 @@
 #include "../../../template/math/二次剩余.cpp"
 #include "../../../template/math/类欧几里得.cpp"
 #include "../../../template/math/行列式与矩阵树定理.cpp"
+#include "../../../template/math/快速数论变换与多项式乘法.cpp"
 #include "../../../template/math/多项式基本运算.cpp"
 #include "../../../template/math/多项式多点求值与快速插值.cpp"
 #include "../../../template/math/子集卷积.cpp"

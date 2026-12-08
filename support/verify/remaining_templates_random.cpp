@@ -8,11 +8,9 @@
 #include "../../template/math/快速数论变换与多项式乘法.cpp"
 #include "../../template/math/组合数.cpp"
 #include "../../template/math/线性筛积性函数.cpp"
-#include "../../template/math/线性筛素数.cpp"
 #include "../../template/math/异或线性基.cpp"
 #include "../../template/math/整除分块.cpp"
 #include "../../template/math/自适应辛普森积分.cpp"
-#include "../../template/others/常用定义.cpp"
 #include "../../template/others/离散化.cpp"
 #include "../../template/others/树哈希.cpp"
 #include "../../template/others/笛卡尔树.cpp"
@@ -23,12 +21,6 @@
 #include "../../template/string/多模式匹配自动机.cpp"
 #include "../../template/string/后缀自动机.cpp"
 #include "../../template/string/字典树.cpp"
-
-V < ll > mo_array, mo_answer;
-ll mo_sum = 0;
-void Mo::add(int p) { mo_sum += mo_array[p]; }
-void Mo::del(int p) { mo_sum -= mo_array[p]; }
-void Mo::answer(int id) { mo_answer[id] = mo_sum; }
 
 int main() {
     mt19937 rng(19260817);
@@ -60,15 +52,16 @@ int main() {
             if (op == 1) { fwt_and(x, mod); fwt_and(y, mod); }
             if (op == 2) { fwt_xor(x, mod); fwt_xor(y, mod); }
             for (int i = 0; i < n; ++ i) x[i] = x[i] * y[i] % mod;
-            if (op == 0) ifwt_or(x, mod);
-            if (op == 1) ifwt_and(x, mod);
+            if (op == 0) fwt_or(x, mod, 1);
+            if (op == 1) fwt_and(x, mod, 1);
             if (op == 2) fwt_xor(x, mod, 1);
             assert(x == expected);
         }
-        c.assign(2 * n - 1, 0);
+        V < int > ai(n), bi(n), ci(2 * n - 1);
+        for (int i = 0; i < n; ++ i) ai[i] = int(a[i]), bi[i] = int(b[i]);
         for (int i = 0; i < n; ++ i) for (int j = 0; j < n; ++ j)
-            c[i + j] = (c[i + j] + a[i] * b[j]) % mod;
-        assert(multiply(a, b) == c);
+            ci[i + j] = int((ci[i + j] + 1ll * ai[i] * bi[j]) % mod);
+        assert(NTT::mul(ai, bi) == ci);
         V < ll > coef(d), x(d), y(d);
         for (ll &v : coef) v = rng() % mod;
         auto eval = [&](ll at) {
@@ -79,6 +72,7 @@ int main() {
         for (int i = 0; i < d; ++ i) { x[i] = i * 3 + 1; y[i] = eval(x[i]); }
         ll at = rng() % mod;
         assert(lagrange(x, y, at, mod) == eval(at));
+        assert(lagrange({LLONG_MIN, LLONG_MAX}, {1, 2}, LLONG_MAX, 7) == 2);
 
         Basis base;
         set < unsigned long long > values{0};
@@ -109,12 +103,12 @@ int main() {
         for (int i = 0; i < n; ++ i) assert(ord[i] == i + 1);
         for (int l = 1; l <= n; ++ l) for (int r = l; r <= n; ++ r)
             assert(st.query(l, r) == *max_element(arr.begin() + l, arr.begin() + r + 1));
-        V < ll > data(arr.begin() + 1, arr.end());
         int k = int(rng() % n) + 1;
-        auto low = window_min(data, k), high = window_max(data, k);
-        for (int i = 0; i + k <= n; ++ i) {
-            assert(low[i] == *min_element(data.begin() + i, data.begin() + i + k));
-            assert(high[i] == *max_element(data.begin() + i, data.begin() + i + k));
+        auto low = sliding_window(arr, k), high = sliding_window(arr, k, true);
+        assert(int(low.size()) == n - k + 2 && int(high.size()) == n - k + 2);
+        for (int i = 1; i + k - 1 <= n; ++ i) {
+            assert(low[i] == *min_element(arr.begin() + i, arr.begin() + i + k));
+            assert(high[i] == *max_element(arr.begin() + i, arr.begin() + i + k));
         }
         V < Mo::Query > qs;
         V < ll > expected;
@@ -126,8 +120,12 @@ int main() {
         }
         Mo mo;
         for (int repeat = 0; repeat < 2; ++ repeat) {
-            mo_array = arr; mo_sum = 0; mo_answer.assign(qs.size(), 0);
-            mo.solve(n, qs);
+            ll mo_sum = 0;
+            V < ll > mo_answer(qs.size(), 0);
+            mo.solve(n, qs,
+                [&](int p) { mo_sum += arr[p]; },
+                [&](int p) { mo_sum -= arr[p]; },
+                [&](int id) { mo_answer[id] = mo_sum; });
             assert(mo_answer == expected);
         }
 
@@ -137,32 +135,41 @@ int main() {
         map < string, ll > counts;
         for (int l = 0; l < int(s.size()); ++ l)
             for (int len = 1; l + len <= int(s.size()); ++ len) counts[s.substr(l, len)] ++;
-        ll best = 0;
         auto cnt = sam.count();
         assert(cnt == sam.count());
         for (auto [t, num] : counts) {
             int u = 1;
             for (char ch : t) u = sam.tr[u].ch[ch - 'a'];
             assert(cnt[u] == num);
-            if (num > 1) best = max(best, num * ll(t.size()));
         }
-        assert(sam.query() == best);
-        sam.build(""); assert(sam.tr.size() == 2);
+        assert(sam.distinct() == ll(counts.size()));
+        string probe(rng() % 12, 'a');
+        for (char &ch : probe) ch = char('a' + rng() % 3);
+        int want_lcs = 0;
+        for (int l = 0; l < int(probe.size()); ++ l)
+            for (int len = 1; l + len <= int(probe.size()); ++ len)
+                if (counts.count(probe.substr(l, len))) want_lcs = max(want_lcs, len);
+        assert(sam.lcs(probe) == want_lcs);
+        sam.build(""); assert(sam.tr.size() == 2 && sam.distinct() == 0);
         AC ac;
         Trie trie;
         V < string > patterns;
+        V < int > end_nodes;
         V < ll > expected_counts;
         for (int i = 0; i < 10; ++ i) {
             string t(rng() % 5 + 1, 'a');
             for (char &ch : t) ch = char('a' + rng() % 3);
-            patterns.push_back(t); ac.insert(t); trie.insert(t);
+            patterns.push_back(t);
+            end_nodes.push_back(ac.insert(t));
+            trie.insert(t);
             ll num = 0;
             for (int j = 0; j + int(t.size()) <= int(s.size()); ++ j)
                 if (s.compare(j, t.size(), t) == 0) num ++;
             expected_counts.push_back(num);
-            ac.build(); ac.build();
-            assert(ac.query(s) == expected_counts);
         }
+        ac.build();
+        auto hits = ac.count(s);
+        for (int i = 0; i < 10; ++ i) assert(hits[end_nodes[i]] == expected_counts[i]);
         for (const string &t : patterns) {
             int words = 0, prefixes = 0;
             for (const string &p : patterns) {
@@ -172,17 +179,19 @@ int main() {
             assert(trie.count(t) == words && trie.prefix(t) == prefixes);
         }
         trie.insert(""); assert(trie.count("") == 1 && trie.prefix("") == 11);
-        trie.clear(); ac.clear(); assert(trie.count("a") == 0 && ac.pos.empty());
+        trie.clear(); ac.clear(); assert(trie.count("a") == 0 && ac.tr.size() == 2 && ac.ord.empty());
     }
     Sieve sieve; Comb comb;
     for (int n : {0, 1, 2, 10, 200}) {
         sieve.build(n);
-        assert(sieve.prime == primes(n));
+        V < int > want_primes;
         for (int i = 2; i <= n; ++ i) {
             int p = 2;
             while (i % p) p ++;
             assert(sieve.lp[i] == p);
+            if (p == i) want_primes.push_back(i);
         }
+        assert(sieve.prime == want_primes);
         comb.init(n, mod);
         V < ll > row(n + 1); row[0] = 1;
         for (int i = 0; i <= n; ++ i) {
@@ -192,11 +201,11 @@ int main() {
     }
     for (int n = 1; n <= 1000; ++ n) {
         ll next = 1;
-        for (auto [l, r] : div_blocks(n)) {
+        div_blocks({n}, n, 0, [&](ll l, ll r) {
             assert(l == next && n / l == n / r);
             for (ll i = l; i <= r; ++ i) assert(n / i == n / l);
             next = r + 1;
-        }
+        });
         assert(next == n + 1);
     }
     Matrix a{{1, 2}, {3, 4}}, ans{{1, 0}, {0, 1}};
@@ -204,11 +213,12 @@ int main() {
         assert(matrix_pow(a, i, mod) == ans);
         ans = matrix_mul(ans, a, mod);
     }
-    assert(multiply({}, {1}).empty());
+    assert(NTT::mul({}, {1}).empty());
     assert(abs(simpson([](double x) { return x * x; }, 0, 1) - 1.0 / 3) < 1e-8);
     assert(abs(ternary_min([](ld x) { return (x - 3) * (x - 3); }, -10, 10) - 3) < 1e-6L);
-    assert(abs(ternary_max([](ld x) { return -(x + 2) * (x + 2); }, -10, 10) + 2) < 1e-6L);
-    int x = 8; add(x, 5, 11); assert(x == 2); sub(x, 5, 11); assert(x == 8);
+    assert(abs(ternary_min([](ld x) { return (x + 2) * (x + 2); }, -10, 10) + 2) < 1e-6L);
+    assert(ternary_min_int([](ll x) { return (x - 3) * (x - 3); }, -10, 10) == 3);
+    int x = 8; add(x, 5); assert(x == 13); sub(x, 5); assert(x == 8);
     map < string, uint64_t > shape_hash;
     map < uint64_t, string > hash_shape;
     for (int test = 0; test < 2000; ++ test) {
@@ -218,14 +228,16 @@ int main() {
             data.push_back(LLONG_MIN); data.push_back(LLONG_MAX);
         }
         auto old = data;
-        V < ll > values;
-        auto id = discretize(data, values);
+        Discretize < ll > dc;
+        for (ll v : data) dc.add(v);
+        dc.build();
         set < ll > key(data.begin(), data.end());
-        assert(values == V < ll > (key.begin(), key.end()));
-        assert(data == old && id == discretize(data, values));
+        assert(dc.key == V < ll > (key.begin(), key.end()));
+        assert(data == old && dc.size() == int(key.size()));
         for (int i = 0; i < int(data.size()); ++ i) {
-            assert(id[i] == int(distance(key.begin(), key.find(data[i]))) + 1);
-            assert(values[id[i] - 1] == data[i]);
+            int rk = dc.id(data[i]);
+            assert(rk == int(distance(key.begin(), key.find(data[i]))) + 1);
+            assert(dc.val(rk) == data[i]);
         }
 
         int n = int(rng() % 30) + 1, root = int(rng() % n) + 1;
@@ -248,16 +260,17 @@ int main() {
             return s + ")";
         };
         string shape = canonical(canonical, root, 0);
-        uint64_t value = tree_hash(g, root);
-        assert(value == tree_hash(h, perm[root]));
+        uint64_t value = tree_hash(g, root)[root];
+        assert(value == tree_hash(h, perm[root])[perm[root]]);
         if (shape_hash.count(shape)) assert(shape_hash[shape] == value);
         if (hash_shape.count(value)) assert(hash_shape[value] == shape);
         shape_hash[shape] = value; hash_shape[value] = shape;
     }
-    V < ll > values{1, 2};
-    assert(discretize(V < ll > {}, values).empty() && values.empty());
-    values = {30, 10, 30};
-    assert(discretize(values, values) == (V < int >{2, 1, 2}));
-    assert(values == (V < ll >{10, 30}));
+    Discretize < ll > dc;
+    dc.add(1); dc.add(2); dc.clear(); dc.build();
+    assert(dc.size() == 0);
+    dc.add(30); dc.add(10); dc.add(30); dc.build();
+    assert(dc.size() == 2 && dc.id(30) == 2 && dc.id(10) == 1);
+    assert(dc.val(1) == 10 && dc.val(2) == 30);
     return 0;
 }

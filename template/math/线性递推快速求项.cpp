@@ -1,38 +1,35 @@
 /*
-先复制「多项式基本运算」。求有理生成函数系数或线性递推第 k 项，k 从 0 数，可取任意 ull。
-固定模 998244353，低次系数在前且已取模。P、Q 长度 <= 2^22，Q[0] 非零。
-递推初值和系数等长，阶数 d < 2^22。多项式最大长度为 D 时耗时 O(D log(D + 1) log(k + 2))。
+依赖「NTT 与多项式乘法」。Bostan-Mori 求 [x^k] P(x)/Q(x) 或线性递推第 k 项（k 0-based，任意 ull）。
+模 NTT::mod，Q[0] 非零。时间 O(D log D log k)。
 */
 
-typedef unsigned long long ull;
-
 int bostan_mori(V < int > p, V < int > q, ull k) {
-    assert(!q.empty() && q[0]);
+    int mod = NTT::mod;
     while (k && !p.empty()) {
         V < int > neg = q;
         for (int i = 1; i < int(neg.size()); i += 2)
-            if (neg[i]) neg[i] = FPS::mod - neg[i];
-        auto a = FPS::mul(p, neg), b = FPS::mul(q, neg);
+            if (neg[i]) neg[i] = mod - neg[i];
+        auto a = NTT::mul(p, neg), b = NTT::mul(q, neg);
         p.clear(); q.clear();
-        for (size_t i = k & 1; i < a.size(); i += 2) p.push_back(a[i]);
-        for (size_t i = 0; i < b.size(); i += 2) q.push_back(b[i]);
+        for (int i = int(k & 1); i < int(a.size()); i += 2) p.push_back(a[i]);
+        for (int i = 0; i < int(b.size()); i += 2) q.push_back(b[i]);
         k >>= 1;
     }
-    return p.empty() ? 0 : 1ll * p[0] * FPS::power(q[0], FPS::mod - 2) % FPS::mod;
+    return p.empty() ? 0 : 1ll * p[0] * NTT::power(q[0], mod - 2) % mod;
 }
 
 int linear_kth(const V < int > &init, const V < int > &rec, ull k) {
-    int d = int(rec.size());
-    if (k < init.size()) return init[size_t(k)];
+    int mod = NTT::mod, d = int(rec.size());
+    if (k < init.size()) return init[int(k)];
     if (!d) return 0;
     V < int > q(d + 1, 1);
-    for (int i = 0; i < d; i ++) q[i + 1] = rec[i] ? FPS::mod - rec[i] : 0;
-    auto p = FPS::mul(init, q);
+    for (int i = 0; i < d; i ++) q[i + 1] = rec[i] ? mod - rec[i] : 0;
+    auto p = NTT::mul(init, q);
     p.resize(d);
     return bostan_mori(p, q, k);
 }
 
 /*
 int ans = linear_kth({0, 1}, {1, 1}, 1000000000000000000ull);
-int coef = bostan_mori({1}, {1, FPS::mod - 1}, k);
+int coef = bostan_mori({1}, {1, NTT::mod - 1}, k);
 */

@@ -1,23 +1,18 @@
 /*
-离线处理树上路径询问，增删按顶点。先建树再记录询问，重建会清空询问，每次求解前清空统计量。
-建表 O(n log n)，q 次询问排序 O(q log q)，移动 O(n sqrt(q) + q) 次。
-文件尾第一段替换结构体中的 3 个成员声明，示例统计路径颜色数。颜色先离散到 1 ~ m，按查询编号读 ans。
+离线处理树上路径询问（1-based），增删回调传顶点编号。先 build 再记录询问。
+建表 O(n log n)，排序 O(q log q)，移动 O(n sqrt(q) + q) 次。
 */
 
 struct MoTree {
     struct Query {
         int l, r, extra, id;
     };
-    int n, lg, timer;
+    int n = 0, lg = 0, timer = 0;
     V < V < int > > g, up;
     V < int > in, out, ord, dep;
     V < Query > qs;
 
-    void add(int u);
-    void del(int u);
-    void answer(int id);
-
-    MoTree(int n = 0) { init(n); }
+    MoTree(int n_ = 0) { init(n_); }
     void init(int n_) {
         n = n_;
         g.assign(n + 1, {});
@@ -39,8 +34,7 @@ struct MoTree {
         ord[timer] = u;
     }
     void build(int root = 1) {
-        lg = 1;
-        while ((1ll << lg) <= n) lg ++;
+        lg = n > 0 ? __lg(n) + 1 : 1;
         up.assign(lg, V < int >(n + 1));
         in.assign(n + 1, 0);
         out = dep = in;
@@ -66,14 +60,17 @@ struct MoTree {
         else qs.push_back({out[u], in[v], z, id});
         return id;
     }
-    void solve() {
+    template < class A, class D, class Q >
+    void solve(A add, D del, Q answer) {
+        if (qs.empty()) return;
         auto queries = qs;
-        int B = max(1, int(2 * n / max(1.0, sqrt(double(qs.size())))));
+        int B = max(1, int(2 * n / sqrt(double(qs.size()))));
         sort(queries.begin(), queries.end(), [&](Query a, Query b) {
-            if (a.l / B != b.l / B) return a.l / B < b.l / B;
-            return (a.l / B & 1) ? a.r > b.r : a.r < b.r;
+            int ba = (a.l - 1) / B, bb = (b.l - 1) / B;
+            if (ba != bb) return ba < bb;
+            return (ba & 1) ? a.r > b.r : a.r < b.r;
         });
-        V < int > vis(n + 1);
+        V < char > vis(n + 1);
         auto toggle = [&](int u) {
             if (vis[u]) del(u);
             else add(u);
@@ -93,16 +90,12 @@ struct MoTree {
 };
 
 /*
-V < int > color, cnt, ans; int kinds = 0;
-void add(int u) { if (cnt[color[u]] ++ == 0) ++ kinds; }
-void del(int u) { if (-- cnt[color[u]] == 0) -- kinds; }
-void answer(int id) { ans[id] = kinds; }
-*/
-
-/*
-MoTree mo; mo.init(n);
+MoTree mo(n);
 for (auto [u, v] : edges) mo.add_edge(u, v);
-mo.build(); int p = mo.lca(u, v); int id = mo.query(u, v);
-mo.color = color; mo.cnt.assign(m + 1, 0); mo.kinds = 0;
-mo.ans.resize(mo.qs.size()); mo.solve();
+mo.build(); int id = mo.query(u, v);
+V < int > cnt(m + 1), ans(mo.qs.size()); int kinds = 0;
+mo.solve(
+    [&](int u) { if (cnt[color[u]] ++ == 0) kinds ++; },
+    [&](int u) { if (-- cnt[color[u]] == 0) kinds --; },
+    [&](int id) { ans[id] = kinds; });
 */

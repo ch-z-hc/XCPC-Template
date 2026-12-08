@@ -1,48 +1,45 @@
 /*
-区间加、取上限或下限，查询和与最值。a[1 ~ n] 非空。
-元素和截断值须在 (-2^60, 2^60) 内，区间和、标记及中间乘积须放入 ll。
+区间加、取上限或下限，查询区间和与最值。a[1 ~ n]，元素与截断值在 (-2^60, 2^60) 内。
 建树 O(n)，q 次操作总时间 O((n + q) log² n)。
-节点截断只在 max2 < x < max1 时调用 apply_min，只在 min1 < x < min2 时调用 apply_max。
 */
 
 struct Beats {
-    static const ll INF = 1LL << 60;
+    ll INF = 1ll << 60;
     struct Node {
-        ll sum = 0, max1 = -INF, max2 = -INF;
-        ll min1 = INF, min2 = INF, add = 0;
+        ll sum = 0, max1 = -(1ll << 60), max2 = -(1ll << 60);
+        ll min1 = 1ll << 60, min2 = 1ll << 60, add = 0;
         int cntmax = 0, cntmin = 0;
     };
     int n = 0;
-    V < Node > t;
+    V < Node > tr;
+
+    Beats() {}
+    Beats(int n_) { init(n_); }
+    Beats(const V < ll > &a) { init(a); }
 
     void pull(int p) {
-        auto &u = t[p];
-        auto &a = t[p * 2];
-        auto &b = t[p * 2 + 1];
+        auto &u = tr[p], &a = tr[p * 2], &b = tr[p * 2 + 1];
         u.sum = a.sum + b.sum;
         u.max1 = max(a.max1, b.max1);
-        u.cntmax = (a.max1 == u.max1 ? a.cntmax : 0)
-                 + (b.max1 == u.max1 ? b.cntmax : 0);
+        u.cntmax = (a.max1 == u.max1 ? a.cntmax : 0) + (b.max1 == u.max1 ? b.cntmax : 0);
         u.max2 = max(a.max1 == u.max1 ? a.max2 : a.max1,
                      b.max1 == u.max1 ? b.max2 : b.max1);
         u.min1 = min(a.min1, b.min1);
-        u.cntmin = (a.min1 == u.min1 ? a.cntmin : 0)
-                 + (b.min1 == u.min1 ? b.cntmin : 0);
+        u.cntmin = (a.min1 == u.min1 ? a.cntmin : 0) + (b.min1 == u.min1 ? b.cntmin : 0);
         u.min2 = min(a.min1 == u.min1 ? a.min2 : a.min1,
                      b.min1 == u.min1 ? b.min2 : b.min1);
     }
 
     void apply_add(int p, int len, ll x) {
-        auto &u = t[p];
+        auto &u = tr[p];
         u.sum += x * len;
-        u.max1 += x; u.min1 += x;
-        u.add += x;
+        u.max1 += x; u.min1 += x; u.add += x;
         if (u.max2 != -INF) u.max2 += x;
         if (u.min2 != INF) u.min2 += x;
     }
 
     void apply_min(int p, ll x) {
-        auto &u = t[p];
+        auto &u = tr[p];
         u.sum += (x - u.max1) * u.cntmax;
         if (u.min1 == u.max1) u.min1 = x;
         else if (u.min2 == u.max1) u.min2 = x;
@@ -50,7 +47,7 @@ struct Beats {
     }
 
     void apply_max(int p, ll x) {
-        auto &u = t[p];
+        auto &u = tr[p];
         u.sum += (x - u.min1) * u.cntmin;
         if (u.max1 == u.min1) u.max1 = x;
         else if (u.max2 == u.min1) u.max2 = x;
@@ -60,21 +57,21 @@ struct Beats {
     void push(int p, int l, int r) {
         if (l == r) return;
         int mid = (l + r) / 2;
-        if (t[p].add) {
-            apply_add(p * 2, mid - l + 1, t[p].add);
-            apply_add(p * 2 + 1, r - mid, t[p].add);
-            t[p].add = 0;
+        if (tr[p].add) {
+            apply_add(p * 2, mid - l + 1, tr[p].add);
+            apply_add(p * 2 + 1, r - mid, tr[p].add);
+            tr[p].add = 0;
         }
         for (int v : {p * 2, p * 2 + 1}) {
-            if (t[v].max1 > t[p].max1) apply_min(v, t[p].max1);
-            if (t[v].min1 < t[p].min1) apply_max(v, t[p].min1);
+            if (tr[v].max1 > tr[p].max1) apply_min(v, tr[p].max1);
+            if (tr[v].min1 < tr[p].min1) apply_max(v, tr[p].min1);
         }
     }
 
     void build(int p, int l, int r, const V < ll > &a) {
         if (l == r) {
-            t[p].sum = t[p].min1 = t[p].max1 = a[l];
-            t[p].cntmin = t[p].cntmax = 1;
+            tr[p].sum = tr[p].min1 = tr[p].max1 = a[l];
+            tr[p].cntmin = tr[p].cntmax = 1;
             return;
         }
         int mid = (l + r) / 2;
@@ -83,17 +80,19 @@ struct Beats {
         pull(p);
     }
 
+    void init(int n_) {
+        V < ll > a(max(0, n_) + 1, 0);
+        init(a);
+    }
+
     void init(const V < ll > &a) {
-        n = int(a.size()) - 1;
-        t.assign(n * 4 + 5, Node());
+        n = max(0, int(a.size()) - 1);
+        tr.assign(n * 4 + 5, {});
         if (n) build(1, 1, n, a);
     }
 
     void add(int p, int l, int r, int x, int y, ll v) {
-        if (x <= l && r <= y) {
-            apply_add(p, r - l + 1, v);
-            return;
-        }
+        if (x <= l && r <= y) { apply_add(p, r - l + 1, v); return; }
         push(p, l, r);
         int mid = (l + r) / 2;
         if (x <= mid) add(p * 2, l, mid, x, y, v);
@@ -102,11 +101,8 @@ struct Beats {
     }
 
     void chmin(int p, int l, int r, int x, int y, ll v) {
-        if (t[p].max1 <= v) return;
-        if (x <= l && r <= y && t[p].max2 < v) {
-            apply_min(p, v);
-            return;
-        }
+        if (tr[p].max1 <= v) return;
+        if (x <= l && r <= y && tr[p].max2 < v) { apply_min(p, v); return; }
         push(p, l, r);
         int mid = (l + r) / 2;
         if (x <= mid) chmin(p * 2, l, mid, x, y, v);
@@ -115,11 +111,8 @@ struct Beats {
     }
 
     void chmax(int p, int l, int r, int x, int y, ll v) {
-        if (t[p].min1 >= v) return;
-        if (x <= l && r <= y && t[p].min2 > v) {
-            apply_max(p, v);
-            return;
-        }
+        if (tr[p].min1 >= v) return;
+        if (x <= l && r <= y && tr[p].min2 > v) { apply_max(p, v); return; }
         push(p, l, r);
         int mid = (l + r) / 2;
         if (x <= mid) chmax(p * 2, l, mid, x, y, v);
@@ -128,7 +121,7 @@ struct Beats {
     }
 
     ll query(int p, int l, int r, int x, int y) {
-        if (x <= l && r <= y) return t[p].sum;
+        if (x <= l && r <= y) return tr[p].sum;
         push(p, l, r);
         int mid = (l + r) / 2;
         ll ans = 0;
@@ -138,7 +131,7 @@ struct Beats {
     }
 
     ll query_min(int p, int l, int r, int x, int y) {
-        if (x <= l && r <= y) return t[p].min1;
+        if (x <= l && r <= y) return tr[p].min1;
         push(p, l, r);
         int mid = (l + r) / 2;
         ll ans = INF;
@@ -148,7 +141,7 @@ struct Beats {
     }
 
     ll query_max(int p, int l, int r, int x, int y) {
-        if (x <= l && r <= y) return t[p].max1;
+        if (x <= l && r <= y) return tr[p].max1;
         push(p, l, r);
         int mid = (l + r) / 2;
         ll ans = -INF;
@@ -157,18 +150,16 @@ struct Beats {
         return ans;
     }
 
-    void add(int l, int r, ll x) { add(1, 1, n, l, r, x); }
-    void chmin(int l, int r, ll x) { chmin(1, 1, n, l, r, x); }
-    void chmax(int l, int r, ll x) { chmax(1, 1, n, l, r, x); }
-    ll query(int l, int r) { return query(1, 1, n, l, r); }
-    ll query_min(int l, int r) { return query_min(1, 1, n, l, r); }
-    ll query_max(int l, int r) { return query_max(1, 1, n, l, r); }
+    void add(int l, int r, ll v) { if (n && l <= r) add(1, 1, n, l, r, v); }
+    void chmin(int l, int r, ll v) { if (n && l <= r) chmin(1, 1, n, l, r, v); }
+    void chmax(int l, int r, ll v) { if (n && l <= r) chmax(1, 1, n, l, r, v); }
+    ll query(int l, int r) { return n && l <= r ? query(1, 1, n, l, r) : 0; }
+    ll query_min(int l, int r) { return n && l <= r ? query_min(1, 1, n, l, r) : INF; }
+    ll query_max(int l, int r) { return n && l <= r ? query_max(1, 1, n, l, r) : -INF; }
 };
-const ll Beats::INF;
 
 /*
-Beats st; st.init({0, 3, 1, 4});
+Beats st({0, 3, 1, 4});
 st.add(1, 3, 2); st.chmin(1, 2, 4); st.chmax(2, 3, 5);
-ll sum = st.query(1, 3);
-ll low = st.query_min(1, 3), high = st.query_max(1, 3);
+ll sum = st.query(1, 3), mn = st.query_min(1, 3), mx = st.query_max(1, 3);
 */

@@ -1,44 +1,68 @@
 /*
-求 c[S] = Σ a[T] * b[S ^ T]，T 枚举 S 的子集。数组等长，长度为 2^n，0 <= n <= 20。
-模数可取任意正 int，系数可负。时间 O(n² 2^n)，空间 O(n 2^n)，n = 20 时主要数组约占 180 MiB。
+子集卷积与半在线子集卷积，数组长度 2^n（n <= 20），支持任意正 int 模数。
+subset_conv 求 c[S] = Σ a[T] * b[S ^ T]；
+subset_recurrence 令 f[0] = 1，递推 f[S] = update(S, Σ_{T != 0} g[T] * f[S ^ T])。
+update 返回 [0, mod) 内的系数。时间 O(n² 2^n)，空间 O(n 2^n)。
 */
 
+void subset_fwt_or(V < int > &a, int mod, bool inv) {
+    int n = int(a.size());
+    for (int k = 1; k < n; k <<= 1)
+        for (int l = 0; l < n; l += k * 2)
+            for (int i = 0; i < k; i ++) {
+                ll x = (ll)a[l + k + i] + (inv ? -a[l + i] : a[l + i]);
+                if (x < 0) x += mod;
+                if (x >= mod) x -= mod;
+                a[l + k + i] = x;
+            }
+}
+
 V < int > subset_conv(const V < int > &a, const V < int > &b, int mod) {
-    int size = int(a.size()), n = __builtin_ctz(unsigned(size));
-    V < int > cnt(size), ans(size), c(size);
-    V < V < int > > f(n + 1, V < int >(size)), g = f;
-    for (int s = 0; s < size; s ++) {
+    int sz = int(a.size()), n = __builtin_ctz(unsigned(sz));
+    V < int > cnt(sz), ans(sz), c(sz);
+    V < V < int > > f(n + 1, V < int >(sz)), g = f;
+    for (int s = 0; s < sz; s ++) {
         cnt[s] = __builtin_popcount(unsigned(s));
-        int x = a[s] % mod, y = b[s] % mod;
-        if (x < 0) x += mod;
-        if (y < 0) y += mod;
-        f[cnt[s]][s] = x;
-        g[cnt[s]][s] = y;
+        f[cnt[s]][s] = (a[s] % mod + (ll)mod) % mod;
+        g[cnt[s]][s] = (b[s] % mod + (ll)mod) % mod;
     }
-    auto transform = [&](V < int > &row, bool inverse) {
-        for (int bit = 1; bit < size; bit <<= 1)
-            for (int l = 0; l < size; l += bit * 2)
-                for (int i = 0; i < bit; i ++) {
-                    ll x = row[l + bit + i];
-                    x += inverse ? -row[l + i] : row[l + i];
-                    if (x < 0) x += mod;
-                    if (x >= mod) x -= mod;
-                    row[l + bit + i] = int(x);
-                }
-    };
-    for (int k = 0; k <= n; k ++) {
-        transform(f[k], false); transform(g[k], false);
-    }
+    for (int k = 0; k <= n; k ++) subset_fwt_or(f[k], mod, 0), subset_fwt_or(g[k], mod, 0);
     for (int k = 0; k <= n; k ++) {
         fill(c.begin(), c.end(), 0);
         for (int j = 0; j <= k; j ++)
-            for (int s = 0; s < size; s ++)
+            for (int s = 0; s < sz; s ++)
                 c[s] = (c[s] + 1ll * f[j][s] * g[k - j][s]) % mod;
-        transform(c, true);
-        for (int s = 0; s < size; s ++)
-            if (cnt[s] == k) ans[s] = c[s];
+        subset_fwt_or(c, mod, 1);
+        for (int s = 0; s < sz; s ++) if (cnt[s] == k) ans[s] = c[s];
     }
     return ans;
 }
 
-// auto c = subset_conv(a, b, 998244353);
+template < class F >
+V < int > subset_recurrence(const V < int > &g, int mod, F update) {
+    int sz = int(g.size()), n = __builtin_ctz(unsigned(sz));
+    V < int > cnt(sz), f(sz);
+    V < V < int > > a(n + 1, V < int >(sz)), b = a;
+    f[0] = 1 % mod;
+    fill(a[0].begin(), a[0].end(), f[0]);
+    for (int s = 1; s < sz; s ++) {
+        cnt[s] = cnt[s >> 1] + (s & 1);
+        b[cnt[s]][s] = (g[s] % mod + (ll)mod) % mod;
+    }
+    for (int k = 1; k <= n; k ++) {
+        subset_fwt_or(b[k], mod, 0);
+        for (int j = 1; j <= k; j ++)
+            for (int s = 0; s < sz; s ++)
+                a[k][s] = (a[k][s] + 1ll * b[j][s] * a[k - j][s]) % mod;
+        subset_fwt_or(a[k], mod, 1);
+        for (int s = 0; s < sz; s ++)
+            a[k][s] = cnt[s] == k ? (f[s] = int(update(s, a[k][s]))) : 0;
+        subset_fwt_or(a[k], mod, 0);
+    }
+    return f;
+}
+
+/*
+auto c = subset_conv(a, b, 998244353);
+auto f = subset_recurrence({0, 1, 1, 0}, 998244353, [](int, int x) { return x; });
+*/

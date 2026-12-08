@@ -6,6 +6,7 @@
 #define pii pair < int, int >
 
 typedef long long ll;
+typedef unsigned long long ull;
 
 const int mod = 1000000007;
 

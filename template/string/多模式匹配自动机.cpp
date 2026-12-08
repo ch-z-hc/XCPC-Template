@@ -1,24 +1,19 @@
 /*
-小写字母多模式匹配，模式非空，先插入再建表，追加模式后须重建。
-S 个节点、p 个模式串，建表 O(26S)，单次文本查询 O(|s| + S + p)。
-根为 1，空儿子为 0。失配可退回根继续扫描。query 按从 0 开始的模式编号返回次数。
+小写字母 AC 自动机，原地建 Trie 图。根为 1，空转移为 0。
+插完非空模式串后调用 build，再调用 count；更换模式集前先 clear。
+S 个节点建表 O(26S)，单次文本计数 O(|s| + S)。insert 返回终点节点编号，count 返回各节点匹配次数。
 */
 
 struct AC {
     struct Node {
-        array < int, 26 > ch{}, go{};
-        int fail = 0;
+        int ch[26]{}, fail = 0;
     };
 
     V < Node > tr;
-    V < int > pos, ord;
+    V < int > ord;
 
     AC() { clear(); }
-
-    void clear() {
-        tr.assign(2, Node{});
-        pos.clear(); ord.clear();
-    }
+    void clear() { tr.assign(2, {}); ord.clear(); }
 
     int insert(const string &s) {
         int u = 1;
@@ -26,49 +21,44 @@ struct AC {
             int x = c - 'a';
             if (!tr[u].ch[x]) {
                 tr[u].ch[x] = int(tr.size());
-                tr.emplace_back();
+                tr.push_back({});
             }
             u = tr[u].ch[x];
         }
-        int id = int(pos.size());
-        pos.push_back(u);
-        return id;
+        return u;
     }
 
     void build() {
-        ord = {1};
+        if (tr[1].fail) return;
+        tr[1].fail = 1;
+        for (int c = 0; c < 26; c ++) {
+            int &v = tr[1].ch[c];
+            if (v) tr[v].fail = 1, ord.push_back(v);
+            else v = 1;
+        }
         for (int i = 0; i < int(ord.size()); i ++) {
-            int u = ord[i];
+            int u = ord[i], f = tr[u].fail;
             for (int c = 0; c < 26; c ++) {
-                int v = tr[u].ch[c];
-                int fallback = u == 1 ? 1 : tr[tr[u].fail].go[c];
-                tr[u].go[c] = v ? v : fallback;
-                if (v) {
-                    tr[v].fail = fallback;
-                    ord.push_back(v);
-                }
+                int &v = tr[u].ch[c];
+                if (v) tr[v].fail = tr[f].ch[c], ord.push_back(v);
+                else v = tr[f].ch[c];
             }
         }
     }
 
-    V < ll > query(const string &s) {
-        V < ll > cnt(tr.size()), ans(pos.size());
+    V < ll > count(const string &s) {
+        V < ll > cnt(tr.size());
         int u = 1;
-        for (char c : s) {
-            u = tr[u].go[c - 'a'];
-            cnt[u] ++;
-        }
-        for (int i = int(ord.size()) - 1; i > 0; i --) {
+        for (char c : s) cnt[u = tr[u].ch[c - 'a']] ++;
+        for (int i = int(ord.size()) - 1; i >= 0; i --) {
             int v = ord[i];
             cnt[tr[v].fail] += cnt[v];
         }
-        for (int i = 0; i < int(pos.size()); i ++) ans[i] = cnt[pos[i]];
-        return ans;
+        return cnt;
     }
 };
 
 /*
-AC ac; ac.clear();
-int id = ac.insert("aba"); ac.build();
-auto cnt = ac.query("ababa");
+AC ac; int u = ac.insert("aba"); ac.build();
+ll hits = ac.count("ababa")[u];
 */

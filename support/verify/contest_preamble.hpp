@@ -5,4 +5,5 @@
 #define se second
 #define pii pair < int, int >
 typedef long long ll;
+typedef unsigned long long ull;
 using namespace std;

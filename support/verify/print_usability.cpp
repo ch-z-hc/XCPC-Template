@@ -12,20 +12,7 @@
 #include "../../template/math/高斯消元.cpp"
 #include "../../template/math/积性函数求和.cpp"
 
-int main(int argc, char **argv) {
-    if (argc > 1) {
-        string mode = argv[1];
-        if (mode == "wide-domain") { LiChao unsupported(INT_MIN, INT_MAX); }
-        LRCostFlow flow(1);
-        if (mode == "supply-overflow") {
-            flow.add_supply(1, LLONG_MAX); flow.add_supply(1, 1);
-        } else if (mode == "cap-overflow") {
-            flow.add_edge(1, 1, 0, LLONG_MAX, 0); flow.solve();
-        } else if (mode == "cost-overflow") {
-            flow.add_edge(1, 1, 0, 2, LLONG_MAX); flow.solve();
-        }
-        return 0;
-    }
+int main() {
     {
         HLD hld(3);
         hld.add_edge(1, 3); hld.add_edge(1, 2); hld.build();
@@ -37,33 +24,31 @@ int main(int argc, char **argv) {
     }
     {
         LiChao tree(1001, 1001);
-        ll ans = 0;
-        assert(! tree.query_int(1001, ans));
-        tree.add_line(1000000000000000LL, 1);
-        assert(tree.query_int(1001, ans));
-        assert(ans == 1000000000000000LL * 1001 + 1);
-        tree.add_line(1000000000000000LL, 2);
-        assert(tree.query_int(1001, ans));
-        assert(ans == 1000000000000000LL * 1001 + 2);
-        tree.clear();
-        assert(! tree.query_int(1001, ans));
-        tree.add_line(-1000000000000000LL, -1);
-        assert(tree.query_int(1001, ans));
-        assert(ans == -1000000000000000LL * 1001 - 1);
-        LiChao real(1, 2);
-        real.add_line_real(0.5L, 0.0L);
-        assert(real.query(2) == 1 && ! real.query_int(2, ans));
-        LiChao segment(1, 5);
-        segment.add_seg(1, 2, 5, 7);
-        assert(! segment.query_int(3, ans) && segment.query(3) == 4.5L);
-        for (int l : {INT_MIN, INT_MAX - 2}) {
-            LiChao endpoint(l, l + 2);
-            endpoint.add_line(2, 3);
-            for (int offset = 0; offset < 3; ++ offset) {
-                int x = l + offset;
-                assert(endpoint.query_int(x, ans) && ans == 2ll * x + 3);
-            }
-        }
+        assert(tree.query(1001) == LLONG_MIN);
+        tree.add_line(1000000000000000ll, 1);
+        assert(tree.query(1001) == 1000000000000000ll * 1001 + 1);
+        tree.add_line(1000000000000000ll, 2);
+        assert(tree.query(1001) == 1000000000000000ll * 1001 + 2);
+        tree.init(1001, 1001);
+        assert(tree.query(1001) == LLONG_MIN);
+        tree.add_line(-1000000000000000ll, -1);
+        assert(tree.query(1001) == -1000000000000000ll * 1001 - 1);
+
+        LiChao wide(-1000000000, 1000000000);
+        assert(wide.query(0) == LLONG_MIN);
+        wide.add_line(3, -2);
+        wide.add_seg(1, 5, -1, 10);
+        assert(wide.query(-1000000000) == -3000000002ll);
+        assert(wide.query(2) == 8);
+        assert(wide.query(4) == 10);
+        assert(wide.query(6) == 16);
+    }
+    {
+        LRCostFlow flow(2);
+        int id = flow.add_edge(1, 2, 1, 3, 5);
+        flow.add_supply(1, 2); flow.add_supply(2, -2);
+        auto [ok, cost] = flow.solve();
+        assert(ok && cost == 10 && flow.f[id] == 2);
     }
     {
         const int N = 1005; int n = 2, m = 2;
@@ -86,5 +71,5 @@ int main(int argc, char **argv) {
             }
         }
     }
-    cout << "PASS: print usage, HLD order and exact long long Li Chao\n";
+    cout << "PASS: print usage, HLD order, dynamic integer Li Chao, LRCostFlow, Gauss, Min25\n";
 }

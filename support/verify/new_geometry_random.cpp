@@ -40,15 +40,15 @@ void test_circles(mt19937 &rng) {
     assert(common_tangents({{0, 0}, 1e9L + .25L}, {{2e9L, 0}, 1e9L + .25L}).size() == 2);
     auto touch = isCC({{0, 0}, 1e12L}, {{1, 0}, 1e12L - 1});
     assert(touch.size() == 1 && touch[0] == P(1e12L, 0));
-    assert(near(circle_area(a, a), pi));
-    assert(near(circle_area(a, {{3, 0}, 1}), 0));
-    assert(near(circle_area(a, {{2, 0}, 1}), 0));
-    assert(near(circle_area({{0, 0}, 2}, a), pi));
-    assert(near(circle_area(a, {{1, 0}, 1}), 2 * pi / 3 - sqrtl(3) / 2));
-    assert(near(circle_area(a, {{0, 0}, 0}), 0));
+    assert(near(circle_inter_area(a, a), pi));
+    assert(near(circle_inter_area(a, {{3, 0}, 1}), 0));
+    assert(near(circle_inter_area(a, {{2, 0}, 1}), 0));
+    assert(near(circle_inter_area({{0, 0}, 2}, a), pi));
+    assert(near(circle_inter_area(a, {{1, 0}, 1}), 2 * pi / 3 - sqrtl(3) / 2));
+    assert(near(circle_inter_area(a, {{0, 0}, 0}), 0));
     db last = pi;
     for (int i = 0; i <= 30; ++ i) {
-        db value = circle_area(a, {{i / 10.L, 0}, 1});
+        db value = circle_inter_area(a, {{i / 10.L, 0}, 1});
         assert(value <= last + 1e-9L); last = value;
     }
     Circle c;
@@ -87,8 +87,8 @@ void test_circles(mt19937 &rng) {
             assert(near(fabsl(l.side(u.o)), u.r));
             assert(near(fabsl(l.side(v.o)), v.r));
         }
-        db area = circle_area(u, v);
-        assert(near(area, circle_area(v, u)));
+        db area = circle_inter_area(u, v);
+        assert(near(area, circle_inter_area(v, u)));
         assert(area >= -1e-9L && area <= pi * min(u.r, v.r) * min(u.r, v.r) + 1e-7L);
     }
 }

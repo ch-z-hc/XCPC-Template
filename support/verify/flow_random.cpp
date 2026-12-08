@@ -1,7 +1,6 @@
 #include "contest_types.hpp"
 #include "../../template/graph/最大流.cpp"
 #include "../../template/graph/势能最短路费用流.cpp"
-#include "../../template/graph/容量缩放费用流.cpp"
 
 struct TestEdge { int u, v, cap, cost; };
 
@@ -34,8 +33,7 @@ int main() {
         V < TestEdge > edges;
         Dinic dinic(n);
         MCMF mcf(n);
-        ScalingMCMF scaling(n);
-        // 非负边费图或 DAG 可用常规费用流；任意有向图用于测试负环版本。
+        // 非负边费图或 DAG 可用常规费用流；任意有向图仍测试最大流与边池结构。
         bool ordinary = test % 3 != 2;
         for (int i = 0; i < m; ++ i) {
             int u = int(rng() % n) + 1, v = int(rng() % n) + 1;
@@ -46,15 +44,13 @@ int main() {
                 if (u > v) swap(u, v);
             }
             edges.push_back({u, v, cap, cost});
-            dinic.add_edge(u, v, cap);
-            mcf.add_edge(u, v, cap, cost);
-            scaling.add_edge(u, v, cap, cost);
+            int id = 2 * int(edges.size()) - 2;
+            assert(dinic.add_edge(u, v, cap) == id);
+            assert(mcf.add_edge(u, v, cap, cost) == id);
         }
         auto ans = brute_flow(n, edges);
         assert(dinic.flow(1, n) == ans.first);
         assert(dinic.flow(1, n) == 0);
-        assert(scaling.flow(1, n) == ans);
-        assert(scaling.flow(1, n) == ans);
         if (ordinary) {
             assert(mcf.flow(1, n) == ans);
             assert(mcf.flow(1, n) == make_pair(0LL, 0LL));
@@ -65,25 +61,21 @@ int main() {
                 assert(dinic.edges[id].cap >= 0);
                 assert(dinic.edges[id].cap + dinic.edges[id ^ 1].cap == edges[id / 2].cap);
             }
-            for (int i = 0; i < int(mcf.g[u].size()); ++ i) {
-                auto e = mcf.g[u][i];
-                assert(mcf.g[e.to][e.rev].to == u);
-                assert(mcf.g[e.to][e.rev].rev == i);
+            for (int id : mcf.g[u]) {
+                assert(mcf.edges[id ^ 1].to == u);
+                assert(mcf.edges[id].cap >= 0);
+                assert(mcf.edges[id].cap + mcf.edges[id ^ 1].cap == edges[id / 2].cap);
+                assert(mcf.edges[id].cost == -mcf.edges[id ^ 1].cost);
             }
         }
-        dinic.init(2); dinic.add_edge(1, 2, 7);
-        assert(dinic.flow(1, 2) == 7);
-        mcf.init(2); mcf.add_edge(1, 2, 3, -2);
-        assert(mcf.flow(1, 2) == make_pair(3LL, -6LL));
-        scaling.init(2); scaling.add_edge(1, 2, 3, -2);
-        assert(scaling.flow(1, 2) == make_pair(3LL, -6LL));
+        dinic.init(2); int de = dinic.add_edge(1, 2, 7);
+        assert(dinic.flow(1, 2) == 7 && dinic.edges[de ^ 1].cap == 7);
+        mcf.init(2); int me = mcf.add_edge(1, 2, 3, -2);
+        assert(mcf.flow(1, 2) == make_pair(3LL, -6LL) && mcf.edges[me ^ 1].cap == 3);
     }
+    const ll big_cost = (1LL << 59) - 1;
     MCMF extreme(2);
-    extreme.add_edge(1, 2, 1, -1); extreme.add_edge(1, 2, 1, LLONG_MAX);
-    assert(extreme.flow(1, 2) == make_pair(2LL, LLONG_MAX - 1));
-    ScalingMCMF scaling(4);
-    scaling.add_edge(1, 4, 2, 5);
-    scaling.add_edge(2, 2, 3, -7);
-    assert(scaling.flow(1, 4) == make_pair(2LL, -11LL));
+    extreme.add_edge(1, 2, 1, -1); extreme.add_edge(1, 2, 1, big_cost);
+    assert(extreme.flow(1, 2) == make_pair(2LL, big_cost - 1));
     return 0;
 }

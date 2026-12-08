@@ -5,7 +5,6 @@ s == t 时含空游走，不足 k 条返回全部。边权及有效长度须小�
 */
 
 struct KWalk {
-    static const ll inf = 1ll << 62;
     struct Edge {
         int u, v;
         ll w;
@@ -38,7 +37,7 @@ struct KWalk {
         if (!u || !v) return u | v;
         if (tr[u].val > tr[v].val) swap(u, v);
         if (copy) {
-            tr.push_back(tr[u]);
+            tr.push_back(Node(tr[u]));
             u = int(tr.size()) - 1;
         }
         tr[u].r = merge(tr[u].r, v, copy);
@@ -50,11 +49,11 @@ struct KWalk {
     V < ll > query(int s, int t, int k) {
         V < ll > ans;
         if (k <= 0) return ans;
+        using pli = pair < ll, int >;
+        const ll inf = 1ll << 62;
         V < ll > dis(n + 1, inf);
         V < int > edge(n + 1, -1), ord, root(n + 1);
-        priority_queue < pair < ll, int >, V < pair < ll, int > >,
-                            greater < pair < ll, int > > >
-            q;
+        priority_queue < pli, V < pli >, greater < pli > > q;
         dis[t] = 0;
         q.push({0, t});
         while (!q.empty()) {
@@ -100,9 +99,8 @@ struct KWalk {
         return ans;
     }
 };
-const ll KWalk::inf;
 
 /*
-KWalk g; g.init(n); g.add_edge(u, v, w);
+KWalk g(n); g.add_edge(u, v, w);
 auto lengths = g.query(s, t, k);
 */

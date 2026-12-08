@@ -9,7 +9,7 @@
 
 HTML 直接从源码生成，与 PDF 共用章节顺序、词法配色和代码内容。页面保留 HTML / PDF / OEIS 三个入口，PDF 使用浏览器原生阅读器。网站部署到 `https://chzhc.cn/xcpc/`，不再使用 GitHub Pages、Deployments 或 Releases；PDF 保留在本机并随静态网站发布，不提交到 Git。
 
-各章按 XCPC 场上查用的优先级编排。遇到多种题型都能直接套用的模板优先放前面，其次是常见进阶模板和同题型的变体，适用范围窄的专项模板靠后。基础篇排在依赖它的篇目之前，同组线段树按加乘、单侧最值、双侧最值的顺序放在一起。排序依据是常见题型的覆盖面和套用价值，训练题与赛题只用来校准判断。[CSES 题单](https://cses.fi/problemset/) · [ICPC 亚洲东部决赛题解](https://icpcarchive.github.io/Asia-East-Continent/Asia-East-Continent-Final-Contest/The-2024-ICPC-Asia-East-Continent-Final-Contest/tutorials_zh-cn.pdf) · [NWERC 2024 题解](https://2024.nwerc.eu/main/solutions.pdf)
+各章按 XCPC 场上查用的优先级编排。遇到多种题型都能直接套用的模板优先放前面，其次是常见进阶模板和同题型的变体，适用范围窄的专项模板靠后。基础篇排在依赖它的篇目之前，同组线段树按仿射更新、区间截断的顺序放在一起。排序依据是常见题型的覆盖面和套用价值，训练题与赛题只用来校准判断。[CSES 题单](https://cses.fi/problemset/) · [ICPC 亚洲东部决赛题解](https://icpcarchive.github.io/Asia-East-Continent/Asia-East-Continent-Final-Contest/The-2024-ICPC-Asia-East-Continent-Final-Contest/tutorials_zh-cn.pdf) · [NWERC 2024 题解](https://2024.nwerc.eu/main/solutions.pdf)
 
 更新时生成、校验相应产物，将已校验的 `template.pdf`、`oeis-2up.pdf` 放入 `dist/`，运行资源版本化与检查后部署该目录。只修改 HTML 样式时可复用现有 PDF；修改模板源码后，需另行生成并校验新版 PDF。提交、推送源码与部署网站是独立步骤。OEIS 原版仅作为本地生成缓存，不发布。
 
@@ -61,7 +61,7 @@ HTML 为每个文件保留稳定锚点；`/` 或 `Ctrl/Cmd + K` 聚焦搜索。�
 Microsoft To Do 中的每个模板任务，对应一个可直接复制的 `.cpp` 片段。
 完成一个模板的标准是：代码整理、接口说明、验证题和一次编译/运行验证都完成。
 
-各模板的原题 / 公开验证题见 [题源索引](verify/SOURCES.md)；实际验证范围和使用限制见 [审查报告](verify/AUDIT.md)。题目链接不等于整题通过记录；李超树已修复整数线段数学同值的编号判定，浮点调用仍受舍入误差影响。
+各模板的原题 / 公开验证题见 [题源索引](verify/SOURCES.md)；实际验证范围和使用限制见 [审查报告](verify/AUDIT.md)。题目链接不等于整题通过记录。
 
 ## 调用方式
 
@@ -77,7 +77,14 @@ Microsoft To Do 中的每个模板任务，对应一个可直接复制的 `.cpp`
 
 二维最大点积查询独立使用整数 `HullQuery::P`，不混用浮点 `P` / `EPS`；坐标与查询系数绝对值不超过 `1e9`。二维动态凸包先复制最大点积查询片段；分块更新摊还 O(B log(B + 1))，最大点积查询 O(ceil(Q / B) log(B + 1))，Q 为累计插入次数。`snapshot` / `contains` 会重建全局凸包，O(Q log(Q + 1))；反复包含查询可复用快照。
 
-`等距拉格朗日插值.cpp` 先复制组合数，`两类斯特林数.cpp` 先复制 NTT，`线性递推快速求项.cpp` 先复制 FPS；`最小面积包围矩形.cpp` 只依赖点向量定义，输入需先取得严格逆时针凸包。
+`两类斯特林数.cpp` 和 `线性递推快速求项.cpp` 都先复制 NTT；`最小面积包围矩形.cpp` 只依赖点向量定义，输入需先取得严格逆时针凸包。
+
+### 旧版接口迁移
+
+- 桥和桥树并入 `EBCC`。保存 `add_edge(u, v)` 返回的边号，调用 `build()` 后读取 `is_bridge[id]` 或 `bridge_tree()`。圆方树由 `VBCC::block_cut_tree()` 构造。
+- 李超树改为动态开点的整数斜截式。旧版的两点式、浮点插入和同值返回线段编号的接口已移除。仅需查询整数最大值时，直接使用 `query(x)`。
+- 三维凸包改用微扰增量法，时间和空间均为 O(n²)。需要旧版精确整数判向或冲突图实现时，可查阅 [调整前的源码](https://github.com/ch-z-hc/XCPC-Template/tree/7d4b58a46f67f4591899c95d52c9d9548801a578/template/geometry)。
+- NTT 和依赖它的形式幂级数使用的系数类型为 `V < int >`。普通莫队、回滚莫队、带修改莫队、树上莫队和树上启发式合并可直接传入题目回调。
 
 ## 打印模板册
 
@@ -154,7 +161,7 @@ bash support/verify/run_linux.sh
 - `common_templates_random.cpp`、`template_regressions.cpp`：常用模板随机测试和已知边界回归；
 - `dsu_on_tree_random.cpp`、`geometry_random.cpp`、`li_chao_random.cpp`、`suffix_array_random.cpp`：专项随机测试；
 - `graph_random.cpp`：LCA、SCC、双连通分量、欧拉路、匹配、差分约束和可撤销并查集；
-- `flow_random.cpp`：三种网络流与小规模穷举对拍，覆盖自环、重边和负环；
+- `flow_random.cpp`：最大流与无负环费用流的小规模穷举对拍；
 - `remaining_templates_random.cpp`：递推、变换、组合数、筛法、其他数据结构和字符串。
 - `new_ds_random.cpp`、`new_tree_random.cpp`：带权并查集、主席树、Treap、01 Trie、树链剖分、虚树、点分治和 2-SAT；
 - `new_flow_random.cpp`：上下界流、KM 和 Hopcroft-Karp；
@@ -169,45 +176,28 @@ bash support/verify/run_linux.sh
 
 前批新增的 14 个片段由 `batch_math_random.cpp`、`batch_string_random.cpp` 和各专项 `*_random.cpp` 验证；包含匹配穷举、流量穷举、字符串穷举、几何独立真值和历史版本分叉。算法参考与改写来源见 [参考资料](verify/REFERENCES.md)。
 
-参考库补充篇目由 `reference_basic_random.cpp`、`reference_string_random.cpp` 和 `reference_math_random.cpp` 验证。覆盖整点凸集和、版本合并、广义后缀自动机、回文分割、多项式幂投影以及六类有标号图的穷举计数。
+参考库补充篇目由 `reference_basic_random.cpp`、`reference_string_random.cpp` 和 `reference_math_random.cpp` 验证。覆盖整点凸集和、版本合并、广义后缀自动机、回文分割。
 
-常用补充由 `completion_math_random.cpp`、`completion_structures_random.cpp` 和 `min_rectangle_random.cpp` 验证，覆盖等距插值、线段树搜索、LIS、整除变换、函数图、斯特林数、二维哈希、包围矩形、区间集合、SG 和 Bostan–Mori；递归深链另加入 `deep_stack.cpp`。
+常用补充由 `completion_math_random.cpp`、`completion_structures_random.cpp` 和 `min_rectangle_random.cpp` 验证，覆盖等距插值、线段树搜索、LIS、整除变换、函数图、斯特林数、二维哈希、包围矩形、区间集合和 Bostan–Mori；递归深链另加入 `deep_stack.cpp`。
 
 ## 接口索引
 
 可能失败的接口使用 `bool` 加输出参数；只在返回 `true` 时使用输出。
 逆元、模平方根和斯坦纳树的合法答案均非负，因此用 `-1` 表示失败。
-模板不使用 `optional`、异常、具名类型转换或类型萃取；李超树整数和浮点插入分别调用。
-比赛模板不使用 `tie` 元组比较、`move`；保留 lambda。比赛入口默认单测，多测时在循环前读入 `t`。
-比赛模板和入口默认使用 `int` / `long long`，直接用 `cout` 输出。只有三维凸包的整数模式在计算法向量、判向和体积时使用 `__int128_t`。
-所有整数中间量也必须满足源码头部的范围，不能只看最终答案；验证程序可用宽整数作独立真值，不印入册。
-快速幂与逆元要求 `mod <= INT_MAX`，杜教筛要求 `n <= 4e9`；李超树、斜率优化和费用流须检查中间乘积。
-CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho 每次模乘为 `O(log n)`，较大半素数需关注时限。
-本轮逐项修改与复验见 [竞赛接口审计](verify/AUDIT_CONTEST_INTERFACES_20261012.md)。
+比赛入口默认单测，多测时在循环前读入 `t`。CRT 与 Pollard–Rho 使用 GCC 的 128 位整数计算模乘。数值范围以各片段头部为准。
+历史逐项修改与复验见 [竞赛接口审计](verify/AUDIT_CONTEST_INTERFACES_20261012.md)。
 打印前的使用陷阱与处理记录见 [最终易用性审查](verify/AUDIT_PRINT_USABILITY_20261013.md)。
 
 | 文件 | 对外接口 |
 | --- | --- |
-| `template/math/等距拉格朗日插值.cpp` | `LagrangeEq::build`、`query`；连续整数采样的线性时间求值，依赖 `组合数.cpp` |
-| `template/math/高精度整数与分数.cpp` | `BigInt`、`Fraction` |
-| `template/math/宽整数模乘.cpp` | `Wide`、`wide_mul` |
+| `template/math/高精度整数.cpp` | `BigInt`，支持有符号整数加减乘、除模小整数与十进制读写 |
 | `template/math/固定底数快速幂.cpp` | `FixedPower::init`、`pow` |
-| `template/math/二进制最大公约数与位筛.cpp` | `binary_gcd`、`prime_flags` |
-| `template/math/值域预处理最大公约数.cpp` | `GcdTable::init`、`query` |
-| `template/math/任意模数原根枚举.cpp` | `min_root`、`all_roots` |
-| `template/math/多维整除分块.cpp` | `quotient_blocks` |
 | `template/math/杨辉三角.cpp` | `pascal` |
 | `template/math/多项式微积分与转置卷积.cpp` | `poly_deriv`、`poly_integ`、`cyclic_fold`、`poly_corr`、`sparse_power` |
 | `template/math/多项式平移与等比求值.cpp` | `taylor_shift`、`chirp_z`、`shift_samples` |
-| `template/math/多项式幂投影.cpp` | `power_projection` |
-| `template/math/分块快速阶乘.cpp` | `fast_factorial` |
-| `template/math/拆系数浮点卷积.cpp` | `split_conv` |
-| `template/math/半在线子集卷积.cpp` | `subset_recurrence` |
-| `template/math/有标号图计数.cpp` | `GraphCount::connected`、`dag`、`strong`、`bipartite` |
 | `template/others/最长上升子序列与方案.cpp` | `lis(a, strict)`；1-based 数组，返回严格递增 / 非递减子序列的下标方案 |
 | `template/others/公历日期换算.cpp` | `day_number`、`civil_date` |
 | `template/others/整数取整与前缀异或.cpp` | `floor_div`、`ceil_div`、`int_sqrt`、`int_log`、`prefix_xor` |
-| `template/others/随机抽样与有标号树.cpp` | `Sampler::integer`、`real`、`sample`、`tree`、`mix` |
 | `template/others/缓冲整数读写.cpp` | `FastInput::read`、`FastOutput::write`、`put`、`flush` |
 | `template/math/约数与倍数变换与卷积.cpp` | `divisor_zeta`、`multiple_zeta`、`gcd_conv`、`lcm_conv`；支持合数模数 |
 | `template/graph/函数图分解与跳跃.cpp` | `FuncGraph::build`、`jump`、`dis`；每点恰有一条出边，保存环与入环信息 |
@@ -215,19 +205,18 @@ CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho
 | `template/string/二维哈希.cpp` | `Hash2D::build`、`query`；字节矩阵双模哈希，0-based 闭矩形 |
 | `template/string/大字符集多模式匹配.cpp` | `SparseAC::insert`、`build`、`step(1, c)`、`count`，失配可回到根 1 |
 | `template/string/广义后缀自动机.cpp` | `GSAM::extend(1, c)`、`insert`、`build`、`contains`、`distinct` |
-| `template/string/后缀自动机双向扩展.cpp` | `BiSAM::build`、`prepend`、`append`、`lcs`，空串状态 `{1, 0}`，失败 `{0, 0}` |
-| `template/string/回文半长后缀与最少分割.cpp` | `PalPartition::init`、`insert`、`build`、`half`、`series`、`cut` |
+| `template/string/后缀自动机双向扩展.cpp` | `BiSAM::build`、`prepend`、`append`，空串状态为 `{1, 0}`，扩展失败返回 `{0, 0}` |
+| `template/string/回文半长后缀与最少分割.cpp` | `PalPartition::clear`、`extend`、`build`，`half` 为半长后缀，`cut[i]` 为最少分割段数 |
 | `template/geometry/最小面积包围矩形.cpp` | `min_rectangle(hull)`；严格逆时针凸包，返回面积与四角，依赖 `点与向量.cpp` |
 | `template/geometry/整点凸壳与闵可夫斯基和.cpp` | `IntHull::chain`、`hull`、`sum` |
 | `template/ds/区间集合与最小未出现数.cpp` | `IntervalSet::insert`、`erase`、`contains`、`mex`、`clear`；维护整数半开区间的并 |
 | `template/ds/整体加一与集合异或和.cpp` | `XorSet::add`、`add_one`、`query` |
-| `template/others/博弈状态函数.cpp` | `grundy(g, sg)`；写入 SG 值，有向环返回 `false` |
-| `template/math/线性递推快速求项.cpp` | `bostan_mori`、`linear_kth`；有理生成函数系数与大阶递推，依赖 `多项式基本运算.cpp` |
-| `template/ds/可持久化二进制字典树.cpp` | `PXorTrie::init`、`insert`、`merge`、`max_xor(left, right, x, ans)`；空差集返回 `false` |
-| `template/ds/二维最近邻.cpp` | `KDTree::build`、`nearest(x, y, ans, exclude)`、`query`；最近邻为空返回 `false` |
+| `template/math/线性递推快速求项.cpp` | `bostan_mori`、`linear_kth`，依赖 `快速数论变换与多项式乘法.cpp` |
+| `template/ds/可持久化二进制字典树.cpp` | `PXorTrie::init`、`insert`、`merge`、`max_xor(left, right, x, ans)`、`min_xor(left, right, x, ans)`；空差集返回 `false` |
+| `template/ds/二维最近邻.cpp` | `KDTree::build`、`nearest(x, y, exclude)`、`query`，最近邻返回距离平方和原下标，空集下标为 -1 |
 | `template/graph/第几短游走.cpp` | `KWalk::init`、`add_edge`、`query(s, t, k)`；非负边权，按边序列区分游走 |
 | `template/graph/上下界最小费用流.cpp` | `LRCostFlow::init`、`add_edge`、`add_supply`、`solve`；上下界与点的净供给，支持负费用与负环 |
-| `template/graph/支配树.cpp` | `Dominator::init`、`add_edge`、`build(root)`；`idom[root] = root`，不可达为 0 |
+| `template/graph/支配树.cpp` | `Dominator::build(root)`，`idom` 保存直接支配点，根和不可达点均为 0 |
 | `template/graph/一般图最大权匹配.cpp` | `WBlossom::init`、`add_edge`、`solve`；一般图最大总权匹配，`match` 保存方案 |
 | `template/graph/最大团与最大独立集.cpp` | `MaxClique::init`、`add_edge`、`clique`、`indep`；返回精确最优顶点集合 |
 | `template/math/积性函数求和.cpp` | `Min25::init`、`sum`、`pi`；素数处至多二次多项式，传入素数幂回调 |
@@ -235,7 +224,7 @@ CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho
 | `template/string/林登分解.cpp` | `duval(s)`；返回含 0 和 n 的分界点，0-based 半开区间 |
 | `template/string/极大周期子串.cpp` | `runs(s)`；返回 `{最小周期, l, r}`，依赖 `后缀数组.cpp` |
 | `template/geometry/圆面积并与周长并.cpp` | `circle_union(cs)`；返回圆并的面积与周长，依赖 `点与向量.cpp`、`直线与线段.cpp`、`圆.cpp` |
-| `template/geometry/三维凸包.cpp` | `P3`、`Hull3D::build(ps, eps, integer, seed)`、`area`、`volume`；随机增量与冲突图，期望 O(n log n)，可选精确整数判向 |
+| `template/geometry/三维凸包.cpp` | `Hull3D::build(pts)`、`faces`、`area`、`volume`，微扰增量法，时间与空间均为 O(n²) |
 | `template/geometry/二维凸包最大点积查询.cpp` | `HullQuery::build`、`query(a, b, ans)`、`contains`；独立整点凸包，最大点积查询 O(log n)，空集返回 false |
 | `template/geometry/二维动态凸包.cpp` | `DynamicHull::add`、`erase(id)`、`query`、`snapshot`、`contains`；依赖 `HullQuery`，分块在线插入删除，重复点按编号分别删除 |
 | `template/others/舞蹈链精确覆盖.cpp` | `DLX::init`、`add_row`、`solve(rows)`；写入精确覆盖行编号，无解返回 `false` |
@@ -246,63 +235,57 @@ CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho
 | `template/math/子集卷积.cpp` | `subset_conv(a, b, mod)`；0-based 位掩码，支持合数模数 |
 | `template/math/多项式多点求值与快速插值.cpp` | `Multipoint::build`、`eval`、`interp`；依赖 `多项式基本运算.cpp`，固定模数 `998244353` |
 | `template/graph/重构树.cpp` | `KruskalTree::add_edge`、`build(rev)`、`lca`、`query(u, v, ans)`；不连通返回 `false` |
-| `template/graph/圆方树.cpp` | `block_cut_tree(n, blocks)`；输入点双顶点列表，返回广义圆方森林 |
-| `template/graph/边双缩点树.cpp` | `bridge_tree(cnt, bel, edges)`；返回保留原桥编号的缩点森林 |
 | `template/graph/长链剖分与祖先查询.cpp` | `KthAncestor::add_edge`、`build(root)`、`query(u, k)`；长链剖分，查询 `O(1)` |
 | `template/graph/最小割树.cpp` | `GomoryHu::add_edge`、`build`、`query`；依赖 `最大流.cpp`，无向非负容量 |
-| `template/ds/李超线段树.cpp` | `LiChao::add_line`、`add_seg`；浮点用 `add_line_real`、`add_seg_real`；`query_id`、浮点 `query`；仅整数直线用 `query_int(x, ans)` |
+| `template/ds/李超线段树.cpp` | `LiChao::add_line(k, b)`、`add_seg(l, r, k, b)`、`query(x)`，整数闭区间动态开点，取最大值 |
 | `template/ds/左偏树与可并堆.cpp` | `LeftistHeap::init`、`push`、`merge`、`top`、`pop`；合并与删除返回新根 |
 | `template/others/单调栈与左右最近更小与更大.cpp` | `monotonic_bounds(a, greater = false)`；左右最近严格更小 / 更大元素 |
 | `template/others/单调凸包与斜率优化.cpp` | `CHT::add`、`query`、`clear`；斜率不增、横坐标不减、求最小值 |
 | `template/math/快速幂与逆元.cpp` | `pow_mod`、`linear_inverse`、`batch_inverse`；`mod <= INT_MAX`，逆元要求质数模数 |
 | `template/math/矩阵求逆.cpp` | `matrix_inv(a, mod, b)`；写入逆矩阵，不可逆返回 `false` |
-| `template/math/原根.cpp` | `primitive_root`；质数模数，依赖 `素性测试与整数分解.cpp` |
+| `template/math/原根.cpp` | `primitive_root(p)`、`min_root(m, phi)`、`all_roots(m)`，依赖 `素性测试与整数分解.cpp` |
 | `template/ds/并查集.cpp` | `DSU::init`、`find`、`merge`、`same`、`size`，`cnt` 为连通块数 |
-| `template/ds/树状数组.cpp` | `Fenwick::init`、`add`、`query`；单点加、前缀和与区间和 |
+| `template/ds/树状数组.cpp` | `Fenwick::kth`、`init`、`add`、`query`；单点加、前缀和与区间和 |
 | `template/ds/可撤销并查集.cpp` | `RollbackDSU::merge`、`snapshot`、`rollback` |
-| `template/ds/线段树与树上二分.cpp` | `SegTree::init`、`modify`、`query`、`first_ge`、`last_ge`、`kth`；`kth` 要求所有元素非负 |
-| `template/ds/线段树分治.cpp` | `init(n, q)`、`add(l, r, id)`、`dfs(1, 1, q)`。全局 `edge` 存边，`ask[t]` 存询问，`ans[t]` 存答案。示例依赖 `可撤销并查集.cpp` |
+| `template/ds/线段树与树上二分.cpp` | `SegTree::query_max`、`init`、`modify`、`query`、`first_ge`、`last_ge`、`kth`；`kth` 要求所有元素非负 |
+| `template/ds/线段树分治.cpp` | `SegDiv::init(n, q)`、`add(l, r, id)`、`solve()`，依赖 `可撤销并查集.cpp` |
 | `template/geometry/点与向量.cpp` | `P`、`db`、`EPS`、`sign`、`cmp`、`rad`；正 X 轴极角序 `polar_cmpX`，任意非零射线起排用 `sort(v.begin(), v.end(), polar_cmp(dir))` |
 | `template/geometry/直线与线段.cpp` | `Line`、`isLL`、`isSS`、`isLS`、`onSeg`、`proj`、`reflect`、`nearest`、`disSS` 等 |
 | `template/geometry/多边形.cpp` | `area`、`convexCut`；一般简单多边形用 `contain(ps, p)`，O(n)；有序严格凸多边形用 `containConvex(ps, p)`，O(log n) |
 | `template/geometry/凸包与直径与闵可夫斯基和.cpp` | `convexHull`、`convexHullNonStrict`、`checkConvexHull`（简单多边形的逆时针凸性）、`convexDiameter`（顺逆时针均可）、`MincowskySum` |
 | `template/geometry/嵌套凸多边形切线.cpp` | `NestedHull::build(p, q)`；`left / right` 两侧切点，`l / r` 展开合法弦区间，依赖 `点与向量.cpp`，旋转卡壳 O(n + m) |
 | `template/graph/二分图匹配.cpp` | `Kuhn::add_edge`、`solve` |
-| `template/graph/桥.cpp` | `Bridge::add_edge`、`find` |
-| `template/graph/割点.cpp` | `CutVertex::add_edge`、`find` |
+| `template/graph/割点.cpp` | `CutVertex::add_edge`、`solve` |
 | `template/graph/差分约束.cpp` | `Diff::add`、`solve`；全 0 初始化，负环返回 false；使用 ll，松弛中间量不得溢出 |
 | `template/graph/堆优化最短路.cpp` | `dijkstra` |
-| `template/graph/树上启发式合并.cpp` | `DSUOnTree::add_edge`、`build(root)`；按题意补全 `add`、`del`、`query` |
+| `template/graph/树上启发式合并.cpp` | `DSUOnTree::add_edge`、`solve(root, add, del, query)`，按顶点更新统计量 |
 | `template/graph/有向图欧拉路.cpp` | `euler_d` |
 | `template/graph/无向图欧拉路.cpp` | `euler_u` |
-| `template/graph/最小生成树.cpp` | `Edge`、`MST`、`kruskal`；结果为 `sum`、`ids`、`ok` |
-| `template/graph/倍增最近公共祖先.cpp` | `LCA::add_edge`、`build`、`lca` |
+| `template/graph/最小生成树.cpp` | `MST::Edge{u, v, w, id}`、`kruskal(n, edges)`，返回 `sum`、`ids`、`ok` |
+| `template/graph/倍增最近公共祖先.cpp` | `LCA::kth`、`dist`、`add_edge`、`build`、`lca` |
 | `template/graph/最大流.cpp` | `Dinic::add_edge`、`flow` |
 | `template/graph/势能最短路费用流.cpp` | `MCMF::add_edge`、`flow`；无负环常规题 |
-| `template/graph/容量缩放费用流.cpp` | `ScalingMCMF::add_edge`、`flow`；UOJ 487 / Capacity Scaling |
 | `template/graph/强连通分量.cpp` | `SCC::add_edge`、`build`，`bel` 保存分量编号 |
-| `template/graph/点双连通分量.cpp` | `VBCC::add_edge`、`build`、`bcc`（每项的 `v` 为顶点，`e` 为边编号） |
-| `template/graph/边双连通分量.cpp` | `EBCC::add_edge`、`build`、`bcc`（每项含 `v`、`e`）、`bel`、`is_bridge` |
+| `template/graph/点双连通分量.cpp` | `VBCC::build`、`bcc`、`block_cut_tree()`，每个点双保存顶点列表 |
+| `template/graph/边双连通分量.cpp` | `EBCC::build`、`bel`、`bcc`、`is_bridge`、`bridge_tree()`，分量 1-based，边号 0-based |
 | `template/math/自适应辛普森积分.cpp` | `simpson` |
-| `template/math/组合数.cpp` | `Comb::init`、`choose` |
+| `template/math/组合数.cpp` | `Comb::init`、`C`、`A`、`inv` |
 | `template/math/快速沃尔什变换.cpp` | `fwt_or`、`fwt_and`、`fwt_xor` 及逆变换 |
-| `template/math/快速数论变换与多项式乘法.cpp` | `ntt`、`multiply` |
-| `template/math/线性筛素数.cpp` | `primes` |
+| `template/math/快速数论变换与多项式乘法.cpp` | `NTT::ntt`、`NTT::mul`，系数类型为 `int` |
 | `template/math/线性筛积性函数.cpp` | `Sieve::build`，`prime`、`lp`、`phi`、`mu` |
 | `template/math/整除分块.cpp` | `div_blocks` |
-| `template/math/异或线性基.cpp` | `Basis::insert`、`contains`、`max_xor`、`kth(k, ans)`；0-based，包含 0，越界返回 `false` |
+| `template/math/异或线性基.cpp` | `Basis::insert`、`merge`、`contains`、`max_xor`、`min_xor`、`kth(k, ans)`；0-based，包含 0，越界返回 `false` |
 | `template/others/笛卡尔树.cpp` | `Cartesian::build` |
-| `template/others/莫队.cpp` | `Mo::Query`、`Mo::solve(n, qs)`；按题意补全 `add`、`del`、`answer` |
-| `template/others/滑动窗口最值.cpp` | `window_min`、`window_max` |
-| `template/others/稀疏表.cpp` | `ST::build`、`query`、`SparseTable<T, op>` |
-| `template/others/常用定义.cpp` | 传入模数的 `add(x, y, mod)`、`sub(x, y, mod)` |
-| `template/others/三分搜索.cpp` | `ternary_min`、`ternary_max` |
-| `template/string/多模式匹配自动机.cpp` | `AC::insert`、`build`、`query` |
+| `template/others/莫队.cpp` | `Mo::solve(n, qs, add, del, answer)`，按下标增删 |
+| `template/others/滑动窗口最值.cpp` | `sliding_window(a, k, is_max)`，输入与结果均为 1-based |
+| `template/others/稀疏表.cpp` | `ST::build`、`query`，修改成员函数 `op` 可更换幂等运算 |
+| `template/others/三分搜索.cpp` | `ternary_min`、`ternary_min_int`，分别返回实数、整数单谷函数的最小值位置 |
+| `template/string/多模式匹配自动机.cpp` | `AC::clear`、`insert`、`build`、`count`，按模式终点读取出现次数 |
 | `template/string/字符串匹配.cpp` | `get_pi`、`kmp` |
 | `template/string/最长回文子串.cpp` | `Manacher::build`、`query`、`longest` |
-| `template/string/后缀自动机.cpp` | `SAM::build`、`count`、`query` |
+| `template/string/后缀自动机.cpp` | `SAM::extend`、`build`、`count`、`distinct`、`lcs` |
 | `template/string/字典树.cpp` | `Trie::clear`、`insert`、`find`、`prefix`、`count`，根为 1，前缀不存在时 `find` 返回 0 |
-| `template/others/离散化.cpp` | `discretize(a, key)`；返回 1-based 编号，`key` 输出排序去重后的值，恢复为 `key[id[i] - 1]` |
+| `template/others/离散化.cpp` | `Discretize<T>::add`、`build`、`id`、`val`，排名从 1 开始 |
 | `template/string/后缀数组.cpp` | `SA::build`、`lcp` |
 | `template/graph/欧拉序最近公共祖先.cpp` | `EulerLCA::add_edge`、`build`、`lca` |
 | `template/graph/换根动态规划与距离和.cpp` | `reroot` |
@@ -310,14 +293,14 @@ CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho
 | `template/graph/拓扑排序.cpp` | `topo(g, order)`；写入拓扑序，有环返回 `false` |
 | `template/others/树哈希.cpp` | `tree_hash(g, root = 1)` |
 | `template/math/矩阵快速幂.cpp` | `matrix_mul`、`matrix_pow` |
-| `template/math/拉格朗日插值.cpp` | `lagrange` |
+| `template/math/拉格朗日插值.cpp` | `lagrange`、`lagrange_eq`，后者用于等距采样点 |
 | `template/math/最短线性递推.cpp` | `bm`、`kth` |
 | `template/ds/带权与异或并查集.cpp` | `WDSU`、`XDSU`：`init`、`find`、`merge`、`query(u, v, ans)`；不连通返回 `false` |
 | `template/ds/主席树.cpp` | `PST::build`、`kth`、`count` |
 | `template/ds/无旋平衡树.cpp` | `Treap::insert`、`erase`、`rank`、`kth(k, ans)`、`pre(x, ans)`、`suf(x, ans)`；`SeqTreap::insert`、`erase`、`reverse`、`query`、`at` |
 | `template/ds/二进制字典树.cpp` | `XorTrie::init`、`insert`、`erase`、`max_xor(x, ans)`；空集返回 `false` |
-| `template/graph/树链剖分.cpp` | `HLD::add_edge`、`build`、`lca`、`path`；子树区间为 `[in[u], out[u]]` |
-| `template/graph/二元可满足性.cpp` | `SAT::add`、`force`、`solve`，`ans` 保存布尔解 |
+| `template/graph/树链剖分.cpp` | `HLD::kth`、`dist`、`add_edge`、`build`、`lca`、`path`；子树区间为 `[in[u], out[u]]` |
+| `template/graph/二元可满足性.cpp` | `SAT::add`、`imply`、`force`、`solve`，`ans` 保存布尔解 |
 | `template/graph/虚树.cpp` | `VTree::add_edge`、`build`、`query`；`nodes` 为虚树节点，`t` 为带距离的虚树边 |
 | `template/graph/点分治.cpp` | `Centroid::add_edge`、`query(k)`，统计距离不超过 `k` 的无序点对 |
 | `template/graph/上下界网络流.cpp` | `LRFlow::add_edge`、`solve`；无参为可行循环流，`solve(s, t, mode)` 求可行 / 最大 / 最小流，`f` 保存各边流量 |
@@ -332,18 +315,17 @@ CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho
 | `template/math/快速傅里叶变换与任意模数卷积.cpp` | `fft`、`fft_mul`、`conv_mod`，后者为任意正 `int` 模数的精确卷积 |
 | `template/string/扩展字符串匹配.cpp` | `get_z`、`exkmp`，字符串位置为 0-based |
 | `template/string/字符串哈希.cpp` | `Hash::build`、`query`、`lcp`，双模哈希 |
-| `template/string/回文自动机.cpp` | `PAM::init`、`insert`、`build`、`distinct`、`count` |
+| `template/string/回文自动机.cpp` | `PAM::clear`、`extend`、`build`、`distinct`、`count`，0 为偶根，1 为奇根 |
 | `template/string/最小表示法.cpp` | `min_rotation`，返回最小循环表示的起始位置 |
 | `template/others/分治三维偏序.cpp` | `dominance`，统计每点被其他点三维支配的数量 |
 | `template/others/整体二分与动态区间第几小.cpp` | `KthOffline::init`、`modify`、`query`、`solve`，离线求带修改区间第 k 小 |
-| `template/geometry/圆.cpp` | `Circle`、`isCL`、`isCC`、`tangent_points`、`common_tangents`、`circle_area`、`circumcircle(a, b, c, ans)`、`diameter_circle` |
+| `template/geometry/圆.cpp` | `Circle`、`isCL`、`isCC`、`tangent_points`、`common_tangents`、`circle_inter_area`、`circumcircle(a, b, c, ans)`、`diameter_circle` |
 | `template/geometry/半平面交.cpp` | `half_plane` |
 | `template/geometry/最小圆覆盖.cpp` | `min_circle` |
 | `template/geometry/平面最近点对.cpp` | `ClosestPair::build`，返回原下标，`d2` 为最短距离平方 |
 | `template/geometry/凸多边形包含查询.cpp` | `ConvexQuery::build`、`query`，返回 0 外部 / 1 边界 / 2 内部 |
 | `template/geometry/矩形面积并与周长并.cpp` | `RectUnion::solve`，返回矩形并的面积与周长 |
 | `template/ds/仿射线段树.cpp` | `AffineSeg::init`、`modify`、`query`；修改为乘后加 |
-| `template/ds/单侧最值线段树.cpp` | `AddMinMaxSeg<>` 支持 `add`、`chmin`、最小值查询；`AddMinMaxSeg<false>` 对应 `add`、`chmax`、最大值查询。两版均用 `modify(l, r, d, v)` 先加后取最值 |
 | `template/ds/区间加与截断线段树.cpp` | `ClampSeg::init`、`add`、`chmin`、`chmax`、`modify(l,r,d,lo,hi)`、`query`；先加再截断，查询返回最小值和最大值 |
 | `template/ds/二维树状数组.cpp` | `Fenwick2D::build`、`add`、`query`，离线收集更新坐标，查询闭矩形 |
 | `template/ds/动态开点线段树合并与分裂.cpp` | `MergeSegTree::init`、`add`、`query`、`kth`、`merge`、`split`；合并消耗源根 |
@@ -357,12 +339,12 @@ CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho
 | `template/graph/一般图匹配.cpp` | `Blossom::init`、`add_edge`、`solve`，`match` 保存匹配 |
 | `template/math/类欧几里得.cpp` | `floor_sum`，返回 `ll`，支持有符号参数，所有中间量须放入 `ll` |
 | `template/math/二次剩余.cpp` | `sqrt_mod`；质数模数，不存在平方根返回 `-1` |
-| `template/math/杜教筛.cpp` | `DuJiao::init`、`phi`、`mu`；前缀和返回 `ll`，`n <= 4e9` |
+| `template/math/杜教筛.cpp` | `DuJiao::init(limit, mod)`、`phi`、`mu`，省略模数求精确前缀和 |
 | `template/math/扩展卢卡斯定理.cpp` | `ExLucas::init`、`choose`，任意正 `int` 模数，预处理规模受质数幂大小限制 |
 | `template/math/行列式与矩阵树定理.cpp` | `det`、`matrix_tree`，质数模数；有向版本为从根向外的树 |
-| `template/others/回滚莫队.cpp` | `MoRollback::solve(n, qs)`；补全按下标加入的 `add`、保存和恢复状态的 `snapshot`、`rollback`，以及记录答案的 `answer` |
-| `template/others/带修改莫队.cpp` | `MoModify::init`、`modify`、`query`、`solve()`；补全 `add`、`del`、`answer`，按值增删 |
-| `template/others/树上莫队.cpp` | `MoTree::init`、`add_edge`、`build`、`query`、`solve()`；补全 `add`、`del`、`answer`，按点增删 |
+| `template/others/回滚莫队.cpp` | `MoRollback::solve(n, qs, add, snapshot, rollback, answer)`，按下标加入并恢复统计量 |
+| `template/others/带修改莫队.cpp` | `MoModify::init`、`modify`、`query`、`solve(add, del, answer)`，按值增删 |
+| `template/others/树上莫队.cpp` | `MoTree::init`、`add_edge`、`build`、`query`、`solve(add, del, answer)`，按顶点增删 |
 | `template/others/决策单调性.cpp` | `dc_dp(prev, cost)` 分治计算一层，`binary_stack_dp(n, cost, base)` 二分栈顺序递推；均取最小值，`cost(l, r)` 为闭区间费用 |
 | `template/others/单调队列多重背包.cpp` | `bounded_knapsack`，加入一种物品的多重背包转移 |
 | `template/string/位集优化最长公共子序列.cpp` | `bitset_lcs`，只求 LCS 长度，支持任意字节 |
@@ -374,11 +356,10 @@ CRT 与 Pollard–Rho 保留大模数范围，使用倍增模乘；Pollard–Rho
 - `template/math/拉格朗日插值.cpp` 要求横坐标在模数意义下互异且模数为质数。
 - `template/graph/树的直径.cpp` 的边权默认为非负数。
 - `template/graph/换根动态规划与距离和.cpp` 是“所有点到所有点距离和”的换根 DP 实例；其他换根转移需按题目修改。
-- 莫队与 DSU on Tree 使用结构体成员维护题目状态。先按文件尾示例替换成员声明，再按题意修改统计方式。
-- `template/graph/树上启发式合并.cpp` 的 `add` 与 `del` 必须互为逆操作；`query(u)` 记录子树答案，`build(root)` 结束后统计状态恢复为空。
+- 莫队和 DSU on Tree 通过回调更新题目状态，签名和最小示例见文件末尾。
+- `template/graph/树上启发式合并.cpp` 的 `add` 与 `del` 必须互为逆操作；`query(u)` 记录子树答案，`solve(root, add, del, query)` 结束后统计状态恢复为空。
 - 莫队每次 `solve` 前须清空题目统计状态；普通莫队和回滚莫队按下标，带修改莫队按值，树上莫队按顶点。回滚莫队求解结束后恢复空状态。
 - `template/others/树哈希.cpp` 是随机化哈希，不能当作严格同构判定。
-- 李超树的整数参数使用有理数精确比较，交叉乘积等全部中间量须放入 `ll`；所有横坐标在 `[0, 40000]` 且 `|k|`、`|b|`、`|y| <= 10^9` 是充分范围。浮点参数仍为浮点比较，不要混用后仍要求精确判等。
-- 李超树按整个密集区间分配约 `4 * (R - L + 1)` 个 `int`，不是动态开点或坐标压缩；坐标范围必须能存下。`query` 是浮点近似值；整数 DP 只用 `add_line`，并在 `query_int(x, ans)` 返回 `true` 后读取 `ll` 答案。
+- 李超树维护整数直线或线段在查询点的最大值，空查询返回 `LLONG_MIN`。
 - 回滚莫队的示例求相同值的最大下标差；其余莫队和树上启发式合并的示例统计不同值 / 颜色数。示例中的值域须先离散化；带修改莫队还要包含所有将来修改的值。
 - `CHT` 仅用于斜率不增、查询横坐标不减的最小值问题；不满足单调性时使用李超树等结构。

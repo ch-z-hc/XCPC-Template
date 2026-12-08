@@ -1,149 +1,81 @@
 /*
-在整数横坐标 [L, R] 维护直线、线段的最大值。X = R - L + 1，建树和清空 O(X)。
-插直线、查询 O(log X)，插线段 O(log² X)。密集建树约需 4X 个 int，X <= (INT_MAX - 4) / 4。
-整数端点差、a*x+c 及与另一分母的乘积须放入 ll。小数斜率、截距或纵坐标用浮点接口。
-在值域内查询。同值取最早插入的编号，无覆盖时 query_id 返回 0，query 返回负无穷。
-query_int 用于取整数直线的精确值。clear 保留值域，init 重设值域。
+动态开点李超线段树，在整数值域 [L, R] 维护一次函数 y = kx + b 的最大值（求最小取反即可）。
+插直线、单点查询 O(log X)，插线段 O(log² X)，支持大值域（如 [-10^9, 10^9]）。
+无覆盖或查询点在值域外时返回 LLONG_MIN。R - L、kx 与 kx + b 均须放入 ll。
 */
-
-typedef long double ld;
 
 struct LiChao {
     struct Line {
-        ll a = 0, c = 0, d = 0;
-        ld k = 0, b = 0;
-
-        Line(ll a, ll c, ll d) : a(a), c(c), d(d) {}
-        Line(ld k = 0, ld b = 0) : k(k), b(b) {}
-
-        ld eval(int x) { return d ? ld(a * x + c) / d : k * x + b; }
+        ll k = 0, b = LLONG_MIN;
+        ll eval(ll x) { return k * x + b; }
+    };
+    struct Node {
+        int ls = 0, rs = 0;
+        Line s;
     };
 
-    int L = 1, R = 0;
-    V < int > tr;
-    V < Line > line;
+    ll L = 1, R = 0;
+    int root = 0;
+    deque < Node > tr;
 
-    LiChao(int r = 0) { init(1, r); }
-    LiChao(int l, int r) { init(l, r); }
+    LiChao(ll r = 0) { init(1, r); }
+    LiChao(ll l, ll r) { init(l, r); }
 
-    void init(int r) { init(1, r); }
-
-    void init(int l, int r) {
-        L = l;
-        R = r;
-        ll n = max(0ll, 1ll * R - L + 1);
-        assert(n <= (INT_MAX - 4) / 4);
-        tr.assign(n * 4 + 4, 0);
-        line.assign(1, Line{});
+    void init(ll r) { init(1, r); }
+    void init(ll l, ll r) {
+        L = l; R = r; root = 0;
+        tr.assign(1, {});
     }
 
-    void clear() {
-        fill(tr.begin(), tr.end(), 0);
-        line.assign(1, Line{});
+    int node(Line s) {
+        tr.push_back({0, 0, s});
+        return int(tr.size()) - 1;
     }
 
-    int add(int l, int r, Line s) {
-        int id = int(line.size());
-        line.push_back(s);
+    void insert(int &p, ll l, ll r, Line s) {
+        if (!p) { p = node(s); return; }
+        ll mid = l + (r - l) / 2;
+        if (s.eval(mid) > tr[p].s.eval(mid)) swap(tr[p].s, s);
+        if (l == r) return;
+        if (s.eval(l) > tr[p].s.eval(l)) insert(tr[p].ls, l, mid, s);
+        else if (s.eval(r) > tr[p].s.eval(r)) insert(tr[p].rs, mid + 1, r, s);
+    }
+
+    void modify(int &p, ll l, ll r, ll ql, ll qr, Line s) {
+        if (ql <= l && r <= qr) { insert(p, l, r, s); return; }
+        if (!p) p = node({0, LLONG_MIN});
+        ll mid = l + (r - l) / 2;
+        if (ql <= mid) modify(tr[p].ls, l, mid, ql, qr, s);
+        if (qr > mid) modify(tr[p].rs, mid + 1, r, ql, qr, s);
+    }
+
+    void add_line(ll k, ll b) {
+        if (L <= R) insert(root, L, R, {k, b});
+    }
+
+    void add_seg(ll l, ll r, ll k, ll b) {
         l = max(l, L); r = min(r, R);
-        if (l <= r) modify(1, L, R, l, r, id);
-        return id;
+        if (l <= r) modify(root, L, R, l, r, {k, b});
     }
 
-    int add_line(ll k, ll b) { return add(L, R, {k, b, 1}); }
-
-    int add_seg(int x0, ll y0, int x1, ll y1) {
-        if (x0 > x1) return add_seg(x1, y1, x0, y0);
-        if (x0 == x1) return add(x0, x1, {0, max(y0, y1), 1});
-        ll a = y1 - y0, d = 1ll * x1 - x0;
-        return add(x0, x1, {a, y0 * d - a * x0, d});
-    }
-
-    int add_line_real(ld k, ld b) { return add(L, R, {k, b}); }
-
-    int add_seg_real(int x0, ld y0, int x1, ld y1) {
-        if (x0 > x1) return add_seg_real(x1, y1, x0, y0);
-        if (x0 == x1) return add(x0, x1, {0, max(y0, y1)});
-        ld k = (y1 - y0) / (ld(x1) - x0);
-        return add(x0, x1, {k, y0 - k * x0});
-    }
-
-    int query_id(int x) {
-        int p = 1, l = L, r = R, ans = 0;
-        while (l <= r) {
-            if (better(tr[p], ans, x)) ans = tr[p];
+    ll query(ll x) {
+        if (x < L || x > R) return LLONG_MIN;
+        int p = root;
+        ll l = L, r = R, ans = LLONG_MIN;
+        while (p) {
+            ans = max(ans, tr[p].s.eval(x));
             if (l == r) break;
-            int mid = l + (r - l) / 2;
-            if (x <= mid) {
-                p *= 2;
-                r = mid;
-            } else {
-                p = p * 2 + 1;
-                l = mid + 1;
-            }
+            ll mid = l + (r - l) / 2;
+            if (x <= mid) p = tr[p].ls, r = mid;
+            else p = tr[p].rs, l = mid + 1;
         }
         return ans;
-    }
-
-    ld query(int x) {
-        int id = query_id(x);
-        return id ? line[id].eval(x) : -numeric_limits < ld >::infinity();
-    }
-
-    bool query_int(int x, ll &ans) {
-        int id = query_id(x);
-        if (!id || line[id].d != 1) return false;
-        ans = line[id].a * x + line[id].c;
-        return true;
-    }
-
-    bool better(int u, int v, int x) {
-        if (u == 0) return false;
-        if (v == 0) return true;
-        if (line[u].d && line[v].d) {
-            auto &a = line[u], &b = line[v];
-            ll left = (a.a * x + a.c) * b.d;
-            ll right = (b.a * x + b.c) * a.d;
-            return left != right ? left > right : u < v;
-        }
-        ld a = line[u].eval(x); ld b = line[v].eval(x);
-        if (a == b) return u < v;
-        return a > b;
-    }
-
-    void insert(int p, int l, int r, int id) {
-        if (tr[p] == 0) {
-            tr[p] = id;
-            return;
-        }
-        int mid = l + (r - l) / 2;
-        if (better(id, tr[p], mid)) swap(tr[p], id);
-        if (l == r) return;
-        if (better(id, tr[p], l))
-            insert(p * 2, l, mid, id);
-        else if (better(id, tr[p], r))
-            insert(p * 2 + 1, mid + 1, r, id);
-    }
-
-    void modify(int p, int l, int r, int ql, int qr, int id) {
-        if (ql <= l && r <= qr) {
-            insert(p, l, r, id);
-            return;
-        }
-        int mid = l + (r - l) / 2;
-        if (ql <= mid) modify(p * 2, l, mid, ql, qr, id);
-        if (mid < qr) modify(p * 2 + 1, mid + 1, r, ql, qr, id);
     }
 };
 
 /*
-LiChao tr(1, 10); tr.clear();
-int first = tr.add_line(3, -2);
-ll exact; if (tr.query_int(2, exact)) cout << exact;
-tr.add_seg(1, 2, 5, 9);
-tr.add_line_real(0.5L, 1.2L); tr.add_seg_real(2, 1.5L, 6, 3.5L);
-int id = tr.query_id(2);
-ld y = tr.query(2);
-LiChao other; other.init(10); other.add_line(2, 1);
-other.init(-5, 5); other.add_line(1, 0);
+LiChao tr(-1000000000, 1000000000);
+tr.add_line(3, -2);
+tr.add_seg(1, 5, -1, 10);
+ll y = tr.query(2);
 */

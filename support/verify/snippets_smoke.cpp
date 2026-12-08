@@ -1,6 +1,5 @@
 #include "contest_preamble.hpp"
 
-#include "../../template/others/常用定义.cpp"
 #include "../../template/ds/并查集.cpp"
 #include "../../template/ds/树状数组.cpp"
 #include "../../template/ds/李超线段树.cpp"
@@ -18,7 +17,6 @@
 #include "../../template/graph/拓扑排序.cpp"
 #include "../../template/graph/树的直径.cpp"
 #include "../../template/graph/二分图匹配.cpp"
-#include "../../template/graph/桥.cpp"
 #include "../../template/graph/割点.cpp"
 #include "../../template/graph/差分约束.cpp"
 #include "../../template/graph/最大流.cpp"
@@ -26,7 +24,6 @@
 #include "../../template/graph/无向图欧拉路.cpp"
 #include "../../template/graph/倍增最近公共祖先.cpp"
 #include "../../template/graph/势能最短路费用流.cpp"
-#include "../../template/graph/容量缩放费用流.cpp"
 #include "../../template/graph/强连通分量.cpp"
 #include "../../template/math/自适应辛普森积分.cpp"
 #include "../../template/math/最短线性递推.cpp"
@@ -36,7 +33,6 @@
 #include "../../template/math/快速沃尔什变换.cpp"
 #include "../../template/math/线性筛积性函数.cpp"
 #include "../../template/math/快速数论变换与多项式乘法.cpp"
-#include "../../template/math/线性筛素数.cpp"
 #include "../../template/math/整除分块.cpp"
 #include "../../template/math/异或线性基.cpp"
 #include "../../template/others/笛卡尔树.cpp"
@@ -81,8 +77,6 @@
 #include "../../template/math/子集卷积.cpp"
 #include "../../template/graph/重构树.cpp"
 #include "../../template/graph/长链剖分与祖先查询.cpp"
-#include "../../template/graph/圆方树.cpp"
-#include "../../template/graph/边双缩点树.cpp"
 #include "../../template/graph/最小割树.cpp"
 #include "../../template/math/快速傅里叶变换与任意模数卷积.cpp"
 #include "../../template/string/扩展字符串匹配.cpp"
@@ -140,25 +134,13 @@
 #include "../../template/geometry/二维动态凸包.cpp"
 #include "../../template/ds/区间集合与最小未出现数.cpp"
 #include "../../template/graph/函数图分解与跳跃.cpp"
-#include "../../template/math/等距拉格朗日插值.cpp"
 #include "../../template/math/约数与倍数变换与卷积.cpp"
 #include "../../template/math/两类斯特林数.cpp"
 #include "../../template/math/线性递推快速求项.cpp"
 #include "../../template/others/最长上升子序列与方案.cpp"
-#include "../../template/others/博弈状态函数.cpp"
 #include "../../template/string/二维哈希.cpp"
 #include "../../template/geometry/最小面积包围矩形.cpp"
 #include "../../template/geometry/嵌套凸多边形切线.cpp"
-
-V < int > dsu_value, dsu_count, dsu_answer;
-int dsu_distinct = 0;
-void DSUOnTree::add(int u) {
-    if (dsu_count[dsu_value[u]]++ == 0) ++dsu_distinct;
-}
-void DSUOnTree::del(int u) {
-    if (--dsu_count[dsu_value[u]] == 0) --dsu_distinct;
-}
-void DSUOnTree::query(int u) { dsu_answer[u] = dsu_distinct; }
 
 int main() {
     {
@@ -194,8 +176,8 @@ int main() {
         assert(hull.query(P(0.5, 0.5)) == 2);
     }
     {
-        std::vector<long long> a{1};
-        ntt(a);
+        std::vector<int> a{1};
+        NTT::ntt(a);
         assert(a[0] == 1);
     }
     {
@@ -208,11 +190,10 @@ int main() {
         assert(dsu.size(1) == 2 && dsu.cnt == 2);
     }
     {
-        std::vector<int> a{10, 5, 10};
-        std::vector<int> key;
-        auto id = discretize(a, key);
-        assert((id == std::vector<int>{2, 1, 2}));
-        assert((key == std::vector<int>{5, 10}));
+        Discretize < int > dc;
+        dc.add(10); dc.add(5); dc.add(10); dc.build();
+        assert(dc.size() == 2 && dc.id(10) == 2 && dc.id(5) == 1);
+        assert(dc.val(1) == 5 && dc.val(2) == 10);
     }
     {
         SegTree st;
@@ -221,7 +202,7 @@ int main() {
         assert(st.query(1, 3) == 16);
     }
     {
-        Graph g(4);
+        V < V < pair < int, ll > > > g(4);
         g[1] = {{2, 5}, {3, 10}};
         g[2] = {{3, 2}};
         assert((dijkstra(g, 1) == std::vector<long long>{1LL << 62, 0, 5, 7}));
@@ -241,7 +222,7 @@ int main() {
         assert(dsu.find(1) != dsu.find(2));
     }
     {
-        Graph g(5);
+        V < V < pair < int, ll > > > g(5);
         g[1].push_back({2, 1}); g[2].push_back({1, 1});
         g[2].push_back({3, 2}); g[3].push_back({2, 2});
         g[3].push_back({4, 3}); g[4].push_back({3, 3});
@@ -251,9 +232,12 @@ int main() {
     {
         DSUOnTree dsu(4);
         dsu.add_edge(1, 2); dsu.add_edge(1, 3); dsu.add_edge(3, 4);
-        dsu_value = {0, 1, 2, 2, 3}; dsu_count.assign(4, 0); dsu_answer.assign(5, 0);
-        dsu_distinct = 0;
-        dsu.build(1);
+        V < int > dsu_value{0, 1, 2, 2, 3}, dsu_count(4, 0), dsu_answer(5, 0);
+        int dsu_distinct = 0;
+        dsu.solve(1,
+            [&](int u) { if (dsu_count[dsu_value[u]] ++ == 0) ++ dsu_distinct; },
+            [&](int u) { if (-- dsu_count[dsu_value[u]] == 0) -- dsu_distinct; },
+            [&](int u) { dsu_answer[u] = dsu_distinct; });
         assert((dsu_answer == std::vector<int>{0, 3, 1, 2, 1}));
         assert(dsu_distinct == 0);
     }
@@ -263,7 +247,7 @@ int main() {
         assert(lca.lca(1, 3) == 1);
     }
     {
-        auto mst = kruskal(3, {{1, 2, 1, 3}, {2, 3, 2, 4}, {1, 3, 3, 10}});
+        auto mst = kruskal(3, {{1, 2, 3, 1}, {2, 3, 4, 2}, {1, 3, 10, 3}});
         assert(mst.ok && mst.sum == 7);
         std::vector<std::vector<int>> graph{{}, {2}, {3}, {}};
         V < int > order; assert(topo(graph, order));
@@ -281,9 +265,9 @@ int main() {
         assert(vertex_components.bcc.size() == 2);
         bool found_triangle = false, found_bridge = false;
         for (const auto &part : vertex_components.bcc) {
-            if (part.v.size() == 3 && part.e.size() == 3)
+            if (part.size() == 3)
                 found_triangle = true;
-            if (part.v.size() == 2 && part.e.size() == 1)
+            if (part.size() == 2)
                 found_bridge = true;
         }
         assert(found_triangle && found_bridge);
@@ -298,17 +282,14 @@ int main() {
         assert(edge_components.bel[1] == edge_components.bel[2]);
         assert(edge_components.bel[3] != edge_components.bel[4]);
         assert(edge_components.is_bridge[bridge]);
-        for (const auto &part : edge_components.bcc) {
-            if (part.v.size() == 3)
-                assert(part.e.size() == 3);
-            else if (part.v.size() == 1)
-                assert(part.e.empty());
-            else
-                assert(false);
+        assert(int(edge_components.bcc.size()) == edge_components.cnt + 1);
+        for (int i = 1; i <= edge_components.cnt; ++ i) {
+            int sz = int(edge_components.bcc[i].size());
+            assert(sz == 3 || sz == 1);
         }
     }
     {
-        Graph g(4);
+        V < V < pair < int, ll > > > g(4);
         g[1].push_back({2, 1}); g[2].push_back({1, 1});
         g[2].push_back({3, 1}); g[3].push_back({2, 1});
         auto sum = reroot(g);
@@ -321,7 +302,7 @@ int main() {
         std::vector<std::vector<int>> a(3), b(3);
         a[1].push_back(2); a[2].push_back(1);
         b[1].push_back(2); b[2].push_back(1);
-        assert(tree_hash(a) == tree_hash(b));
+        assert(tree_hash(a, 1)[1] == tree_hash(b, 1)[1]);
     }
     {
         const long long mod = 1000000007;
@@ -338,12 +319,12 @@ int main() {
         assert(pow_mod(-2, 3, 7) == 6 && linear_inverse(3, 7)[3] == 5);
         assert((batch_inverse({2, 3}, 7) == V < ll > {4, 5}));
         V < V < ll > > inverse; assert(matrix_inv({{0, 1}, {1, 0}}, 7, inverse));
-        assert(primitive_root(17) == 3);
-        auto [left, right] = monotonic_bounds({0, 3, 1, 1, 4});
+        ll phi = 0; assert(min_root(17, phi) == 3 && phi == 16);
+        auto [left, right] = monotonic_bounds<int>({0, 3, 1, 1, 4});
         assert(left[4] == 3 && right[1] == 2);
         CHT hull; hull.add(2, 0); hull.add(1, 3); assert(hull.query(4) == 7);
         LeftistHeap heap;
-        int root = heap.merge(heap.push(3), heap.push(1));
+        int root = heap.merge(heap.make(3), heap.make(1));
         assert(heap.top(root) == 1); root = heap.pop(root); assert(heap.top(root) == 3);
     }
     {
@@ -355,10 +336,12 @@ int main() {
         ll value; tree.build(); assert(tree.query(1, 3, value) && value == 7);
         KthAncestor ancestor(3); ancestor.add_edge(1, 2); ancestor.add_edge(2, 3);
         ancestor.build(); assert(ancestor.query(3, 2) == 1);
-        auto block = block_cut_tree(3, {{1, 2}, {2, 3}});
+        VBCC vb(3); vb.add_edge(1, 2); vb.add_edge(2, 3); vb.build();
+        auto block = vb.block_cut_tree();
         assert(block.size() == 6 && block[2].size() == 2);
-        auto bridge = bridge_tree(2, {0, 1, 1, 2}, {{1, 2}, {2, 3}});
-        assert(bridge[1][0] == make_pair(2, 1));
+        EBCC eb(3); eb.add_edge(1, 2); eb.add_edge(2, 3); eb.build();
+        auto bridge = eb.bridge_tree();
+        assert(bridge.size() == 4 && bridge[eb.bel[2]].size() == 2);
         GomoryHu cut(3); cut.add_edge(1, 2, 4); cut.add_edge(2, 3, 7);
         cut.build(); assert(cut.query(1, 3) == 4);
     }
@@ -367,8 +350,8 @@ int main() {
         int a = trie.insert(0, 3), b = trie.insert(a, 5);
         unsigned long long value; assert(trie.max_xor(a, b, 2, value) && value == 7);
         KDTree kd; kd.build({{0, 0}, {2, 1}});
-        pair < ll, int > nearest;
-        assert(kd.nearest(1, 1, nearest) && nearest.second == 1 && kd.query(0, 0, 2, 1) == 2);
+        auto nearest = kd.nearest(1, 1);
+        assert(nearest.second == 1 && kd.query(0, 0, 2, 1) == 2);
         KWalk walk(2); walk.add_edge(1, 2, 3); walk.add_edge(2, 2, 1);
         assert((walk.query(1, 2, 3) == V < ll > {3, 4, 5}));
         LRCostFlow flow(2); flow.add_edge(1, 2, 1, 3, -2);
@@ -394,11 +377,10 @@ int main() {
         auto circle = circle_union({{{0, 0}, 1}, {{0, 0}, 1}});
         assert(abs(circle.first - acosl(-1)) < 1e-9L);
         Hull3D hull; hull.build({{0, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, 0, 1}});
-        assert(hull.dim == 3 && abs(hull.volume() - 1.L / 6) < 1e-9L);
+        assert(hull.faces.size() == 4 && abs(hull.volume() - 1.L / 6) < 1e-9L);
     }
     {
-        LagrangeEq poly; poly.build({1, 4, 9}, 1000000007);
-        assert(poly.query(3) == 16);
+        assert(lagrange_eq({1, 4, 9}, 3, 1000000007) == 16);
         SegTree tree; tree.init({0, 0, 2, 1});
         assert(tree.first_ge(1, 3, 2) == 2 && tree.last_ge(1, 3, 1) == 3);
         assert(tree.kth(3) == 3);
@@ -409,15 +391,13 @@ int main() {
         FuncGraph graph; graph.build({0, 2, 3, 2});
         assert(graph.jump(1, 100) == 3 && graph.dis(1, 3) == 2);
         assert((stirling1(3, 97)[3] == V < ll > {0, 2, 3, 1}));
-        assert((stirling2_row(3) == V < ll > {0, 1, 3, 1}));
+        assert((stirling2_row(3) == V < int > {0, 1, 3, 1}));
         Hash2D hash, small; hash.build({"ab", "cd"}); small.build({"b"});
         assert(hash.query(0, 1, 0, 1) == small.query(0, 0, 0, 0));
         auto rect = min_rectangle({{0, 0}, {3, 0}, {3, 2}, {0, 2}});
         assert(abs(rect.area - 6) < 1e-9L && rect.corners.size() == 4);
         IntervalSet seg; seg.insert(1, 4); seg.erase(2, 3);
         assert(seg.contains(1) && ! seg.contains(2) && seg.mex(1) == 2);
-        V < int > sg;
-        assert((grundy({{}, {2, 3}, {3}, {}}, sg) && sg == V < int > {0, 2, 1, 0}));
         assert(linear_kth({0, 1}, {1, 1}, 10) == 55);
     }
     return 0;

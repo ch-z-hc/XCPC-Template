@@ -1,4 +1,5 @@
 #include "contest_types.hpp"
+#include "../../template/math/快速数论变换与多项式乘法.cpp"
 #include "../../template/math/多项式基本运算.cpp"
 #include "../../template/math/快速傅里叶变换与任意模数卷积.cpp"
 
@@ -62,7 +63,7 @@ V < int > ref_exp(const V < int > &a, int n) {
 }
 
 void test_fps(mt19937_64 &rng) {
-    assert(FPS::mul({}, {1}).empty());
+    assert(NTT::mul({}, {1}).empty());
     assert(FPS::inv({}, 0).empty() && FPS::ln({}, 0).empty());
     assert(FPS::exp({}, 0).empty());
     assert(FPS::inv({5}, 1) == (V < int >{ref_pow(5, P - 2)}));
@@ -74,7 +75,7 @@ void test_fps(mt19937_64 &rng) {
         V < int > a(len), b(m);
         for (int &x : a) x = rng() % P;
         for (int &x : b) x = rng() % P;
-        assert(FPS::mul(a, b) == ref_mul(a, b));
+        assert(NTT::mul(a, b) == ref_mul(a, b));
         a[0] = rng() % (P - 1) + 1;
         assert(FPS::inv(a, n) == ref_inv(a, n));
         a[0] = 1;

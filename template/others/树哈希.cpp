@@ -1,23 +1,31 @@
 /*
-有根无序树哈希，儿子顺序不影响结果，相同哈希可能碰撞。点从 1 编号。
-时间 O(n + Σ deg(u) log(deg(u) + 1))。
+有根无序树哈希，点从 1 编号，O(n)。返回 h[1 ~ n]，h[u] 为 u 子树哈希值。
+求无根树所有根哈希时，二次 DFS 换根：g[v] = h[v] + shift(g[u] - shift(h[v]))。
 */
 
-static uint64_t hash_mix(uint64_t x) {
-    x += 0x9e3779b97f4a7c15ULL;
-    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
-    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
-    return x ^ (x >> 31);
+ull tree_shift(ull x) {
+    x ^= x << 13;
+    x ^= x >> 7;
+    x ^= x << 17;
+    return x;
 }
 
-uint64_t tree_hash(const V < V < int > > &g, int u = 1, int fa = 0) {
-    V < uint64_t > a;
-    for (int v : g[u])
-        if (v != fa) a.push_back(tree_hash(g, v, u));
-    sort(a.begin(), a.end());
-    uint64_t h = hash_mix(a.size() + 1);
-    for (uint64_t x : a) h = hash_mix(h ^ x);
+V < ull > tree_hash(const V < V < int > > &g, int root = 1) {
+    int n = int(g.size()) - 1;
+    V < ull > h(n + 1);
+    auto dfs = [&](auto &&self, int u, int fa) -> void {
+        h[u] = 1;
+        for (int v : g[u]) {
+            if (v == fa) continue;
+            self(self, v, u);
+            h[u] += tree_shift(h[v]);
+        }
+    };
+    if (n) dfs(dfs, root, 0);
     return h;
 }
 
-// uint64_t h = tree_hash(g, root);
+/*
+auto h = tree_hash(g, 1);
+ull root_hash = h[1];
+*/

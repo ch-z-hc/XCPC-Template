@@ -11,10 +11,8 @@ static ll bm_norm(ll x, ll mod) {
 
 static ll bm_pow(ll a, ll b, ll mod) {
     ll res = 1 % mod;
-    for (; b; b >>= 1) {
-        if (b & 1) res = 1ll * res * a % mod;
-        a = 1ll * a * a % mod;
-    }
+    for (; b; b >>= 1, a = a * a % mod)
+        if (b & 1) res = res * a % mod;
     return res;
 }
 
@@ -24,10 +22,10 @@ V < ll > bm(const V < ll > &s, ll mod) {
     ll last = 1;
 
     for (int n = 0; n < int(s.size()); n ++) {
-        ll d = s[n] % mod;
-        for (int i = 1; i <= len; i ++) d = (d + c[i] * s[n - i]) % mod;
+        ll d = bm_norm(s[n], mod);
+        for (int i = 1; i <= len; i ++) d = (d + c[i] * bm_norm(s[n - i], mod)) % mod;
         if (d == 0) {
-            ++ m;
+            m ++;
             continue;
         }
 
@@ -43,7 +41,7 @@ V < ll > bm(const V < ll > &s, ll mod) {
             last = d;
             m = 1;
         } else {
-            ++ m;
+            m ++;
         }
     }
 

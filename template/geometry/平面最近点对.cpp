@@ -1,10 +1,7 @@
 /*
-先复制「点与向量」。平面最近点对 O(n log n)，坐标有限，允许重复点。
-build 返回原数组下标，d2 为距离平方。最近距离的平方须能由 db 表示。
-平方上溢时 d2 为正无穷，下标为任意一对。少于两点时返回 {-1, -1}。
+依赖「点与向量」（只需 P 与 db）。平面最近点对 O(n log n)，允许重复点。
+build 返回原数组下标，d2 为距离平方；少于两点时下标为 {-1, -1}，d2 为正无穷。
 */
-
-#define db long double
 
 struct ClosestPair {
     struct Node {
@@ -12,22 +9,22 @@ struct ClosestPair {
         int id;
     };
     V < Node > a, tmp;
-    pii ids;
-    db d2;
+    pii ids = {-1, -1};
+    db d2 = 0;
 
     void update(Node u, Node v) {
         db d = (u.p - v.p).abs2();
-        if (d < d2 || ids.first < 0) d2 = d, ids = {u.id, v.id};
+        if (d < d2 || ids.fi < 0) d2 = d, ids = {u.id, v.id};
     }
+
     void dfs(int l, int r) {
         if (r - l <= 3) {
             for (int i = l; i < r; i ++)
                 for (int j = i + 1; j < r; j ++) update(a[i], a[j]);
-            sort(a.begin() + l, a.begin() + r,
-                      [](Node u, Node v) { return u.p.y < v.p.y; });
+            sort(a.begin() + l, a.begin() + r, [](Node u, Node v) { return u.p.y < v.p.y; });
             return;
         }
-        int mid = (l + r) >> 1;
+        int mid = (l + r) / 2;
         db x = a[mid].p.x;
         dfs(l, mid); dfs(mid, r);
         merge(a.begin() + l, a.begin() + mid, a.begin() + mid, a.begin() + r,
@@ -44,20 +41,18 @@ struct ClosestPair {
                 tmp[l + cnt ++] = a[i];
             }
     }
+
     pii build(const V < P > &points) {
-        a.clear();
-        tmp.resize(points.size());
-        for (int i = 0; i < int(points.size()); i ++)
-            a.push_back({points[i], i});
-        sort(a.begin(), a.end(), [](Node u, Node v) { return u.p < v.p; });
-        ids = {-1, -1};
-        d2 = numeric_limits < db >::infinity();
-        dfs(0, int(a.size()));
+        int n = int(points.size());
+        a.clear(); tmp.resize(n);
+        for (int i = 0; i < n; i ++) a.push_back({points[i], i});
+        sort(a.begin(), a.end(), [](Node u, Node v) { return u.p.x < v.p.x; });
+        d2 = numeric_limits < db >::infinity(); ids = {-1, -1};
+        if (n >= 2) dfs(0, n);
         return ids;
     }
 };
 
 /*
-ClosestPair cp; auto [u, v] = cp.build({{0, 0}, {3, 4}});
-if (u != -1) cout << sqrtl(cp.d2);
+ClosestPair cp; auto [i, j] = cp.build(points); db dist2 = cp.d2;
 */

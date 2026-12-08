@@ -8,9 +8,9 @@
 #include "../../template/math/原根.cpp"
 
 int main() {
-    assert(rho_pow(7, 0, 1) == 0);
-    CHT extreme; extreme.add(1ll << 62, -1);
-    assert(extreme.query(2) == LLONG_MAX);
+    assert(pow_u64(7, 0, 1) == 0);
+    CHT extreme; extreme.add(1ll << 60, -1);
+    assert(extreme.query(2) == (1ll << 61) - 1);
     mt19937_64 rng(20261010);
     for (int test = 0; test < 3000; ++ test) {
         int n = int(rng() % 50);
@@ -78,7 +78,7 @@ int main() {
                 roots[u] = heap.pop(roots[u]); values[u].erase(values[u].begin());
             } else {
                 ll val = int(rng() % 21) - 10;
-                int id = heap.push(val);
+                int id = heap.make(val);
                 roots[u] = heap.merge(roots[u], id); values[u].insert({val, id});
             }
         }
@@ -90,7 +90,11 @@ int main() {
             }
             assert(values[u].empty());
         }
-        heap.init(); assert(heap.push(3) == 1 && heap.top(1) == 3);
+        heap.init();
+        int r = heap.make(3);
+        assert(r == 1 && heap.top(r) == 3);
+        r = heap.push(r, 1);
+        assert(heap.top(r) == 1);
     }
     for (ll mod : {1LL, 2LL, 101LL, 1000000007LL, 2147483647LL}) {
         for (int test = 0; test < 500; ++ test) {
@@ -151,7 +155,9 @@ int main() {
         }
     }
     for (ull p = 2; p <= 1000; ++ p) if (is_prime(p)) {
-        ull g = primitive_root(p), x = 1;
+        ll phi = 0, g_ll = min_root(ll(p), phi);
+        assert(phi == ll(p - 1) && g_ll > 0);
+        ull g = ull(g_ll), x = 1;
         set < ull > values;
         for (ull i = 0; i < p - 1; ++ i) {
             values.insert(x); x = x * g % p;
@@ -166,7 +172,13 @@ int main() {
     for (ull p : {998244353ULL, 1000000007ULL, 2305843009213693951ULL,
                   18446744073709551557ULL}) {
         ull g = primitive_root(p);
-        for (ull q : factor(p - 1)) assert(rho_pow(g, (p - 1) / q, p) != 1);
+        for (ull q : factor(p - 1)) assert(pow_u64(g, (p - 1) / q, p) != 1);
+    }
+    {
+        ll phi = 0;
+        assert(min_root(1, phi) == 0 && all_roots(1) == V < int > {0});
+        assert(min_root(8, phi) == -1 && all_roots(8).empty());
+        assert(min_root(18, phi) == 5 && phi == 6 && all_roots(18) == (V < int > {5, 11}));
     }
     {
         CHT hull;

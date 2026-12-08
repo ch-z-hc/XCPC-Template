@@ -9,10 +9,10 @@ struct MergeSegTree {
         int ls = 0, rs = 0;
         ll sum = 0;
     };
-    int n;
+    int n = 0;
     V < Node > tr;
 
-    MergeSegTree(int n = 1) { init(n); }
+    MergeSegTree(int n_ = 0) { init(n_); }
     void init(int n_) {
         n = n_;
         tr.assign(1, {});

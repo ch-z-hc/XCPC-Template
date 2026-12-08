@@ -1,25 +1,17 @@
 /*
-支持整个 ull 范围。Miller-Rabin 确定性判素用 O(log n) 次模乘。
-Pollard-Rho 找因子期望约 O(sqrt(p)) 次模运算，p 为最小质因子。一次倍增模乘为 O(log n)。
-factor 对 n < 2 返回空表，其余按非降序返回质因子，保留重数。直接调用 rho 时须传入合数。
+64 位无符号整数确定性 Miller-Rabin 判素与 Pollard-Rho 质因数分解。
+使用 __int128 模乘，单次判素 O(log n)，分解期望约 O(n^(1/4))。
+factor 对 n < 2 返回空表，其余按升序返回质因子（含重数）。
 */
 
-typedef unsigned long long ull;
+__extension__ typedef unsigned __int128 u128;
 
-ull rho_mul(ull a, ull b, ull mod) {
-    a %= mod;
-    ull ans = 0;
-    for (; b; b >>= 1) {
-        if (b & 1) ans = ans >= mod - a ? ans - (mod - a) : ans + a;
-        a = a >= mod - a ? a - (mod - a) : a + a;
-    }
-    return ans;
-}
+ull mul_mod(ull a, ull b, ull mod) { return ull(u128(a) * b % mod); }
 
-ull rho_pow(ull a, ull b, ull mod) {
+ull pow_u64(ull a, ull b, ull mod) {
     ull ans = 1 % mod;
-    for (; b; b >>= 1, a = rho_mul(a, a, mod))
-        if (b & 1) ans = rho_mul(ans, a, mod);
+    for (a %= mod; b; b >>= 1, a = mul_mod(a, a, mod))
+        if (b & 1) ans = mul_mod(ans, a, mod);
     return ans;
 }
 
@@ -30,38 +22,33 @@ bool is_prime(ull n) {
     ull d = n - 1;
     int s = 0;
     while (!(d & 1)) d >>= 1, s ++;
-    for (ull a : {2ULL, 325ULL, 9375ULL, 28178ULL,
-                  450775ULL, 9780504ULL, 1795265022ULL}) {
+    for (ull a : {2ull, 325ull, 9375ull, 28178ull,
+                  450775ull, 9780504ull, 1795265022ull}) {
         if (a % n == 0) continue;
-        ull x = rho_pow(a % n, d, n);
+        ull x = pow_u64(a, d, n);
         if (x == 1 || x == n - 1) continue;
-        bool op = 0;
+        bool ok = 0;
         for (int i = 1; i < s; i ++) {
-            x = rho_mul(x, x, n);
-            if (x == n - 1) {
-                op = 1;
-                break;
-            }
+            x = mul_mod(x, x, n);
+            if (x == n - 1) { ok = 1; break; }
         }
-        if (!op) return 0;
+        if (!ok) return 0;
     }
     return 1;
 }
 
-ull rho(ull n, mt19937_64 &rng) {
+ull rho(ull n) {
     if (n % 2 == 0) return 2;
-    while (true) {
+    static mt19937_64 rng(712367821);
+    while (1) {
         ull c = rng() % (n - 1) + 1, x = rng() % n, y = x, d = 1;
-        auto f = [&](ull v) -> ull {
-            ull x = rho_mul(v, v, n);
-            return x >= n - c ? x - (n - c) : x + c;
-        };
+        auto f = [&](ull v) { return ull((u128(v) * v + c) % n); };
         while (d == 1) {
             ull a = x, b = y, prod = 1;
             for (int i = 0; i < 128; i ++) {
                 x = f(x); y = f(f(y));
                 ull dif = x > y ? x - y : y - x;
-                prod = rho_mul(prod, dif, n);
+                prod = mul_mod(prod, dif, n);
             }
             d = gcd(prod, n);
             if (d == n) {
@@ -78,16 +65,11 @@ ull rho(ull n, mt19937_64 &rng) {
 
 V < ull > factor(ull n) {
     V < ull > ans;
-    mt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());
     auto dfs = [&](auto &&self, ull x) -> void {
         if (x < 2) return;
-        if (is_prime(x)) {
-            ans.push_back(x);
-            return;
-        }
-        ull d = rho(x, rng);
-        self(self, d);
-        self(self, x / d);
+        if (is_prime(x)) { ans.push_back(x); return; }
+        ull d = rho(x);
+        self(self, d); self(self, x / d);
     };
     dfs(dfs, n);
     sort(ans.begin(), ans.end());
@@ -96,6 +78,4 @@ V < ull > factor(ull n) {
 
 /*
 bool prime = is_prime(97); auto factors = factor(84);
-ull prod = rho_mul(12, 34, 97), power = rho_pow(7, 5, 97);
-mt19937_64 rng(42); ull divisor = rho(91, rng);
 */

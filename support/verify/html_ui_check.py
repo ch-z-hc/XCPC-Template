@@ -43,8 +43,11 @@ def check_toc_titles(page, expected):
 
 def check_pdf_download(page, filename, *, touch=False):
     link = page.get_by_role("link", name="下载 PDF")
+    expect(link).to_have_attribute("download", filename, timeout=60000)
     expect(link).to_be_in_viewport()
-    with page.expect_download() as saved:
+    target = link.evaluate("a => a.href")
+    # 无 PDF 插件时，iframe 的 #navpanes=0 请求也会触发下载事件。
+    with page.expect_download(predicate=lambda download: download.url == target) as saved:
         if touch:
             link.tap()
         else:

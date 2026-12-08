@@ -4,6 +4,7 @@
 #include "../../template/math/杜教筛.cpp"
 #include "../../template/math/扩展卢卡斯定理.cpp"
 #include "../../template/math/行列式与矩阵树定理.cpp"
+#include "../../template/math/快速数论变换与多项式乘法.cpp"
 #include "../../template/math/多项式基本运算.cpp"
 #include "../../template/math/异或线性基.cpp"
 
@@ -115,6 +116,14 @@ void check_dujiao() {
     ll large_phi = d.phi(4000000000LL), large_mu = d.mu(4000000000LL);
     assert(0 < large_phi && large_phi < 8000000002000000000LL);
     assert(abs(large_mu) <= 4000000000LL);
+    for (ll mod : {1LL, 17LL, 1000000007LL, LLONG_MAX}) {
+        d.init(100, mod);
+        for (int x = 0; x <= n; ++ x) {
+            ll ep = phi[x] % mod;
+            ll em = mu[x] % mod < 0 ? mu[x] % mod + mod : mu[x] % mod;
+            assert(d.phi(x) == ep && d.mu(x) == em);
+        }
+    }
 }
 
 void check_exlucas() {
@@ -209,7 +218,7 @@ V < int > mul_ref(const V < int > &a, const V < int > &b, int n) {
     V < int > c(n);
     for (int i = 0; i < int(a.size()) && i < n; ++ i)
         for (int j = 0; j < int(b.size()) && i + j < n; ++ j)
-            c[i + j] = (c[i + j] + 1ll * a[i] * b[j]) % FPS::mod;
+            c[i + j] = (c[i + j] + 1ll * a[i] * b[j]) % NTT::mod;
     return c;
 }
 
@@ -222,12 +231,12 @@ pair < V < int >, V < int > > div_ref(V < int > a, V < int > b) {
     if (a.size() < b.size()) return {{}, a};
     int k = int(a.size() - b.size() + 1), m = int(b.size());
     V < int > q(k);
-    ll iv = power_ref(b.back(), FPS::mod - 2, FPS::mod);
+    ll iv = power_ref(b.back(), NTT::mod - 2, NTT::mod);
     for (int i = k - 1; i >= 0; -- i) {
-        q[i] = a[i + m - 1] * iv % FPS::mod;
+        q[i] = a[i + m - 1] * iv % NTT::mod;
         for (int j = 0; j < m; ++ j) {
-            a[i + j] = (a[i + j] - 1ll * q[i] * b[j]) % FPS::mod;
-            if (a[i + j] < 0) a[i + j] += FPS::mod;
+            a[i + j] = (a[i + j] - 1ll * q[i] * b[j]) % NTT::mod;
+            if (a[i + j] < 0) a[i + j] += NTT::mod;
         }
     }
     trim(a); trim(q);
@@ -235,7 +244,7 @@ pair < V < int >, V < int > > div_ref(V < int > a, V < int > b) {
 }
 
 void check_fps() {
-    const int mod = FPS::mod;
+    const int mod = NTT::mod;
     for (int t = 0; t < 2500; ++ t) {
         int n = rng() % 25, k = rng() % 8;
         V < int > a(rng() % 26);
@@ -308,18 +317,36 @@ void check_basis() {
             sort(a.begin(), a.end());
             a.erase(unique(a.begin(), a.end()), a.end());
         }
+        assert((1ULL << b.rk) == a.size());
+        assert(b.min_xor() == (a.size() > 1 ? a[1] : 0ULL));
+        b.rebuild();
         for (int i = 0; i < 15; ++ i) {
             unsigned long long k = rng() % (a.size() + 2);
             assert(b.kth(k, ans) == (k < a.size()));
             if (k < a.size()) assert(ans == a[k]);
             auto x = (rng() % 512) << shift;
             assert(b.contains(x) == binary_search(a.begin(), a.end(), x));
-            unsigned long long best = 0;
-            for (auto v : a) best = max(best, v ^ x);
+            unsigned long long best = 0, worst = ULLONG_MAX;
+            for (auto v : a) best = max(best, v ^ x), worst = min(worst, v ^ x);
             assert(b.max_xor(x) == best);
+            if (x) assert(b.min_xor(x) == worst);
         }
         assert(b.kth(0, ans) && ans == 0);
         assert(! b.kth(a.size(), ans));
+        Basis b2;
+        int n2 = rng() % 5;
+        for (int i = 0; i < n2; ++ i) {
+            auto x = (rng() % 512) << shift;
+            b2.insert(x);
+            int m = int(a.size());
+            for (int j = 0; j < m; ++ j) a.push_back(a[j] ^ x);
+            sort(a.begin(), a.end());
+            a.erase(unique(a.begin(), a.end()), a.end());
+        }
+        b.merge(b2);
+        assert((1ULL << b.rk) == a.size());
+        assert(b.max_xor() == a.back());
+        assert(b.min_xor() == (a.size() > 1 ? a[1] : 0ULL));
     }
     b.clear();
     for (int i = 0; i < 63; ++ i) assert(b.insert(1ULL << i));
@@ -330,8 +357,9 @@ void check_basis() {
     assert(b.kth(LLONG_MAX, ans) && ans == LLONG_MAX);
     assert(! b.kth(1ULL << 63, ans) && ! b.kth(ULLONG_MAX, ans));
     assert(! b.insert(0) && b.max_xor() == (unsigned long long)LLONG_MAX);
+    assert(b.min_xor() == 1ULL);
     b.clear();
-    assert(b.max_xor() == 0 && ! b.kth(1, ans));
+    assert(b.max_xor() == 0 && b.min_xor() == 0 && b.rk == 0 && ! b.kth(1, ans));
 }
 
 int main() {

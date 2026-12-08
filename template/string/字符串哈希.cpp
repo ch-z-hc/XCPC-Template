@@ -4,7 +4,7 @@
 */
 
 struct Hash {
-    static const ll mod1 = 1000000007, mod2 = 1000000009, base = 911382323;
+    ll mod1 = 1000000007, mod2 = 1000000009, base = 911382323;
     int n = 0;
     V < ll > h1, h2, p1, p2;
 
@@ -12,8 +12,8 @@ struct Hash {
 
     void build(const string &s) {
         n = int(s.size());
-        h1.assign(s.size() + 1, 0); h2.assign(s.size() + 1, 0);
-        p1.assign(s.size() + 1, 1); p2.assign(s.size() + 1, 1);
+        h1.assign(n + 1, 0); h2.assign(n + 1, 0);
+        p1.assign(n + 1, 1); p2.assign(n + 1, 1);
         for (int i = 0; i < n; i ++) {
             int x = (unsigned char)s[i] + 1;
             h1[i + 1] = (h1[i] * base + x) % mod1;
@@ -33,16 +33,15 @@ struct Hash {
     int lcp(int u, int v) {
         int l = 0, r = n - max(u, v);
         while (l < r) {
-            int mid = r - (r - l) / 2;
+            int mid = (l + r + 1) / 2;
             if (query(u, u + mid - 1) == query(v, v + mid - 1)) l = mid;
             else r = mid - 1;
         }
         return l;
     }
 };
-const ll Hash::mod1, Hash::mod2, Hash::base;
 
 /*
-Hash h; h.build("ababa");
+Hash h("ababa");
 bool same = h.query(0, 2) == h.query(2, 4); int len = h.lcp(0, 2);
 */

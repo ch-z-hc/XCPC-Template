@@ -8,7 +8,7 @@ struct SA {
     V < int > sa, rk, height, lg;
     V < V < int > > st;
 
-    SA() = default;
+    SA() {}
     SA(const string &s) { build(s); }
 
     void build(const string &str) {
@@ -26,8 +26,7 @@ struct SA {
 
         for (int k = 1, p;; k <<= 1, m = p) {
             p = 0;
-            for (int i = n - k; i < n; i ++)
-                if (i >= 0) y[p ++] = i;
+            for (int i = max(0, n - k); i < n; i ++) y[p ++] = i;
             for (int i = 0; i < n; i ++)
                 if (sa[i] >= k) y[p ++] = sa[i] - k;
 
@@ -79,6 +78,6 @@ struct SA {
 };
 
 /*
-SA sa; sa.build("banana"); int start = sa.sa[0], rank = sa.rk[1];
+SA sa("banana"); int start = sa.sa[0], r = sa.rk[1];
 int len = sa.lcp(1, 3);
 */

@@ -1,8 +1,6 @@
 /*
-先复制「势能最短路费用流」。求满足边流量上下界和顶点净供给的最小费用，支持有界负环。
-0 <= lo <= hi，cost 不能取 LLONG_MIN。Σhi + Σ|供需| 和 Σ(hi * |cost|) 均须 <= LLONG_MAX / 4。
-单点累计供需须放入 ll。增广 A 次耗时 O(nm + A m log n)。
-solve 成功后，f[id] 是该边的流量。
+依赖「势能最短路费用流」。求满足边上下界和顶点净供给的最小费用流，支持有界负环。
+0 <= lo <= hi，增广 A 次耗时 O(nm + A m log n)。solve 成功后 f[id] 为第 id 条边流量。
 */
 
 struct LRCostFlow {
@@ -14,7 +12,7 @@ struct LRCostFlow {
     V < Edge > edges;
     V < ll > supply, f;
 
-    LRCostFlow(int n = 0) { init(n); }
+    LRCostFlow(int n_ = 0) { init(n_); }
 
     void init(int n_) {
         n = n_;
@@ -23,73 +21,49 @@ struct LRCostFlow {
     }
 
     int add_edge(int u, int v, ll lo, ll hi, ll cost) {
-        assert(0 <= lo && lo <= hi && cost != LLONG_MIN);
         edges.push_back({u, v, lo, hi, cost});
         return int(edges.size()) - 1;
     }
 
-    void add_supply(int u, ll b) {
-        if (b >= 0) assert(supply[u] <= LLONG_MAX - b);
-        else assert(supply[u] >= LLONG_MIN - b);
-        supply[u] += b;
-    }
+    void add_supply(int u, ll b) { supply[u] += b; }
 
     pair < bool, ll > solve() {
         f.clear();
-        const ll limit = LLONG_MAX / 4;
-        ll sum = 0, cap = 0, cost = 0;
-        for (int u = 1; u <= n; u ++) {
-            assert(supply[u] != LLONG_MIN);
-            ll x = abs(supply[u]);
-            assert(x <= limit - cap);
-            cap += x;
-            sum += supply[u];
-        }
-        for (auto &e : edges) {
-            assert(e.hi <= limit - cap);
-            cap += e.hi;
-            ll x = abs(e.cost);
-            if (x) assert(e.hi <= (limit - cost) / x);
-            cost += e.hi * x;
-        }
-        if (sum) return {false, 0};
+        ll sum = 0;
+        for (int u = 1; u <= n; u ++) sum += supply[u];
+        if (sum) return {0, 0};
 
         int ss = n + 1, tt = n + 2;
         MCMF net(n + 2);
         V < ll > bal = supply;
-        V < pii > pos;
+        V < int > eid;
         for (auto &e : edges) {
             bool neg = e.cost < 0;
             ll x = neg ? e.hi : e.lo;
             bal[e.u] -= x; bal[e.v] += x;
             int u = neg ? e.v : e.u, v = neg ? e.u : e.v;
-            pos.push_back({u, int(net.g[u].size())});
-            net.add_edge(u, v, e.hi - e.lo, neg ? -e.cost : e.cost);
+            eid.push_back(net.add_edge(u, v, e.hi - e.lo, neg ? -e.cost : e.cost));
         }
         ll need = 0;
         for (int u = 1; u <= n; u ++) {
-            if (bal[u] > 0) {
-                net.add_edge(ss, u, bal[u], 0);
-                need += bal[u];
-            } else if (bal[u] < 0)
-                net.add_edge(u, tt, -bal[u], 0);
+            if (bal[u] > 0) net.add_edge(ss, u, bal[u], 0), need += bal[u];
+            else if (bal[u] < 0) net.add_edge(u, tt, -bal[u], 0);
         }
-        if (net.flow(ss, tt).fi != need) return {false, 0};
+        if (net.flow(ss, tt).fi != need) return {0, 0};
         ll ans = 0;
-        for (int id = 0; id < int(edges.size()); id ++) {
-            auto &e = edges[id];
-            auto [u, k] = pos[id];
-            ll rest = net.g[u][k].cap;
+        for (int i = 0; i < int(edges.size()); i ++) {
+            auto &e = edges[i];
+            ll rest = net.edges[eid[i]].cap;
             ll x = e.cost < 0 ? e.lo + rest : e.hi - rest;
             f.push_back(x);
             ans += x * e.cost;
         }
-        return {true, ans};
+        return {1, ans};
     }
 };
 
 /*
-LRCostFlow g; g.init(n); int id = g.add_edge(u, v, lo, hi, w);
+LRCostFlow g(n); int id = g.add_edge(u, v, lo, hi, w);
 g.add_supply(s, k); g.add_supply(t, -k);
 auto [ok, cost] = g.solve();
 */

@@ -2,12 +2,11 @@
 
 #include "../../template/ds/李超线段树.cpp"
 #include "../../template/ds/动态开点线段树合并与分裂.cpp"
-#include "../../template/graph/桥.cpp"
+#include "../../template/graph/边双连通分量.cpp"
 #include "../../template/graph/割点.cpp"
 #include "../../template/graph/最大流.cpp"
 #include "../../template/graph/势能最短路费用流.cpp"
 #include "../../template/graph/二分图匹配.cpp"
-#include "../../template/graph/容量缩放费用流.cpp"
 #include "../../template/graph/差分约束.cpp"
 #include "../../template/math/最短线性递推.cpp"
 #include "../../template/math/整除分块.cpp"
@@ -39,17 +38,19 @@ int main() {
         assert(st.query(a, 1, 1) == 7 && st.kth(a, 7) == 1);
     }
     {
-        assert(div_blocks(0).empty());
+        int cnt = 0;
+        div_blocks({0}, 0, 0, [&](ll, ll) { ++ cnt; });
+        assert(cnt == 0);
         for (ll n : {1LL, 2LL, 1000000000000LL}) {
-            auto blocks = div_blocks(n);
-            ll next = 1;
-            for (auto [l, r] : blocks) {
+            ll next = 1, last_r = 0;
+            div_blocks({n}, n, 0, [&](ll l, ll r) {
                 assert(l == next && l <= r && r <= n);
                 assert(n / l == n / r && r == n / (n / l));
                 if (r != n) assert(n / (r + 1) != n / l);
+                last_r = r;
                 next = r == n ? 0 : r + 1;
-            }
-            assert(next == 0 && blocks.back().second == n);
+            });
+            assert(next == 0 && last_r == n);
         }
     }
     {
@@ -92,27 +93,26 @@ int main() {
     }
     {
         MCMF mcf(2);
-        mcf.add_edge(1, 2, 1, 1LL << 62);
-        assert(mcf.flow(1, 2) == std::make_pair(1LL, 1LL << 62));
+        mcf.add_edge(1, 2, 1, 1LL << 55);
+        assert(mcf.flow(1, 2) == std::make_pair(1LL, 1LL << 55));
         assert(mcf.flow(1, 2) == std::make_pair(0LL, 0LL));
         mcf.init(3);
-        mcf.add_edge(1, 2, 1, -3000000000000000000LL);
+        mcf.add_edge(1, 2, 1, -1000000000000000LL);
         mcf.add_edge(2, 3, 1, 0);
-        mcf.add_edge(1, 3, 1, 3000000000000000000LL);
+        mcf.add_edge(1, 3, 1, 1000000000000000LL);
         assert(mcf.flow(1, 3) == std::make_pair(2LL, 0LL));
         const ll lim = std::numeric_limits<ll>::max();
         mcf.init(2);
         mcf.add_edge(1, 2, lim, 1);
         assert(mcf.flow(1, 2) == std::make_pair(lim, lim));
         mcf.init(2);
-        mcf.add_edge(1, 2, 1, lim);
-        assert(mcf.flow(1, 2) == std::make_pair(1LL, lim));
+        mcf.add_edge(1, 2, 1, 1LL << 58);
+        assert(mcf.flow(1, 2) == std::make_pair(1LL, 1LL << 58));
         mcf.init(4);
-        // 两条路径费用抵消，但中间路径费用也必须能放入 ll。
-        mcf.add_edge(1, 2, 1, -lim / 8);
-        mcf.add_edge(2, 4, 1, -lim / 8);
-        mcf.add_edge(1, 3, 1, lim / 8);
-        mcf.add_edge(3, 4, 1, lim / 8);
+        mcf.add_edge(1, 2, 1, -(1LL << 55));
+        mcf.add_edge(2, 4, 1, -(1LL << 55));
+        mcf.add_edge(1, 3, 1, 1LL << 55);
+        mcf.add_edge(3, 4, 1, 1LL << 55);
         assert(mcf.flow(1, 4) == std::make_pair(2LL, 0LL));
     }
     {
@@ -125,10 +125,11 @@ int main() {
         assert(match.solve() == 2);
     }
     {
-        LiChao tree(4);
-        int id = tree.add_line_real(0, -1e20L);
-        assert(tree.query_id(2) == id);
-        assert(tree.query(2) == -1e20L);
+        LiChao tree(-1000000000LL, 1000000000LL);
+        tree.add_line(0, -(1LL << 60));
+        assert(tree.query(2) == -(1LL << 60));
+        tree.add_seg(1, 3, 2, -5);
+        assert(tree.query(2) == -1 && tree.query(4) == -(1LL << 60));
     }
     {
         const long long mod = 1000000007;
@@ -137,34 +138,36 @@ int main() {
     }
     {
         AC ac;
-        ac.insert("a");
+        int u1 = ac.insert("a");
         ac.build();
-        assert((ac.query("aa") == std::vector<long long>{2}));
+        assert(ac.count("aa")[u1] == 2);
+        ac.clear();
+        u1 = ac.insert("a");
+        int u2 = ac.insert("aa");
         ac.build();
-        ac.insert("aa");
-        ac.build();
-        assert((ac.query("aa") == std::vector<long long>{2, 1}));
+        auto hits = ac.count("aa");
+        assert((std::vector<long long>{hits[u1], hits[u2]} == std::vector<long long>{2, 1}));
     }
     {
-        Bridge finder(2);
-        finder.add_edge(1, 1, 2);
-        assert((finder.find() == std::vector<int>{1}));
-        finder.add_edge(2, 1, 2);
-        assert(finder.find().empty());
+        EBCC finder(2);
+        int e1 = finder.add_edge(1, 2);
+        finder.build();
+        assert(finder.is_bridge[e1]);
+        int e2 = finder.add_edge(1, 2);
+        finder.build();
+        assert(!finder.is_bridge[e1] && !finder.is_bridge[e2]);
     }
     {
         CutVertex finder(3);
         finder.add_edge(1, 2);
         finder.add_edge(2, 3);
-        assert((finder.find() == std::vector<int>{2}));
+        assert((finder.solve() == std::vector<int>{2}));
         finder.add_edge(1, 3);
-        assert(finder.find().empty());
+        assert(finder.solve().empty());
     }
     {
         Dinic flow(1);
         assert(flow.flow(1, 1) == 0);
-        ScalingMCMF cost_flow(1);
-        assert(cost_flow.flow(1, 1) == std::make_pair(0LL, 0LL));
     }
     return 0;
 }

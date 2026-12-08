@@ -1,10 +1,7 @@
 /*
-离线处理 1-based 闭区间查询，适用于按下标加入容易、任意删除难维护的统计量。
-每个左端点块内，右端单调扩展，左端临时加入后回滚；同块查询单独统计。
-调用前统计状态为空，solve 结束后恢复为空。snapshot() 保存状态，
-rollback(t) 恢复到快照 t，保留已记录的答案。qs 每项为 {l, r, 答案下标}。
-块长约 n / sqrt(q)，排序 O(q log q)，加入和撤销 O(n sqrt(q) + q) 次。
-用文件尾第一段替换 4 个成员声明，示例求区间相同值的最大下标差，值先离散到 1 ~ m。
+离线处理 1-based 闭区间查询，适用于只加不删（支持回滚）的统计量，增删回调传下标。
+snapshot() 返回当前状态快照，rollback(t) 撤销到快照 t 并保留答案。
+块长约 n / sqrt(q)，排序 O(q log q)，加入与撤销 O(n sqrt(q) + q) 次。
 */
 
 struct MoRollback {
@@ -12,12 +9,8 @@ struct MoRollback {
         int l, r, id;
     };
 
-    void add(int p);
-    int snapshot();
-    void rollback(int t);
-    void answer(int id);
-
-    void solve(int n, V < Query > qs) {
+    template < class A, class S, class R, class Q >
+    void solve(int n, V < Query > qs, A add, S snapshot, R rollback, Q answer) {
         if (qs.empty()) return;
         int B = max(1, int(n / sqrt(double(qs.size()))));
         sort(qs.begin(), qs.end(), [&](Query a, Query b) {
@@ -31,12 +24,12 @@ struct MoRollback {
             if (block != b) {
                 rollback(base);
                 block = b;
-                end = b * B + min(B, n - b * B);
+                end = min(n, (b + 1) * B);
                 r = end;
             }
             while (r < q.r) add(++ r);
             int t = snapshot();
-            for (int l = min(end, q.r); l >= q.l; -- l) add(l);
+            for (int l = min(end, q.r); l >= q.l; l --) add(l);
             answer(q.id);
             rollback(t);
         }
@@ -46,28 +39,23 @@ struct MoRollback {
 
 /*
 struct Change { int x, first, last, best; };
-V < int > a, first, last, ans;
-V < Change > hist;
-int best = 0;
-void add(int p) {
-    int x = a[p];
-    hist.push_back({x, first[x], last[x], best});
-    if (! first[x] || p < first[x]) first[x] = p;
-    last[x] = max(last[x], p);
-    best = max(best, last[x] - first[x]);
-}
-int snapshot() { return int(hist.size()); }
-void rollback(int t) {
-    while (int(hist.size()) > t) {
-        auto c = hist.back(); hist.pop_back();
-        first[c.x] = c.first; last[c.x] = c.last; best = c.best;
-    }
-}
-void answer(int id) { ans[id] = best; }
-*/
-
-/*
-MoRollback mo; mo.a = a;
-mo.first.assign(m + 1, 0); mo.last.assign(m + 1, 0);
-mo.ans.resize(qs.size()); mo.solve(n, qs);
+V < int > first(m + 1), last(m + 1), ans(qs.size());
+V < Change > hist; int best = 0;
+MoRollback mo;
+mo.solve(n, qs,
+    [&](int p) {
+        int x = a[p];
+        hist.push_back({x, first[x], last[x], best});
+        if (!first[x] || p < first[x]) first[x] = p;
+        last[x] = max(last[x], p);
+        best = max(best, last[x] - first[x]);
+    },
+    [&]() { return int(hist.size()); },
+    [&](int t) {
+        while (int(hist.size()) > t) {
+            auto c = hist.back(); hist.pop_back();
+            first[c.x] = c.first; last[c.x] = c.last; best = c.best;
+        }
+    },
+    [&](int id) { ans[id] = best; });
 */

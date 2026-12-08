@@ -1,18 +1,19 @@
 /*
-生成排列时用 iota(a.begin(), a.end(), 1) 填值，
-再用 shuffle(a.begin(), a.end(), rng) 打乱。
-string s(n, 'x'); 构造由 n 个字符 x 组成的字符串。
-生成树时，对每个 i = 2 ~ n 连边 (i, rnd(1, i - 1))。
+生成排列：iota(a.begin(), a.end(), 1); shuffle(a.begin(), a.end(), rng);
+生成串：string s(n, 'x');
+生成树：对 i = 2 ~ n 连边 (i, rnd(1, i - 1))。
 */
 
 #include <bits/stdc++.h>
 
+typedef long long ll;
+
 using namespace std;
 
-mt19937_64 rng{random_device{}()};
+mt19937_64 rng(chrono::steady_clock::now().time_since_epoch().count());
 
-int rnd(int l, int r) {
-    return uniform_int_distribution < int >(l, r)(rng);
+ll rnd(ll l, ll r) {
+    return uniform_int_distribution < ll >(l, r)(rng);
 }
 
 int main() {
