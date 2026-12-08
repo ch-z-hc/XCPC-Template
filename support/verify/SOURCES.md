@@ -73,6 +73,8 @@
 | `template/graph/上下界网络流.cpp` | [P5192 Shoot the Bullet](https://www.luogu.com.cn/problem/P5192)、[LOJ 115 无源汇上下界可行流](https://loj.ac/p/115)、[LOJ 116 有源汇上下界最大流](https://loj.ac/p/116) | 前者为建模应用，已核对题面；后两题直接对应循环流与有源汇流，原站抓取受限，不列入已跑公开数据题。 |
 | `template/graph/势能最短路费用流.cpp` | [P3381 最小费用最大流](https://www.luogu.com.cn/problem/P3381) | 直接；要求无负环，距离须满足文件头的上界。不能验证 UOJ 487 的负环能力。 |
 | `template/graph/换根动态规划与距离和.cpp` | [CSES Tree Distances II](https://cses.fi/problemset/task/1133) | 直接；本模板具体求每个点到所有点的距离和，不是任意状态的通用换根框架。 |
+| `template/graph/树上背包子树合并.cpp` | [P2014 选课](https://www.luogu.com.cn/problem/P2014) | 无先修课的点连到虚根，虚根占一个名额。 |
+| `template/graph/树上背包先序遍历.cpp` | [AcWing 10 有依赖的背包问题](https://www.acwing.com/problem/content/10/) | 按先序选点或跳过子树，费用可不同。 |
 | `template/graph/强连通分量.cpp` | [Strongly Connected Components](https://judge.yosupo.jp/problem/scc) | 直接；Tarjan 出栈编号是逆拓扑顺序，题目要求的拓扑顺序需反转。 |
 | `template/graph/最小斯坦纳树.cpp` | [P6192 最小斯坦纳树](https://www.luogu.com.cn/problem/P6192) | 直接；已读取官方题面。无向非负图、少量关键点，返回最小边权和，不恢复边集；关键点去重，不连通返回 -1。 |
 | `template/graph/拓扑排序.cpp` | [AOJ GRL_4_B Topological Sort](https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=GRL_4_B) | 直接；返回顺序，空结果的含义按源码区分。 |

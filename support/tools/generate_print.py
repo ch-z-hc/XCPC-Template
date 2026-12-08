@@ -82,6 +82,8 @@ CHAPTERS = [
         ("template/graph/强连通分量.cpp", "强连通分量"),
         ("template/graph/树的直径.cpp", "树的直径"),
         ("template/graph/换根动态规划与距离和.cpp", "换根 DP：距离和"),
+        ("template/graph/树上背包子树合并.cpp", "树上背包：子树合并"),
+        ("template/graph/树上背包先序遍历.cpp", "树上背包：DFS 序依赖背包"),
         ("template/graph/全源最短路.cpp", "Floyd 最短路"),
         ("template/graph/零一最短路.cpp", "0-1 BFS"),
         ("template/graph/树链剖分.cpp", "树链剖分"),

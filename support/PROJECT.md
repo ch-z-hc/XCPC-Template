@@ -289,6 +289,8 @@ bash support/verify/run_linux.sh
 | `template/string/后缀数组.cpp` | `SA::build`、`lcp` |
 | `template/graph/欧拉序最近公共祖先.cpp` | `EulerLCA::add_edge`、`build`、`lca` |
 | `template/graph/换根动态规划与距离和.cpp` | `reroot` |
+| `template/graph/树上背包子树合并.cpp` | `tree_knapsack`，各子树恰选指定点数的最大价值 |
+| `template/graph/树上背包先序遍历.cpp` | `dependency_knapsack`，树形依赖下给定容量的最大价值 |
 | `template/graph/树的直径.cpp` | `tree_diameter` |
 | `template/graph/拓扑排序.cpp` | `topo(g, order)`；写入拓扑序，有环返回 `false` |
 | `template/others/树哈希.cpp` | `tree_hash(g, root = 1)` |
