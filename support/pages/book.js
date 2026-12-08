@@ -33,7 +33,7 @@
     const query = search.value.trim().toLowerCase();
     if (query && !searchable) {
       searchable = entries.map(entry => {
-        const code = [...entry.querySelectorAll(".filename, code")].map(node => node.textContent).join(" ");
+        const code = [...entry.querySelectorAll(".chapter-label, .filename, code")].map(node => node.textContent).join(" ");
         return `${entry.dataset.number} ${entry.dataset.title} ${entry.dataset.path} ${code}`.toLowerCase();
       });
     }
