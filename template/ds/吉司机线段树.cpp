@@ -1,13 +1,17 @@
 /*
-区间加、取上限或下限，查询区间和与最值。a[1 ~ n]，元素与截断值在 (-2^60, 2^60) 内。
+区间加、取上限或下限，查询区间和与最值。a[1 ~ n]，非空区间满足 1 <= l <= r <= n。
+初始及每次修改后的元素、截断值在 (-2^60, 2^60) 内，实际查询的和须能用 ll 表示。
+4n + 5 和操作数 q 均不超过 INT_MAX。节点用 __int128_t，常见 64 位环境下每个占 112 字节。
 建树 O(n)，q 次操作总时间 O((n + q) log² n)。
 */
 
 struct Beats {
+    using i128 = __int128_t;
+    static const i128 inf = i128(1) << 120;
     ll INF = 1ll << 60;
     struct Node {
-        ll sum = 0, max1 = -(1ll << 60), max2 = -(1ll << 60);
-        ll min1 = 1ll << 60, min2 = 1ll << 60, add = 0;
+        i128 sum = 0, max1 = -inf, max2 = -inf;
+        i128 min1 = inf, min2 = inf, add = 0;
         int cntmax = 0, cntmin = 0;
     };
     int n = 0;
@@ -30,15 +34,15 @@ struct Beats {
                      b.min1 == u.min1 ? b.min2 : b.min1);
     }
 
-    void apply_add(int p, int len, ll x) {
+    void apply_add(int p, int len, i128 x) {
         auto &u = tr[p];
         u.sum += x * len;
         u.max1 += x; u.min1 += x; u.add += x;
-        if (u.max2 != -INF) u.max2 += x;
-        if (u.min2 != INF) u.min2 += x;
+        if (u.max2 != -inf) u.max2 += x;
+        if (u.min2 != inf) u.min2 += x;
     }
 
-    void apply_min(int p, ll x) {
+    void apply_min(int p, i128 x) {
         auto &u = tr[p];
         u.sum += (x - u.max1) * u.cntmax;
         if (u.min1 == u.max1) u.min1 = x;
@@ -46,7 +50,7 @@ struct Beats {
         u.max1 = x;
     }
 
-    void apply_max(int p, ll x) {
+    void apply_max(int p, i128 x) {
         auto &u = tr[p];
         u.sum += (x - u.min1) * u.cntmin;
         if (u.max1 == u.min1) u.max1 = x;
@@ -81,13 +85,15 @@ struct Beats {
     }
 
     void init(int n_) {
-        V < ll > a(max(0, n_) + 1, 0);
+        assert(n_ <= (INT_MAX - 5) / 4);
+        V < ll > a(size_t(max(0, n_)) + 1, 0);
         init(a);
     }
 
     void init(const V < ll > &a) {
-        n = max(0, int(a.size()) - 1);
-        tr.assign(n * 4 + 5, {});
+        assert(a.size() <= size_t((INT_MAX - 5) / 4) + 1);
+        n = a.empty() ? 0 : int(a.size() - 1);
+        tr.assign(size_t(n) * 4 + 5, {});
         if (n) build(1, 1, n, a);
     }
 
@@ -120,18 +126,24 @@ struct Beats {
         pull(p);
     }
 
-    ll query(int p, int l, int r, int x, int y) {
+    i128 query_sum(int p, int l, int r, int x, int y) {
         if (x <= l && r <= y) return tr[p].sum;
         push(p, l, r);
         int mid = (l + r) / 2;
-        ll ans = 0;
-        if (x <= mid) ans += query(p * 2, l, mid, x, y);
-        if (y > mid) ans += query(p * 2 + 1, mid + 1, r, x, y);
+        i128 ans = 0;
+        if (x <= mid) ans += query_sum(p * 2, l, mid, x, y);
+        if (y > mid) ans += query_sum(p * 2 + 1, mid + 1, r, x, y);
         return ans;
     }
 
+    ll query(int p, int l, int r, int x, int y) {
+        i128 ans = query_sum(p, l, r, x, y);
+        assert(LLONG_MIN <= ans && ans <= LLONG_MAX);
+        return ll(ans);
+    }
+
     ll query_min(int p, int l, int r, int x, int y) {
-        if (x <= l && r <= y) return tr[p].min1;
+        if (x <= l && r <= y) return ll(tr[p].min1);
         push(p, l, r);
         int mid = (l + r) / 2;
         ll ans = INF;
@@ -141,7 +153,7 @@ struct Beats {
     }
 
     ll query_max(int p, int l, int r, int x, int y) {
-        if (x <= l && r <= y) return tr[p].max1;
+        if (x <= l && r <= y) return ll(tr[p].max1);
         push(p, l, r);
         int mid = (l + r) / 2;
         ll ans = -INF;
@@ -157,6 +169,7 @@ struct Beats {
     ll query_min(int l, int r) { return n && l <= r ? query_min(1, 1, n, l, r) : INF; }
     ll query_max(int l, int r) { return n && l <= r ? query_max(1, 1, n, l, r) : -INF; }
 };
+const Beats::i128 Beats::inf;
 
 /*
 Beats st({0, 3, 1, 4});
