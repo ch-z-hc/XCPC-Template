@@ -2,12 +2,13 @@
 
 (() => {
   const entries = [...document.querySelectorAll(".entry")];
-  entries.forEach(entry => { entry.hidden = true; });
+  entries[0].hidden = true;
   const links = [...document.querySelectorAll(".toc-links a")];
   const groups = [...document.querySelectorAll(".toc-group")];
   const byId = new Map(entries.map((entry, index) => [entry.id, {entry, link: links[index]}]));
   const search = document.querySelector("#search");
   const sidebar = document.querySelector(".sidebar");
+  const toc = sidebar.querySelector(".toc");
   const menu = document.querySelector(".menu-button");
   const backdrop = document.querySelector(".backdrop");
   const reader = document.querySelector("#reader");
@@ -25,8 +26,15 @@
     menu.setAttribute("aria-label", open ? "关闭目录" : "打开目录");
     sidebar.inert = mobile.matches && !open;
     reader.inert = open;
-    if (open) search.focus();
+    if (open) {
+      search.focus({preventScroll: true});
+      revealCurrent();
+    }
     else if (wasOpen && restoreFocus) menu.focus();
+  }
+
+  function revealCurrent() {
+    if (current && !current.link.hidden) current.link.scrollIntoView({block: "nearest"});
   }
 
   function filter() {
@@ -51,6 +59,28 @@
     result.hidden = !query;
     result.textContent = `找到 ${count} 个条目`;
     document.querySelector(".empty-search").hidden = count !== 0;
+    if (query) toc.scrollTop = 0;
+    else revealCurrent();
+  }
+
+  function highlight(code) {
+    const source = code.textContent;
+    const fragment = document.createDocumentFragment();
+    let offset = 0;
+    const {palette, runs} = JSON.parse(code.dataset.runs);
+    for (const run of runs) {
+      const classes = palette[run % palette.length];
+      const size = Math.floor(run / palette.length);
+      const text = source.slice(offset, offset + size);
+      offset += size;
+      if (classes) {
+        const span = document.createElement("span");
+        span.className = classes;
+        span.textContent = text;
+        fragment.append(span);
+      } else fragment.append(text);
+    }
+    code.replaceChildren(fragment);
   }
 
   function route(focus = false) {
@@ -67,15 +97,24 @@
     const next = byId.get(id) || byId.get(entries[0].id);
     if (current) {
       current.entry.hidden = true;
+      for (const code of current.entry.querySelectorAll("code[data-runs]")) {
+        code.replaceChildren(code.textContent);
+      }
       current.link.removeAttribute("aria-current");
     }
     current = next;
+    current.entry.querySelectorAll("code[data-runs]").forEach(highlight);
     current.entry.hidden = false;
     current.link.setAttribute("aria-current", "page");
     current.link.closest("details").open = true;
+    if (current.link.hidden) {
+      search.value = "";
+      filter();
+    }
     document.title = byId.has(id) ? `./${current.entry.dataset.number}` : "./xcpc";
     status.textContent = "";
     setMenu(false, false);
+    if (!mobile.matches) revealCurrent();
     window.scrollTo(0, 0);
     if (focus) current.entry.querySelector("h1").focus({preventScroll: true});
   }
@@ -134,10 +173,12 @@
 
   search.addEventListener("input", filter);
   search.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-      const first = links.find(link => !link.hidden);
-      if (first) first.click();
-    }
+    if (event.isComposing || !["Enter", "ArrowDown"].includes(event.key)) return;
+    const first = links.find(link => !link.hidden && link.closest("details").open);
+    if (!first) return;
+    event.preventDefault();
+    if (event.key === "ArrowDown") first.focus();
+    else first.click();
   });
   links.forEach(link => link.addEventListener("click", () => {
     if (link === current?.link) {
@@ -153,8 +194,12 @@
     reader.focus();
   });
   backdrop.addEventListener("click", () => setMenu(false));
-  mobile.addEventListener("change", () => setMenu(false));
+  mobile.addEventListener("change", () => {
+    setMenu(false);
+    if (!mobile.matches) revealCurrent();
+  });
   document.addEventListener("keydown", event => {
+    if (event.isComposing) return;
     const editing = event.target.matches("input,textarea,[contenteditable=true]");
     if ((event.key === "/" && !editing && !event.ctrlKey && !event.metaKey && !event.altKey) ||
         (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey))) {

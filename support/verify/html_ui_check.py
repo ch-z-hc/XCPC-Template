@@ -93,6 +93,7 @@ def main():
         check_toc_titles(page, expected)
         actual = page.locator(".entry code").all_text_contents()
         assert actual == [source for entry in expected for _, source, _ in entry_cards(entry)]
+        assert page.locator(".entry[hidden] code span").count() == 0
         assert page.evaluate('document.fonts.check(\'14px "Maple Mono Web"\')')
         code = page.locator('.entry:not([hidden]) code')
         assert code.evaluate("el => [el, ...el.querySelectorAll('span')].every(node => getComputedStyle(node).fontStyle === 'normal')")
@@ -129,6 +130,10 @@ def main():
             article = page.locator(f'[data-path="{path}"]')
             expect(article).to_be_visible()
             for index, (_, source, _) in enumerate(entry_cards(entry)):
+                code = article.locator("code").nth(index)
+                assert code.text_content() == source
+                assert code.locator("span").count() > 0
+                assert page.locator(".entry[hidden] code[data-runs] span").count() == 0
                 article.locator(".copy-button").nth(index).click()
                 expect(page.locator("#copy-status")).to_have_text(f"已复制：{entry.title}")
                 assert page.evaluate("navigator.clipboard.readText()") == source
@@ -143,6 +148,12 @@ def main():
         expect(dp_group.locator("a:visible")).to_have_count(sum(e.chapter == "动态规划" for e in expected))
         page.locator("#search").fill("Fenwick")
         expect(page.locator('[data-entry="template-ds-树状数组"]')).to_be_visible()
+        # 输入法确认候选词时不能提前跳转。
+        before = page.url
+        page.locator("#search").dispatch_event("keydown", {"key": "Enter", "isComposing": True})
+        assert page.url == before
+        page.keyboard.press("ArrowDown")
+        expect(page.locator(".toc-links a:visible").first).to_be_focused()
         page.locator("#search").fill("no-such-template-20261107")
         expect(page.locator(".empty-search")).to_be_visible()
         page.keyboard.press("Escape")
@@ -201,6 +212,10 @@ def main():
         expect(page.locator("#copy-status")).to_have_text("自动复制失败，代码已选中，请手动复制。")
         # Selection 的展示文本会省略末尾换行；Range 应覆盖全部源码节点。
         assert page.evaluate("getSelection().getRangeAt(0).toString()") == source
+        page.evaluate("id => location.hash = id", entry_id(expected[-1]))
+        expect(page.locator(".toc-links a[aria-current]")).to_have_attribute("data-entry", entry_id(expected[-1]))
+        expect(page.locator(".toc-links a[aria-current]")).to_be_in_viewport(ratio=1)
+        expect(page.locator("#search")).to_be_in_viewport(ratio=1)
         print("PASS: desktop code, clipboard, search and history", flush=True)
         page.goto(args.url + "#template-ds-%E6%A0%91%E7%8A%B6%E6%95%B0%E7%BB%84")
         page.reload()
@@ -258,6 +273,12 @@ def main():
             tab.locator("#search").fill("")
             tab.keyboard.press("Escape")
             expect(tab.locator(".menu-button")).to_have_attribute("aria-expanded", "false")
+            tab.evaluate("id => location.hash = id", entry_id(expected[-1]))
+            expect(tab.locator(".toc-links a[aria-current]")).to_have_attribute("data-entry", entry_id(expected[-1]))
+            tab.locator(".menu-button").click()
+            expect(tab.locator(".toc-links a[aria-current]")).to_be_in_viewport(ratio=1)
+            expect(tab.locator("#search")).to_be_in_viewport(ratio=1)
+            tab.keyboard.press("Escape")
             tab.get_by_role("link", name="PDF", exact=True).tap()
             check_pdf_download(tab, "template.pdf", touch=True)
             tab.get_by_role("link", name="OEIS", exact=True).tap()

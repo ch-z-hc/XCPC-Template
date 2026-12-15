@@ -74,9 +74,9 @@ def name_styles(source, path):
     return styles, macros
 
 
-def code_html(source, path):
+def code_runs(source, path):
     styles, macros = name_styles(source, path)
-    parts, offset = [], 0
+    offset = 0
     lexer = {".cpp": CppLexer, ".ps1": PowerShellLexer}.get(Path(path).suffix, BashLexer)
     for token, value in lex(source, lexer(stripnl=False, ensurenl=False)):
         color = ""
@@ -93,12 +93,31 @@ def code_html(source, path):
         for (role, heavy), run in groupby(enumerate(value, offset),
                                          lambda item: ("t-number", False) if value in macros
                                          else styles.get(item[0], (color, False))):
-            text = html.escape("".join(char for _, char in run), quote=False)
+            text = "".join(char for _, char in run)
             classes = " ".join(filter(None, (role, "t-bold" if heavy else "")))
-            parts.append(f'<span class="{classes}">{text}</span>' if classes else text)
+            yield classes, text
         offset += len(value)
     assert offset == len(source)
+
+
+def code_html(source, path):
+    parts = []
+    for classes, value in code_runs(source, path):
+        text = html.escape(value, quote=False)
+        parts.append(f'<span class="{classes}">{text}</span>' if classes else text)
     return "".join(parts)
+
+
+def code_element(source, path, deferred):
+    if not deferred:
+        return f'<code>{code_html(source, path)}</code>'
+    # 商为 JS slice 使用的 UTF-16 码元数，余数为样式编号，避免每个词重复写类名。
+    tokens = list(code_runs(source, path))
+    palette = list(dict.fromkeys(classes for classes, _ in tokens))
+    runs = [(len(text.encode("utf-16-le")) // 2) * len(palette) + palette.index(classes)
+            for classes, text in tokens]
+    data = json.dumps(dict(palette=palette, runs=runs), separators=(",", ":"))
+    return f"<code data-runs='{data}'>{html.escape(source, quote=False)}</code>"
 
 
 def entry_cards(entry):
@@ -110,7 +129,7 @@ def entry_cards(entry):
     return [(Path(entry.path).name, entry.source, entry.path)]
 
 
-def code_card(label, source, path, title, edit_id):
+def code_card(label, source, path, title, edit_id, *, deferred):
     if label != Path(path).name:
         title = f"{title}（{label}）"
     label, title = html.escape(label), html.escape(title)
@@ -123,7 +142,7 @@ def code_card(label, source, path, title, edit_id):
             f'{edit}'
             f'<button class="copy-button" type="button" aria-label="复制代码：{title}">'
             f'{COPY_ICON}<span class="copy-text">复制</span></button></div>'
-            f'<pre tabindex="0" aria-label="源码：{title}"><code>{code_html(source, path)}</code></pre>'
+            f'<pre tabindex="0" aria-label="源码：{title}">{code_element(source, path, deferred)}</pre>'
             f'</div>')
 
 
@@ -186,7 +205,8 @@ def main():
             f'{" hidden" if index else ""}>'
             f'<p class="chapter-label">{label(entry.number.split(".")[0] + " · " + entry.chapter)}</p>'
             f'<h1 tabindex="-1">{label(entry.number + " " + entry.title)}</h1>'
-            + "".join(code_card(*card, entry.title, key if card[2] == entry.path else None)
+            + "".join(code_card(*card, entry.title, key if card[2] == entry.path else None,
+                              deferred=index != 0)
                       for card in entry_cards(entry))
             + '</article>')
     code_text = "".join(source for entry in entries for _, source, _ in entry_cards(entry))
