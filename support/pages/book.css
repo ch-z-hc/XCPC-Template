@@ -44,7 +44,7 @@ button, a, input, summary, pre { -webkit-tap-highlight-color: transparent; }
 .view-tabs a:hover { background: #00000008; color: var(--ink); }
 .view-tabs a[aria-current]:hover { color: var(--accent); background: #1867c01a; }
 .menu-button { display: none; }
-.sidebar { position: fixed; top: var(--top); bottom: 0; left: max(0px, calc((100vw - 1280px)/2)); width: var(--sidebar); padding: 36px 24px 0; background: white; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
+.sidebar { position: fixed; top: var(--top); bottom: 0; left: max(0px, calc((100vw / var(--desktop-zoom, 1) - 1280px)/2)); width: var(--sidebar); padding: 36px 24px 0; background: white; border-right: 1px solid var(--line); display: flex; flex-direction: column; }
 .toc { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scroll-padding-block: 6px; margin: 0 -12px; padding: 0 12px; }
 .toc-group:last-child { margin-bottom: 24px; }
 .toc-heading { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 24px; }
@@ -70,8 +70,8 @@ button, a, input, summary, pre { -webkit-tap-highlight-color: transparent; }
 .entry-number { flex: none; min-width: 32px; font-size: 12px; color: inherit; font-variant-numeric: tabular-nums; }
 .entry-title { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .toc-links a[aria-current] .entry-number { color: inherit; }
-main { margin: var(--top) max(0px, calc((100vw - 1280px)/2)) 0 calc(max(0px, (100vw - 1280px)/2) + var(--sidebar)); padding: 36px 40px; min-width: 0; }
-.paper { max-width: 900px; min-height: calc(100dvh - var(--top) - 72px); margin: 0 auto; background: white; }
+main { margin: var(--top) max(0px, calc((100vw / var(--desktop-zoom, 1) - 1280px)/2)) 0 calc(max(0px, (100vw / var(--desktop-zoom, 1) - 1280px)/2) + var(--sidebar)); padding: 36px 40px; min-width: 0; }
+.paper { max-width: 900px; min-height: calc(100dvh / var(--desktop-zoom, 1) - var(--top) - 72px); margin: 0 auto; background: white; }
 .chapter-label { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
 h1 { margin: 0 0 28px; font-size: 28px; line-height: 1.5; text-decoration: underline dashed var(--secondary) 2px; text-underline-offset: 9px; font-weight: 600; overflow-wrap: anywhere; }
 h1:focus { outline: none; }

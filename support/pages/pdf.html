@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>./template.pdf</title>
 <link rel="icon" href="/assets/logo.svg">
-<link rel="stylesheet" href="/shared/fonts.css">
+<link rel="stylesheet" href="/shared/fonts.css?v=20261218">
 <meta name="color-scheme" content="light">
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
-  body { display: flex; flex-direction: column; height: 100dvh; font: 13px var(--font-ui, sans-serif); background: #282828; }
+  body { display: flex; flex-direction: column; height: calc(100dvh / var(--desktop-zoom, 1)); font: 13px var(--font-ui, sans-serif); background: #282828; }
   .pdf-bar { flex: none; }
   .view-tabs { display: flex; align-items: center; gap: 4px; }
   .view-tabs a, .file { padding: 8px 10px; color: #555; text-decoration: none; border-radius: 6px; transition: background .15s, color .15s; }
@@ -27,7 +27,7 @@
     .file { grid-column: 3; grid-row: 2; justify-self: end; }
   }
 </style>
-<link rel="stylesheet" href="/xcpc-vp/project-nav.css">
+<link rel="stylesheet" href="/xcpc-vp/project-nav.css?v=20261218">
 </head>
 <body>
 <header class="project-bar pdf-bar"><div class="project-bar-inner">
