@@ -255,9 +255,8 @@ def main():
             expect(tab.locator(".menu-button")).to_have_attribute("aria-expanded", "false")
             article = tab.locator('.entry:not([hidden])')
             expect(article).to_have_attribute("data-path", "template/ds/树状数组.cpp")
-            edit = article.get_by_role("link", name="编辑：树状数组")
-            expect(edit).to_be_visible()
-            assert edit.bounding_box()["x"] + edit.bounding_box()["width"] <= width
+            copy = article.get_by_role("button", name="复制代码：树状数组")
+            expect(copy).to_be_in_viewport(ratio=1)
             assert not tab.locator("#reader").evaluate("el => el.inert")
             assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
             if width < 500:
@@ -265,7 +264,7 @@ def main():
                 article.locator("pre").evaluate("el => el.scrollLeft = 100")
                 assert article.locator("pre").evaluate("el => el.scrollLeft > 0")
                 article.locator("pre").evaluate("el => el.scrollLeft = 0")
-            article.locator(".copy-button").click()
+            copy.click()
             assert tab.evaluate("navigator.clipboard.readText()") == source
             if width == 390:
                 tab.screenshot(path=str(args.screenshots / "mobile.png"))
