@@ -15,15 +15,13 @@
 | `舞蹈链精确覆盖.cpp` | Knuth，[Dancing Links](https://arxiv.org/abs/cs/0011047)，Algorithm X 与可逆十字链。 |
 | `支配树.cpp` | Lengauer、Tarjan，[A Fast Algorithm for Finding Dominators in a Flowgraph](https://doi.org/10.1145/357062.357071)。 |
 | `一般图最大权匹配.cpp` | [bqi343/cp-notebook GeneralWeightedMatch.h](https://github.com/bqi343/cp-notebook/blob/master/Implementations/content/graphs%20(12)/Matching/GeneralWeightedMatch.h)，CC0-1.0；改为动态存储、ll、可重复 solve，保留 Blossom 收缩、展开与对偶调整算法。 |
-| `三维凸包.cpp` | [CGAL 3D Convex Hulls](https://doc.cgal.org/latest/Convex_hull_3/index.html)；[随机增量凸包分析](https://jshun.csail.mit.edu/convexhull.pdf)。独立实现随机增量与冲突图，不复制 CGAL 代码，不扰动输入。 |
+| `三维凸包.cpp` | [CGAL 3D Convex Hulls](https://doc.cgal.org/latest/Convex_hull_3/index.html)；独立实现微扰增量法（O(n²)），不复制 CGAL 代码。 |
 | `林登分解.cpp` | Duval 算法；[Lyndon Factorization 官方题面与参考解](https://github.com/yosupo06/library-checker-problems/tree/master/string/lyndon_factorization)。独立实现字符串字节比较与分界点返回。 |
 | `极大周期子串.cpp` | Bannai 等，[The Runs Theorem](https://arxiv.org/abs/1406.0263)；独立实现两种字符序的 Lyndon 根，复用本库后缀数组，不复制官方分治 Z 算法。 |
 
 ## 三维凸包
 
-`三维凸包.cpp` 使用随机增量和面点冲突表，创建新面时合并相邻旧面的未来冲突点，期望时间 O(n log n)。成品凸包 O(n) 空间，工作冲突表最坏可达 O(n²)；触发退化回退后不适用快速时间界。默认种子用于复现，可显式传入随机种子。
-
-`build(ps, eps, true)` 使用精确整数判向：缓存面法向量，通过带舍入误差界的浮点过滤确定符号，不确定时使用 `__int128` 计算；不依赖 Boost。坐标跨度限制见源码，面积和体积仍为浮点近似。默认浮点接口保留原来的距离容差约定。
+`三维凸包.cpp` 采用微扰增量法，对输入按尺度施加微小随机扰动以避免退化共面，时间和空间均为 O(n²)，对外提供 `build(pts)`、`faces`、`area` 与 `volume`。旧版冲突图与精确整数判向实现已移除。
 
 ## 凸包点积查询
 
@@ -36,7 +34,7 @@
 
 | 片段 | 算法参考 |
 | --- | --- |
-| `等距拉格朗日插值.cpp` | [连续整数点拉格朗日插值](https://nyaannyaan.github.io/library/fps/lagrange-interpolation-point.hpp)，前后缀积与逆阶乘。 |
+| `拉格朗日插值.cpp`（`lagrange_eq`） | [连续整数点拉格朗日插值](https://nyaannyaan.github.io/library/fps/lagrange-interpolation-point.hpp)，前后缀积与逆阶乘。 |
 | `线段树与树上二分.cpp` 搜索接口 | [ACL Segtree](https://github.com/atcoder/ac-library/blob/master/document_en/segtree.md)，树上二分思路；本库直接维护 sum / mx / lazy，不使用泛型骨架。 |
 | `最长上升子序列与方案.cpp` | [LIS 方案恢复](https://nyaannyaan.github.io/library/dp/longest-increasing-sequence.hpp)，最小末尾与前驱下标。 |
 | `约数与倍数变换与卷积.cpp` | [GCD 卷积](https://nyaannyaan.github.io/library/multiplicative-function/gcd-convolution.hpp)，整除偏序上的 zeta / Mobius 变换；本库采用 O(n log n) 的直接整除循环。 |
@@ -45,8 +43,7 @@
 | `二维哈希.cpp` | [二维 Rolling Hash](https://nyaannyaan.github.io/library/string/rolling-hash-2d.hpp)，本库双模数二维前缀多项式哈希。 |
 | `最小面积包围矩形.cpp` | [CGAL Bounding Volumes](https://doc.cgal.org/latest/Bounding_volumes/group__PkgBoundingVolumesRef.html)，凸多边形最小包围矩形；不复制 CGAL 实现。 |
 | `区间集合与最小未出现数.cpp` | [Segment Set](https://nyaannyaan.github.io/library/data-structure/segment-set.hpp)，本库统一使用半开区间，避免极值端点加减溢出。 |
-| `博弈状态函数.cpp` | [Grundy Number](https://nyaannyaan.github.io/library/math/grundy-number.hpp)，有限无环正常规则公平游戏的 mex 与异或。 |
-| `线性递推快速求项.cpp` | [Bostan–Mori](https://nyaannyaan.github.io/library/fps/nth-term.hpp)，与 Q(-x) 相乘后按奇偶抽取系数，复用 FPS 卷积。 |
+| `线性递推快速求项.cpp` | [Bostan–Mori](https://nyaannyaan.github.io/library/fps/nth-term.hpp)，与 Q(-x) 相乘后按奇偶抽取系数，复用 NTT 卷积。 |
 
 ## Simplex 的 MIT 许可
 

@@ -1,6 +1,6 @@
 # 原题与验证题索引
 
-索引覆盖 `template/` 下全部 158 个 C++ 片段。2026-11-27 对照 Calculatelove 参考库补入 25 篇，功能参考链接固定到核对时的提交。
+索引覆盖 `template/` 下全部 160 个 C++ 片段。2026-11-27 对照 Calculatelove 参考库补入 25 篇，功能参考链接固定到核对时的提交。
 
 这里的链接包括原题题面、公开模板题和算法参考，不表示代码抄自该题，也不把通用算法强行归到某一道“最初原题”。洛谷收录的历史比赛题保留题目来源；Library Checker 使用其官方题面与数据仓库。
 
@@ -33,14 +33,14 @@
 | `template/ds/线段树与树上二分.cpp` | [P3372 线段树 1](https://www.luogu.com.cn/problem/P3372)、[ACL Segtree](https://github.com/atcoder/ac-library/blob/master/document_en/segtree.md) | 前者对应区间加、区间和；阈值搜索与第 k 个另做扫描对拍，`kth` 要求元素非负；所有中间结果须不溢出 `ll`。 |
 | `template/ds/吉司机线段树.cpp` | [Range Chmin Chmax Add Range Sum](https://judge.yosupo.jp/problem/range_chmin_chmax_add_range_sum) | 直接；题目为 0-based 半开区间，模板为 1-based 闭区间；另提供最小值与最大值查询。 |
 | `template/ds/带权与异或并查集.cpp` | [AOJ DSL_1_B Weighted Union Find Trees](https://judge.u-aizu.ac.jp/onlinejudge/description.jsp?id=DSL_1_B) | 对应差值版 `WDSU`，方向为 `value[v] - value[u]`；异或版另由随机约束对拍覆盖。不是模意义下的势能 DSU。 |
-| `template/ds/二进制字典树.cpp` | [P4551 最长异或路径](https://www.luogu.com.cn/problem/P4551) | 应用；先求根到各点的路径异或值，再插入、查询。模板返回最大异或值，不能直接套求最小值的 `set_xor_min`。 |
+| `template/ds/二进制字典树.cpp` | [P4551 最长异或路径](https://www.luogu.com.cn/problem/P4551) | 应用；先求根到各点的路径异或值，再插入、查询。模板提供 `max_xor` 与 `min_xor`，同时支持最大、最小异或查询。 |
 
 ## 图论
 
 | 文件 | 原题 / 验证题 | 对应关系与注意事项 |
 | --- | --- | --- |
 | `template/graph/函数图分解与跳跃.cpp` | [Nyaan Functional Graph](https://nyaannyaan.github.io/library/graph/functional-graph.hpp) | 算法参考；每点出度为 1，提供环分解、跳跃和最少到达步数；随机真值直接沿出边走。 |
-| `template/graph/二分图匹配.cpp` | [Bipartite Matching](https://judge.yosupo.jp/problem/bipartitematching)、[P3386 二分图最大匹配](https://www.luogu.com.cn/problem/P3386) | 直接；Kuhn 适合中小规模，大规模优先 `HopcroftKarp`。 |
+| `template/graph/二分图匹配.cpp` | [Bipartite Matching](https://judge.yosupo.jp/problem/bipartitematching)、[P3386 二分图最大匹配](https://www.luogu.com.cn/problem/P3386) | 直接；Kuhn 适合中小规模，大规模优先 `HK`（分层增广二分图匹配）。 |
 | `template/graph/第几短游走.cpp` | [K Shortest Walk](https://judge.yosupo.jp/problem/k_shortest_walk) | 直接能力；按边序列计数，允许重复顶点与零权环，源汇相同时包含空游走；非简单路径。 |
 | `template/graph/上下界最小费用流.cpp` | [Minimum Cost b-flow](https://judge.yosupo.jp/problem/min_cost_b_flow) | 部分；计算最小费用和各边流量，不输出题目要求的对偶势；先复制 势能最短路费用流.cpp。 |
 | `template/graph/支配树.cpp` | [Dominator Tree](https://judge.yosupo.jp/problem/dominatortree) | 直接；题目下标需转换，根和不可达点的输出约定需转换。 |
@@ -105,7 +105,7 @@
 | `template/math/组合数.cpp` | [P1313 NOIP2011 计算系数](https://www.luogu.com.cn/problem/P1313)、[Binomial Coefficient (Prime Mod)](https://judge.yosupo.jp/problem/binomial_coefficient_prime_mod) | 前者用组合数配合两次快速幂；后者仅部分范围。模板要求 `n < mod` 且能存下 `O(n)` 阶乘表，不能直接过大 n 数据。 |
 | `template/math/扩展欧几里得与中国剩余定理.cpp` | [P4777 扩展中国剩余定理](https://www.luogu.com.cn/problem/P4777) | 直接；支持非互质模数，合并后的 lcm 须能放入 `ll`。 |
 | `template/math/行列式与矩阵树定理.cpp` | [Matrix Determinant](https://judge.yosupo.jp/problem/matrix_det)、[Counting Spanning Tree (Directed)](https://judge.yosupo.jp/problem/counting_spanning_tree_directed)、[Counting Spanning Tree (Undirected)](https://judge.yosupo.jp/problem/counting_spanning_tree_undirected) | 直接；有向矩阵树接口统计从根向外的树，模数要求为质数。 |
-| `template/math/杜教筛.cpp` | [P4213 杜教筛](https://www.luogu.com.cn/problem/P4213) | 直接；`phi`、`mu` 返回 `ll`，要求 `0 <= n <= 4e9`。 |
+| `template/math/杜教筛.cpp` | [P4213 杜教筛](https://www.luogu.com.cn/problem/P4213) | 直接；`phi`、`mu` 返回 `ll`，不取模时要求 `0 <= n <= 4e9`，取模时支持 `n` 达 `10^11+`。 |
 | `template/math/扩展卢卡斯定理.cpp` | [P4720 扩展卢卡斯定理](https://www.luogu.com.cn/problem/P4720) | 对应公式；要完整预处理各质数幂的阶乘表，不能承诺通过大质数模数的全规模数据。 |
 | `template/math/快速傅里叶变换与任意模数卷积.cpp` | [Convolution (Mod 1000000007)](https://judge.yosupo.jp/problem/convolution_mod_1000000007)、[P3803 多项式乘法（FFT）](https://www.luogu.com.cn/problem/P3803) | 分别验证精确任意模数卷积 `conv_mod` 与浮点卷积 `fft_mul`；浮点版本存在精度、舍入和整数范围限制。 |
 | `template/math/类欧几里得.cpp` | [Sum of Floor of Linear](https://judge.yosupo.jp/problem/sum_of_floor_of_linear) | 直接；返回 `ll`，支持有符号 a、b，答案与全部中间量须在 `ll` 范围。 |
@@ -160,7 +160,7 @@
 | `template/others/缓冲整数读写.cpp` | [超级快读](https://github.com/Calculatelove/cp-library-v4-LaTeX/blob/b71bfa3eed658bfcad33278badcf61fe3ab44ec3/contents/0x10%20%E5%9F%BA%E7%A1%80/code/0x11%20%E8%B6%85%E7%BA%A7%E5%BF%AB%E8%AF%BB.cpp) | 本地验证见 `reference_basic_random.cpp`。 |
 | `template/others/笛卡尔树.cpp` | [Cartesian Tree](https://judge.yosupo.jp/problem/cartesian_tree) | 直接；相等元素的决策、根父亲的输出形式按题目转换。 |
 | `template/others/舞蹈链精确覆盖.cpp` | [P4929 Dancing Links](https://www.luogu.com.cn/problem/P4929) | 直接；精确覆盖第一解，输入行的列编号须合法且不重复；不是重复覆盖或带权最小覆盖。 |
-| `template/others/单调凸包与斜率优化.cpp` | [P3195 HNOI2008 玩具装箱](https://www.luogu.com.cn/problem/P3195) | 应用；先展开 DP 转移成直线最小值。要求斜率不增、横坐标不减；截距、交叉乘积等中间量须放入 `ll`，不能只检查 DP 答案，也不能直接用于任意顺序直线。 |
+| `template/others/单调凸包与斜率优化.cpp` | [P3195 HNOI2008 玩具装箱](https://www.luogu.com.cn/problem/P3195) | 应用；先展开 DP 转移成直线最小值。要求斜率不增、横坐标不减；差值乘积须放入 `__int128`，查询结果须放入 `ll`，不能只检查 DP 答案，也不能直接用于任意顺序直线。 |
 | `template/others/分治三维偏序.cpp` | [P3810 三维偏序 / 陌上花开](https://www.luogu.com.cn/problem/P3810) | 直接能力；返回每个点被其他点支配的数量，题目最终需要统计数量分布。 |
 | `template/others/离散化.cpp` | [P1955 程序自动分析](https://www.luogu.com.cn/problem/P1955) | 应用；离散化编号后配合 DSU，离散化本身不是整题算法。 |
 | `template/others/决策单调性.cpp` | [CF 321E Ciel and Gondolas](https://codeforces.com/problemset/problem/321/E) | 题目对应分治 DP 单层转移，须自行准备代价函数；二分栈另以 `monotone_dp_random.cpp` 对拍验证，要求决策间的严格更优关系为后缀，非整题通过记录。 |

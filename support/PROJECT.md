@@ -6,7 +6,7 @@
 - [PDF 在线阅读](https://chzhc.cn/xcpc/pdf.html)：算法模板册和 OEIS 2 合 1 打印版。
 - PDF 下载：[算法模板册](https://chzhc.cn/xcpc/template.pdf)、[OEIS 2 合 1 打印版](https://chzhc.cn/xcpc/oeis-2up.pdf)。
 
-HTML 直接从源码生成，与 PDF 共用章节顺序、词法配色和代码内容。页面保留 HTML / PDF / OEIS 三个入口，PDF 使用浏览器原生阅读器。网站部署到 `https://chzhc.cn/xcpc/`，不再使用 GitHub Pages、Deployments 或 Releases；PDF 保留在本机并随静态网站发布，不提交到 Git。
+HTML 直接从源码生成，与 PDF 共用章节顺序和代码内容。页面保留 HTML / PDF / OEIS 三个入口，PDF 使用浏览器原生阅读器。网站部署到 `https://chzhc.cn/xcpc/`，不再使用 GitHub Pages、Deployments 或 Releases；PDF 保留在本机并随静态网站发布，不提交到 Git。
 
 各章按 XCPC 场上查用的优先级编排。遇到多种题型都能直接套用的模板优先放前面，其次是常见进阶模板和同题型的变体，适用范围窄的专项模板靠后。基础篇排在依赖它的篇目之前，同组线段树按仿射更新、区间截断的顺序放在一起。排序依据是常见题型的覆盖面和套用价值，训练题与赛题只用来校准判断。[CSES 题单](https://cses.fi/problemset/) · [ICPC 亚洲东部决赛题解](https://icpcarchive.github.io/Asia-East-Continent/Asia-East-Continent-Final-Contest/The-2024-ICPC-Asia-East-Continent-Final-Contest/tutorials_zh-cn.pdf) · [NWERC 2024 题解](https://2024.nwerc.eu/main/solutions.pdf)
 
@@ -16,7 +16,7 @@ HTML 直接从源码生成，与 PDF 共用章节顺序、词法配色和代码�
 
 ```text
 python -m pip install -r requirements-pages.txt
-python support/tools/generate_html.py --code-font /path/to/MapleMono-NF-CN-Regular.ttf --font-license /path/to/LICENSE.txt
+python support/tools/generate_html.py --code-font /path/to/MapleMono-NF-CN-Regular.ttf --code-bold-font /path/to/MapleMono-NF-CN-Bold.ttf --font-license /path/to/LICENSE.txt
 cp template.pdf oeis-2up.pdf dist/
 python support/tools/version_pages.py --site dist
 python support/verify/html_book_check.py --site dist
@@ -27,7 +27,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory dist
 
 网页沿用主站的白底、蓝色链接、青色虚线标题与轻量分隔线。标题、目录和界面使用主站完整共享字体接口 `https://chzhc.cn/shared/fonts.css`（中文霞鹜文楷、英文和数字 Maple Mono），此接口直接提供字体源资产，不是博客构建裁剪版。代码保留 One Dark Pro Mix 配色与 Maple Mono NF CN，打印 PDF 不受网页样式影响。CSS、脚本、代码字体与 PDF 阅读路径带内容哈希，根目录 PDF 下载地址仍保留。
 
-浏览器检查另需 `python -m pip install playwright==1.58.0` 和 `python -m playwright install chromium`；启动上面的预览服务后运行 `python support/verify/html_ui_check.py --url http://127.0.0.1:8765/`。可通过 `--browser` 使用已有 Chromium；Linux 下加 `--isolated-fonts`，用只包含 DejaVu 的独立 Fontconfig 验证未安装中文字体时的渲染。检查覆盖真实剪贴板、备用复制与失败反馈、搜索、前后篇和历史导航、320 / 390 / 768 px 布局、手机目录和禁用 JavaScript 时的阅读。截图保存在 `build/html-preview/`。
+浏览器检查另需 `python -m pip install playwright==1.58.0` 和 `python -m playwright install chromium`；启动上面的预览服务后运行 `python support/verify/html_ui_check.py --url http://127.0.0.1:8765/`。可通过 `--browser` 使用已有 Chromium；Linux 下加 `--isolated-fonts`，用只包含 DejaVu 的独立 Fontconfig 验证未安装中文字体时的渲染。检查覆盖真实剪贴板、备用复制与失败反馈、搜索和历史导航、320 / 390 / 768 px 布局、手机目录和禁用 JavaScript 时的阅读。截图保存在 `build/html-preview/`。
 
 HTML 为每个文件保留稳定锚点；`/` 或 `Ctrl/Cmd + K` 聚焦搜索。代码可手动选中或点击复制，复制保留原始空格、缩进和末尾换行。原首页的 `#template` / `#oeis` 链接会转到相应 PDF 阅读器。
 
@@ -51,7 +51,7 @@ HTML 为每个文件保留稳定锚点；`/` 或 `Ctrl/Cmd + K` 聚焦搜索。�
 
 复制依赖、精度和溢出限制写在顶部。参数、返回值和重置方式随底部调用示例说明。函数旁只保留不直观的局部原因。中文与英文、数字之间留空格，路径、标识符和代码表达式内部保持原样。计算几何保留原有注释文字，多行注释也用 `/* ... */`。
 
-算法实现参考 C.L. 的组织方式。标准库总头、`V`、`fi`、`se`、`pii`、`ll` 和 `using namespace std;` 由比赛主程序统一提供。片段按需声明额外类型，例如 `ull`。循环可写 `i ++`。比赛主程序、Linux 编译与运行和对拍沿用个人版本。几何中沿用个人版本的篇目包括「点与向量」「直线与线段」「多边形」「凸包、直径与闵可夫斯基和」和「凸多边形包含查询」。其余二维几何片段继续复用 `P`、`db`、`EPS`。[参考库源码](https://github.com/Calculatelove/cp-library-v4-LaTeX/tree/b71bfa3eed658bfcad33278badcf61fe3ab44ec3/contents)
+算法实现参考 C.L. 的组织方式。标准库总头、`V`、`fi`、`se`、`pii`、`ll`、`ull` 和 `using namespace std;` 由比赛主程序统一提供。片段按需声明额外类型。循环可写 `i ++`。比赛主程序、Linux 编译与运行和对拍沿用个人版本。几何中沿用个人版本的篇目包括「点与向量」「直线与线段」「多边形」「凸包、直径与闵可夫斯基和」和「凸多边形包含查询」。其余二维几何片段继续复用 `P`、`db`、`EPS`。[参考库源码](https://github.com/Calculatelove/cp-library-v4-LaTeX/tree/b71bfa3eed658bfcad33278badcf61fe3ab44ec3/contents)
 
 常量写 `const`，不写 `constexpr`；少量结构体共用常量使用 `static const`，片段末尾的配套定义也要复制。普通查询函数不加尾部 `const`，不再支持通过 `const` 对象调用；原版几何保留原写法。大数组、字符串等输入仍用 `const &`，避免整份复制并支持临时参数；局部引用直接用 `auto &`。
 
@@ -72,7 +72,7 @@ Microsoft To Do 中的每个模板任务，对应一个可直接复制的 `.cpp`
 
 三维凸包独立使用 `P3`，无需复制二维基础定义。`极大周期子串.cpp` 先复制后缀数组，`上下界最小费用流.cpp` 先复制常规费用流；依赖均写在各文件头。
 
-`嵌套凸多边形切线.cpp` 先复制 `点与向量.cpp`，复用 `P`、`db` 和 `cross`。`build(p, q)` 要求两个严格逆时针凸多边形且 `q` 严格位于 `p` 内部，O(n + m) 求两侧切点 `left / right` 和合法弦区间 `l / r`。切点为内凸包原下标；区间使用展开下标，只有访问外凸包坐标时取模。相切算合法，坐标差和叉积须在 `db` 的精度 / 数值范围内；输入按值传入，空间 O(n + m)。可复用切点求支撑方向，或在区间上改写计数 / DP；不适用于任意顺序的外点切线查询。QOJ 14714 的前缀和计数示例在 `support/verify/inside_triangle_submission.cpp`，不混入几何片段。直径和最小面积包围矩形也使用旋转卡壳，分别保留在原文件。
+`嵌套凸多边形切线.cpp` 先复制 `点与向量.cpp`，复用 `P`、`db` 和 `cross`。`build(p, q)` 要求两个严格逆时针凸多边形且 `q` 严格位于 `p` 内部，O(n + m) 求两侧切点 `left / right` 和合法弦区间 `l / r`。切点为内凸包原下标；区间使用展开下标，只有访问外凸包坐标时取模。相切算合法，坐标差和叉积须在 `db` 的精度 / 数值范围内；输入按 `const &` 传入，空间 O(n + m)。可复用切点求支撑方向，或在区间上改写计数 / DP；不适用于任意顺序的外点切线查询。QOJ 14714 的前缀和计数示例在 `support/verify/inside_triangle_submission.cpp`，不混入几何片段。直径和最小面积包围矩形也使用旋转卡壳，分别保留在原文件。
 
 二维最大点积查询独立使用整数 `HullQuery::P`，不混用浮点 `P` / `EPS`；坐标与查询系数绝对值不超过 `1e9`。二维动态凸包先复制最大点积查询片段；分块更新摊还 O(B log(B + 1))，最大点积查询 O(ceil(Q / B) log(B + 1))，Q 为累计插入次数。`snapshot` / `contains` 会重建全局凸包，O(Q log(Q + 1))；反复包含查询可复用快照。
 
@@ -231,7 +231,7 @@ bash support/verify/run_linux.sh
 | `template/ds/可持久化数组.cpp` | `PArray::init`、`modify(root, pos, value)`、`query(root, pos)`；`root` 为初始根，修改返回新根 |
 | `template/graph/点分树.cpp` | `CentroidTree::init`、`add_edge`、`build`、`modify(u, delta)`、`query(u, radius)`；动态点权的距离范围和 |
 | `template/graph/最小斯坦纳树.cpp` | `Steiner::init`、`add_edge`、`solve(terminals)`；最小连接代价，不可连通返回 `-1` |
-| `template/math/子集卷积.cpp` | `subset_conv(a, b, mod)`；0-based 位掩码，支持合数模数 |
+| `template/math/子集卷积.cpp` | `subset_conv(a, b, mod)`、`subset_recurrence(g, mod, update)`；0-based 位掩码，支持合数模数 |
 | `template/math/多项式多点求值与快速插值.cpp` | `Multipoint::build`、`eval`、`interp`；依赖 `多项式基本运算.cpp`，固定模数 `998244353` |
 | `template/graph/重构树.cpp` | `KruskalTree::add_edge`、`build(rev)`、`lca`、`query(u, v, ans)`；不连通返回 `false` |
 | `template/graph/长链剖分与祖先查询.cpp` | `KthAncestor::add_edge`、`build(root)`、`query(u, k)`；长链剖分，查询 `O(1)` |
@@ -299,7 +299,7 @@ bash support/verify/run_linux.sh
 | `template/ds/带权与异或并查集.cpp` | `WDSU`、`XDSU`：`init`、`find`、`merge`、`query(u, v, ans)`；不连通返回 `false` |
 | `template/ds/主席树.cpp` | `PST::build`、`kth`、`count` |
 | `template/ds/无旋平衡树.cpp` | `Treap::insert`、`erase`、`rank`、`kth(k, ans)`、`pre(x, ans)`、`suf(x, ans)`；`SeqTreap::insert`、`erase`、`reverse`、`query`、`at` |
-| `template/ds/二进制字典树.cpp` | `XorTrie::init`、`insert`、`erase`、`max_xor(x, ans)`；空集返回 `false` |
+| `template/ds/二进制字典树.cpp` | `XorTrie::init`、`insert`、`erase`、`max_xor(x, ans)`、`min_xor(x, ans)`；空集返回 `false` |
 | `template/graph/树链剖分.cpp` | `HLD::kth`、`dist`、`add_edge`、`build`、`lca`、`path`；子树区间为 `[in[u], out[u]]` |
 | `template/graph/二元可满足性.cpp` | `SAT::add`、`imply`、`force`、`solve`，`ans` 保存布尔解 |
 | `template/graph/虚树.cpp` | `VTree::add_edge`、`build`、`query`；`nodes` 为虚树节点，`t` 为带距离的虚树边 |
@@ -312,7 +312,7 @@ bash support/verify/run_linux.sh
 | `template/math/卢卡斯定理.cpp` | `Lucas::init`、`choose` |
 | `template/math/素性测试与整数分解.cpp` | `is_prime`、`factor`，支持 64 位无符号整数 |
 | `template/math/高斯消元.cpp` | `gauss`、`gauss_mod`、`gauss_xor`；返回 `0` 无解 / `1` 唯一解 / `2` 多解 |
-| `template/math/多项式基本运算.cpp` | `FPS::mul`、`inv`、`ln`、`exp`、`pow`、`divmod`；`sqrt(a, n, ans)` 无解返回 `false`，模数 `998244353` |
+| `template/math/多项式基本运算.cpp` | `FPS::inv`、`ln`、`exp`、`pow`、`divmod`；`sqrt(a, n, ans)` 无解返回 `false`，依赖 `NTT::mul`，模数 `998244353` |
 | `template/math/快速傅里叶变换与任意模数卷积.cpp` | `fft`、`fft_mul`、`conv_mod`，后者为任意正 `int` 模数的精确卷积 |
 | `template/string/扩展字符串匹配.cpp` | `get_z`、`exkmp`，字符串位置为 0-based |
 | `template/string/字符串哈希.cpp` | `Hash::build`、`query`、`lcp`，双模哈希 |
