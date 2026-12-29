@@ -178,7 +178,7 @@ python3 support/verify/run_luogu_samples.py
 
 原 `geo.cpp` 拆为 `点与向量.cpp`、`直线与线段.cpp`、`多边形.cpp`、`凸包与直径与闵可夫斯基和.cpp`；原圆及补充算法拆为 `圆.cpp`、`半平面交.cpp`、`最小圆覆盖.cpp`。基础定义共用原版 `P` / `db` / `EPS`，函数接口不变，原示例入口移到 `geometry_cut_submission.cpp`。
 
-拆分前备份在 `build/geometry-before-split-20261010/`。已核对原版 30 个顶层函数（含示例入口）和补充版 9 个顶层函数的实现没有改动；原版 `P` 保留，补充版重复的基础定义不再保留。两组原几何随机测试继续运行。
+拆分前源码见 [8f2e476](https://github.com/ch-z-hc/XCPC-Template/blob/8f2e476d3cf4e6d0c363afb190d8ab61eef21742/geometry/geo.cpp)。拆分时已核对原版 30 个顶层函数（含示例入口）和补充版 9 个顶层函数的实现没有改动；原版 `P` 保留，补充版重复的基础定义不再保留。两组原几何随机测试继续运行。
 
 ## 打印检查
 

@@ -14,22 +14,43 @@ HTML 直接从源码生成，与 PDF 共用章节顺序和代码内容。页面�
 
 ### HTML 本地构建与检查
 
-```text
+在仓库根目录准备 [Maple Mono 字体与 OFL 许可](fonts/README.md)，然后运行以下命令。生成器默认在 `build/pages-font/` 读取 `MapleMono-NF-CN-Regular.ttf`、`MapleMono-NF-CN-Bold.ttf` 和 `LICENSE.txt`。也可用 `--code-font`、`--code-bold-font`、`--font-license` 指定路径。
+
+```sh
 python -m pip install -r requirements-pages.txt
-python support/tools/generate_html.py --code-font /path/to/MapleMono-NF-CN-Regular.ttf --code-bold-font /path/to/MapleMono-NF-CN-Bold.ttf --font-license /path/to/LICENSE.txt
+python support/tools/generate_html.py
+```
+
+Git 仓库不含 PDF。只修改网页时，可复用已校验的同版 [模板册](https://chzhc.cn/xcpc/template.pdf)和 [OEIS 附册](https://chzhc.cn/xcpc/oeis-2up.pdf)。首次构建或修改模板时，先按下文准备对应 PDF，再把两个文件从仓库根目录复制到 `dist/`。
+
+```sh
 cp template.pdf oeis-2up.pdf dist/
 python support/tools/version_pages.py --site dist
 python support/verify/html_book_check.py --site dist
 python -m http.server 8765 --bind 127.0.0.1 --directory dist
 ```
 
-生成器默认从 `build/pages-font/` 读取 Maple Mono Regular、Bold 和 OFL 许可，可通过 `--code-font`、`--code-bold-font` 和 `--font-license` 指定。代码使用随页发布的 WOFF2 子集；构建不再需要苹方、宋体或文字 SVG 快照。`html_book_check.py` 核对全部篇目的代码文本、目录锚点、字体覆盖和本地 PDF 资源。
+最后一行只提供本地静态文件。完整预览还需在同一站点映射以下根路径，部署在子路径时也一样。
 
-网页沿用主站的白底、蓝色链接、青色虚线标题与轻量分隔线。标题、目录和界面使用主站完整共享字体接口 `https://chzhc.cn/shared/fonts.css`（中文霞鹜文楷、英文和数字 Maple Mono），此接口直接提供字体源资产，不是博客构建裁剪版。代码保留 One Dark Pro Mix 配色与 Maple Mono NF CN，打印 PDF 不受网页样式影响。CSS、脚本、代码字体与 PDF 阅读路径带内容哈希，根目录 PDF 下载地址仍保留。
+| 路径 | 资源 |
+| --- | --- |
+| `/shared/fonts.css`、`/shared/fonts/` | 主站完整共享字体样式和字体文件。目录、标题和搜索框使用霞鹜文楷和 Maple Mono |
+| `/assets/logo.svg` | 主站图标 |
+| `/xcpc-vp/project-nav.css` | 项目顶栏样式 |
 
-浏览器检查另需 `python -m pip install playwright==1.58.0` 和 `python -m playwright install chromium`；启动上面的预览服务后运行 `python support/verify/html_ui_check.py --url http://127.0.0.1:8765/`。可通过 `--browser` 使用已有 Chromium；Linux 下加 `--isolated-fonts`，用只包含 DejaVu 的独立 Fontconfig 验证未安装中文字体时的渲染。检查覆盖真实剪贴板、备用复制与失败反馈、搜索和历史导航、320 / 390 / 768 px 布局、手机目录和禁用 JavaScript 时的阅读。截图保存在 `build/html-preview/`。
+代码区使用随页发布的 Maple Mono NF CN 子集与 One Dark Pro Mix 配色。网页构建无需 PDF 专用字体。`html_book_check.py` 对照源码核对代码、锚点、代码字体和 PDF 资源，不检查上述共享路径。
 
-HTML 为每个文件保留稳定锚点；`/` 或 `Ctrl/Cmd + K` 聚焦搜索。代码可手动选中或点击复制，复制保留原始空格、缩进和末尾换行。原首页的 `#template` / `#oeis` 链接会转到相应 PDF 阅读器。
+浏览器检查需安装 `playwright` 和 Chromium。配置好共享路径后，在另一终端执行以下命令。已有浏览器可跳过下载，用 `--browser` 指定可执行文件。站点挂在子目录时，`--url` 要带子目录及结尾的 `/`。
+
+```sh
+python -m pip install playwright==1.58.0
+python -m playwright install chromium
+python support/verify/html_ui_check.py --url http://127.0.0.1:8765/
+```
+
+Linux 可加 `--isolated-fonts`，只保留 DejaVu 系统字体，验证界面中文和代码实际使用网络字体。检查覆盖剪贴板、备用复制和失败反馈、搜索和历史导航、手机目录、横屏阅读及禁用 JavaScript 后的阅读。截图保存在 `build/html-preview/`。
+
+按 `/` 或 `Ctrl/Cmd + K` 聚焦搜索并选中旧关键词，按上下方向键在结果中移动，按 `Enter` 打开选中项。复制保留空格、缩进和末尾换行。每个条目有独立锚点，旧链接 `#template` 和 `#oeis` 会转到相应 PDF 阅读器。
 
 ## 目录结构
 
@@ -68,7 +89,7 @@ Microsoft To Do 中的每个模板任务，对应一个可直接复制的 `.cpp`
 
 `support/tools/contest_main.cpp` 保存你的比赛起手式，`support/verify/` 和对拍工具也可以有 `main()`。
 
-计算几何按点与向量、直线与线段、多边形、凸包、圆等拆开，原函数接口不变。先复制 `点与向量.cpp`，再按文件头注明的依赖复制所需部分；基础定义只需一份。原凸多边形切割示例移至 `support/verify/geometry_cut_submission.cpp`；拆分前的两份完整文件备份在 `build/geometry-before-split-20261010/`。
+计算几何按点与向量、直线与线段、多边形、凸包、圆等拆开，原函数接口不变。先复制 `点与向量.cpp`，再按文件头注明的依赖复制所需部分；基础定义只需一份。原凸多边形切割示例见 [geometry_cut_submission.cpp](verify/geometry_cut_submission.cpp)。
 
 三维凸包独立使用 `P3`，无需复制二维基础定义。`极大周期子串.cpp` 先复制后缀数组，`上下界最小费用流.cpp` 先复制常规费用流；依赖均写在各文件头。
 
@@ -139,7 +160,7 @@ python support/tools/prepare_oeis.py
 
 ## 对拍工具
 
-网页和打印册收录 `support/tools/stress/pai.sh` 与随机生成器 `gen.cpp`。在题目目录编译生成器 `gen`、正解 `sol` 和暴力 `bf` 后，从网页复制对应终端的整段代码。Bash 读到末尾的 `)` 开始执行，也可保存后用 `bash pai.sh` 运行。Windows PowerShell 通过 Git Bash 执行同一份脚本。
+网页和打印册收录 `support/tools/stress/pai.sh` 与随机生成器 `gen.cpp`。在题目目录编译生成器 `gen`、正解 `sol` 和暴力 `bf` 后，从[对拍条目](https://chzhc.cn/xcpc/#support-tools-stress-pai)复制对应终端的整段代码。Bash 读到末尾的 `)` 开始执行，也可保存后用 `bash pai.sh` 运行。Windows PowerShell 通过 Git Bash 执行同一份脚本。
 
 每轮先显示从 1 开始的组号，再运行 `./gen >in` 生成输入，用 `diff -Z ans out` 按行比较，忽略行尾空白。遇到差异或程序异常退出时停止，当前输入保存在 `in`。编译和反例复现见[对拍说明](tools/stress/README.md)。
 
@@ -350,7 +371,7 @@ bash support/verify/run_linux.sh
 | `template/others/单调队列多重背包.cpp` | `bounded_knapsack`，加入一种物品的多重背包转移 |
 | `template/string/位集优化最长公共子序列.cpp` | `bitset_lcs`，只求 LCS 长度，支持任意字节 |
 
-## 约定
+## 接口使用限制
 
 - 图和树模板通常使用 1-based 顶点编号；具体例外写在文件注释中。
 - `template/math/快速数论变换与多项式乘法.cpp` 使用模数 `998244353`。
