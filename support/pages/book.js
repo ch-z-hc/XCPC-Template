@@ -141,10 +141,11 @@
 
   document.addEventListener("click", async event => {
     const button = event.target.closest(".copy-button");
-    if (!button) return;
+    if (!button || button.getAttribute("aria-disabled") === "true") return;
     const entry = button.closest(".entry");
     const code = button.closest(".code-card").querySelector("code");
-    button.disabled = true;
+    // Keep keyboard focus on the button while the copy result is visible.
+    button.setAttribute("aria-disabled", "true");
     try {
       try {
         if (!navigator.clipboard?.writeText) throw new Error("clipboard unavailable");
@@ -166,19 +167,30 @@
       setTimeout(() => {
         button.classList.remove("copied");
         copyLabel(button, "copy");
-        button.disabled = false;
+        button.removeAttribute("aria-disabled");
       }, 1800);
     }
   });
 
+  const visibleResult = link => !link.hidden && link.closest("details").open;
   search.addEventListener("input", filter);
   search.addEventListener("keydown", event => {
     if (event.isComposing || !["Enter", "ArrowDown"].includes(event.key)) return;
-    const first = links.find(link => !link.hidden && link.closest("details").open);
+    const first = links.find(visibleResult);
     if (!first) return;
     event.preventDefault();
     if (event.key === "ArrowDown") first.focus();
     else first.click();
+  });
+  toc.addEventListener("keydown", event => {
+    if (!search.value.trim() || event.isComposing || event.altKey || event.ctrlKey ||
+        event.metaKey || event.shiftKey || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
+    const results = links.filter(visibleResult);
+    const index = results.indexOf(event.target);
+    if (index < 0) return;
+    event.preventDefault();
+    if (index === 0 && event.key === "ArrowUp") search.focus();
+    else results[index + (event.key === "ArrowUp" ? -1 : 1)]?.focus();
   });
   links.forEach(link => link.addEventListener("click", () => {
     if (link === current?.link) {
@@ -206,6 +218,7 @@
       event.preventDefault();
       if (mobile.matches) setMenu(true);
       search.focus();
+      search.select();
     }
     if (event.key === "Escape") {
       if (search.value && document.activeElement === search) {

@@ -134,7 +134,12 @@ def main():
                 assert code.text_content() == source
                 assert code.locator("span").count() > 0
                 assert page.locator(".entry[hidden] code[data-runs] span").count() == 0
-                article.locator(".copy-button").nth(index).click()
+                copy = article.locator(".copy-button").nth(index)
+                if path == "support/tools/contest_main.cpp":
+                    copy.press("Enter")
+                    expect(copy).to_be_focused()
+                else:
+                    copy.click()
                 expect(page.locator("#copy-status")).to_have_text(f"已复制：{entry.title}")
                 assert page.evaluate("navigator.clipboard.readText()") == source
         for platform in ("linux", "windows"):
@@ -154,6 +159,15 @@ def main():
         assert page.url == before
         page.keyboard.press("ArrowDown")
         expect(page.locator(".toc-links a:visible").first).to_be_focused()
+        page.keyboard.press("ArrowDown")
+        expect(page.locator(".toc-links a:visible").nth(1)).to_be_focused()
+        page.keyboard.press("ArrowUp")
+        page.keyboard.press("ArrowUp")
+        expect(page.locator("#search")).to_be_focused()
+        page.keyboard.press("Control+k")
+        page.keyboard.insert_text("Dinic")
+        expect(page.locator("#search")).to_have_value("Dinic")
+        expect(page.locator('[data-entry="template-graph-最大流"]')).to_be_visible()
         page.locator("#search").fill("no-such-template-20261107")
         expect(page.locator(".empty-search")).to_be_visible()
         page.keyboard.press("Escape")
@@ -268,6 +282,12 @@ def main():
             assert tab.evaluate("navigator.clipboard.readText()") == source
             if width == 390:
                 tab.screenshot(path=str(args.screenshots / "mobile.png"))
+                tab.set_viewport_size({"width": 568, "height": 320})
+                assert tab.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                assert article.locator("pre").evaluate("el => el.getBoundingClientRect().top <= innerHeight - 96")
+                expect(tab.locator(".menu-button")).to_be_in_viewport(ratio=1)
+                expect(tab.get_by_role("link", name="OEIS", exact=True)).to_be_in_viewport(ratio=1)
+                tab.set_viewport_size({"width": width, "height": 844})
             tab.locator(".menu-button").click()
             tab.locator("#search").fill("")
             tab.keyboard.press("Escape")

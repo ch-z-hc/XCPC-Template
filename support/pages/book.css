@@ -116,15 +116,22 @@ pre::selection, code::selection, code span::selection { background: #67769660; }
   .backdrop { position: fixed; inset: var(--top) 0 0; z-index: 20; background: #21212166; border: 0; padding: 0; }
   .search-box input { font-size: 16px; }
   .toc-links a { padding: 10px 8px; }
-  main { margin: var(--top) 0 0; padding: 28px 16px; }
-  .paper { min-height: calc(100dvh - var(--top) - 56px); }
-  h1 { font-size: 24px; margin-bottom: 26px; }
-  .chapter-label { font-size: 12px; }
+  main { margin: var(--top) 0 0; padding: 18px 16px; }
+  .paper { min-height: calc(100dvh - var(--top) - 36px); }
+  h1 { font-size: 24px; margin-bottom: 18px; }
+  .chapter-label { margin-bottom: 4px; }
   .card-header { padding: 7px 10px; }
   .filename { font-size: 12px; gap: 6px; }
   .copy-button { min-height: 44px; min-width: 72px; }
   pre { padding: 16px 12px; }
   code { font-size: 13px; line-height: 1.8; }
+}
+@media (min-width: 540px) and (max-width: 800px) and (max-height: 500px) {
+  :root { --top: 56px; }
+  .project-bar.topbar { background: white; }
+  .topbar .project-bar-inner { display: flex; }
+  .view-tabs { margin-left: 0; }
+  .view-tabs a { padding-inline: 10px; }
 }
 @media (max-height: 500px) {
   .sidebar { padding-top: 12px; }
