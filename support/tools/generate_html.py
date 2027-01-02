@@ -27,7 +27,7 @@ PAGES = ROOT / "support/pages"
 COLORS = {"": "#abb2bf", "t-keyword": "#c678dd", "t-function": "#61afef",
           "t-type": "#e5c07b", "t-variable": "#e06c75", "t-string": "#98c379",
           "t-number": "#d19a66", "t-comment": "#7f848e", "t-escape": "#56b6c2"}
-COPY_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg>'
+COPY_ICON = '<span class="copy-icon" aria-hidden="true"><svg class="icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></svg><svg class="icon-check" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg></span>'
 
 
 def entry_id(entry):
