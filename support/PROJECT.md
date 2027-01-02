@@ -36,7 +36,7 @@ python -m http.server 8765 --bind 127.0.0.1 --directory dist
 | --- | --- |
 | `/shared/fonts.css`、`/shared/fonts/` | 主站完整共享字体样式和字体文件。目录、标题和搜索框使用霞鹜文楷和 Maple Mono |
 | `/assets/logo.svg` | 主站图标 |
-| `/xcpc-vp/project-nav.css` | 项目顶栏样式 |
+| `/shared/project-nav.css` | 项目顶栏样式 |
 
 代码区使用随页发布的 Maple Mono NF CN 子集与 One Dark Pro Mix 配色。网页构建无需 PDF 专用字体。`html_book_check.py` 对照源码核对代码、锚点、代码字体和 PDF 资源，不检查上述共享路径。
 
